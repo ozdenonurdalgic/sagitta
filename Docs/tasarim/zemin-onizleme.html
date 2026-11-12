@@ -1,0 +1,514 @@
+<title>Yazı Zemin Seçenekleri</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&display=swap">
+<style>
+/* Düzen: tek sütun başlık, altında ikili kart ızgarası; her kart Yazı'nın bir sayfası gibi. */
+:root {
+  --paper: #EFF0EA; --ink: #4A4D4B; --faint: #8F938B; --sidebar: #E6E8E1;
+  --accent: #9D8DB8; --fresh: #7FA894; --card: #E8E3EF; --peach: #E9C9B5;
+  --line: rgba(74,77,75,.12);
+  --serif: "Literata", "Iowan Old Style", Georgia, serif;
+  --arabic: "Amiri", "Geeza Pro", serif;
+  --ui: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #2A2C30; --ink: #D9D5CC; --faint: #8D8E90; --sidebar: #25272B;
+  --accent: #B3A5CC; --fresh: #8FBFA6; --card: #35333E; --peach: #8E6F69;
+  --line: rgba(217,213,204,.12); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #2A2C30; --ink: #D9D5CC; --faint: #8D8E90; --sidebar: #25272B;
+  --accent: #B3A5CC; --fresh: #8FBFA6; --card: #35333E; --peach: #8E6F69;
+  --line: rgba(217,213,204,.12); color-scheme: dark }
+
+body { background: var(--sidebar); color: var(--ink); font-family: var(--ui);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 64px; }
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 28px; }
+header { display: grid; gap: 10px; max-width: 64ch; }
+h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(28px, 4vw, 40px); margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+header p { margin: 0; color: var(--faint); font-size: 15px; line-height: 1.6; }
+.controls { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; font-size: 13px; color: var(--faint); }
+.controls label { display: flex; align-items: center; gap: 10px; }
+input[type=range] { accent-color: var(--accent); width: 160px; }
+.try { flex: 1 1 260px; min-width: 0; }
+.try input { width: 100%; box-sizing: border-box; border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+  font: 16px var(--serif); padding: 10px 14px; border-radius: 10px; outline: none; transition: border-color .4s; }
+.try input:focus-visible { border-color: var(--accent); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 22px; }
+.card { display: grid; gap: 12px; min-width: 0; }
+.meta { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-inline: 4px; }
+.meta h2 { margin: 0; font-family: var(--serif); font-weight: 500; font-size: 20px; }
+.meta span { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
+.desc { margin: 0; padding-inline: 4px; color: var(--faint); font-size: 14px; line-height: 1.55; }
+.page { position: relative; aspect-ratio: 4 / 3; max-width: 100%; border-radius: 14px; overflow: hidden; background: var(--paper);
+  box-shadow: 0 1px 0 var(--line), 0 18px 40px -28px rgba(0,0,0,.35); }
+.page canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.text { position: absolute; inset: 0; padding: 9% 12% 0; font-family: var(--serif); color: var(--ink); font-size: clamp(13px, 1.5vw, 15.5px); line-height: 1.75; pointer-events: none; }
+.text .b { font-family: var(--arabic); color: var(--accent); text-align: center; font-size: 1.7em; line-height: 1.4; margin-bottom: .7em; direction: rtl; }
+.text p { margin: 0 0 .8em; }
+.text .typed { color: var(--ink); }
+.text .typed::after { content: ""; display: inline-block; width: 1.5px; height: 1.05em; vertical-align: -.15em; margin-left: 1px; background: var(--accent); animation: blink 1.2s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: 0 } }
+.chip { justify-self: start; margin-inline: 4px; font-size: 12px; color: var(--faint); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+@media (prefers-reduced-motion: reduce) { .text .typed::after { animation: none } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Zemin dalgaları</h1>
+    <p>Yazı'nın arkasında akabilecek on altı zemin. Hepsi temanın pastel renklerini alır, metnin okunurluğuna dokunmaz ve Özellikler menüsünden kapatılabilir. Aşağıdaki kutuya bir şeyler yaz: bazıları yazdıkça tepki veriyor.</p>
+  </header>
+
+  <div class="controls">
+    <label for="guc">Yoğunluk <input id="guc" type="range" min="0.3" max="1.6" step="0.05" value="1"></label>
+    <label for="hiz">Hız <input id="hiz" type="range" min="0.3" max="2.5" step="0.05" value="1"></label>
+    <div class="try"><input id="dene" type="text" placeholder="Buraya yaz, sayfalar tepki versin…" autocomplete="off"></div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+(() => {
+  const VARIANTS = [
+    { id: "bulut", name: "Bulut", tag: "en sakin", desc: "Büyük, yumuşak kenarlı pastel lekeler çok yavaş sürüklenip birbirine karışır. Sabah sisi gibi; yazarken fark edilmez, durunca hissedilir." },
+    { id: "dalga", name: "Kabaran dalga", tag: "yazdıkça kabarır", desc: "Sayfanın altında üç katman yumuşak dalga nefes alır. Yazdıkça hafifçe kabarır, durunca yavaşça durulur." },
+    { id: "ebru", name: "Ebru", tag: "geleneksel", desc: "Su üstünde kıvrılan boya damarları gibi, çok yavaş akan renk çizgileri. Türk ebru sanatına bir selam." },
+    { id: "su", name: "Su yüzeyi", tag: "her tuşta", desc: "Her tuşa basışta sayfada neredeyse görünmez bir halka açılıp söner. Ara ara kendiliğinden bir damla düşer." },
+    { id: "ipek", name: "İpek", tag: "ışık oyunu", desc: "Zemin ince bir kumaş gibi çok hafif dalgalanır; ışık kıvrımların üstünde yavaşça kayar." },
+    { id: "yaprak", name: "Yaprak gölgesi", tag: "ağaç altı", desc: "Yaprakların arasından süzülen ışık gibi; sayfada hafifçe sallanan, soluk ışık benekleri." },
+    { id: "murekkep", name: "Mürekkep damlası", tag: "yazınca damlar", desc: "Suya düşmüş hat mürekkebi gibi ara ara açılıp yavaşça dağılan lekeler. Yazdıkça bir damla daha düşer." },
+    { id: "kum", name: "Kum", tag: "rüzgâr izi", desc: "Rüzgârın kumda bıraktığı ince, kıvrımlı çizgiler; çok yavaş kayarak yer değiştirir." },
+    { id: "yildiz", name: "Gece göğü", tag: "koyu temada", desc: "Çok soluk, yavaşça göz kırpan yıldız tozu. En güzel koyu temalarda durur; açıkta kurşun kalem noktaları gibi." },
+    { id: "samanyolu", name: "Samanyolu", tag: "arasıra parlar", desc: "Sayfayı çapraz kesen sütlü, puslu bir yıldız kuşağı. Kuşak boyunca yıldız tozu yoğunlaşır, arasıra bir yıldız yumuşakça parlayıp söner." },
+    { id: "cini", name: "Çini", tag: "geometrik", desc: "Sekiz köşeli yıldızlardan oluşan ince bir çini deseni. Üstünden yavaşça bir ışık dalgası geçer." },
+    { id: "yagmur", name: "Yağmurlu cam", tag: "pencere", desc: "Pencere camında duran damlalar; arada biri ince bir iz bırakarak aşağı kayar." },
+    { id: "atesbocegi", name: "Ateşböcekleri", tag: "yaz gecesi", desc: "Sayfada başıboş dolaşan, yavaşça yanıp sönen birkaç küçük ışık." },
+    { id: "kar", name: "Kar", tag: "kış", desc: "Çok yavaş, sallanarak düşen yumuşak kar taneleri. Yakındakiler biraz daha büyük ve bulanık." },
+    { id: "mum", name: "Mum ışığı", tag: "sıcak", desc: "Alt köşeden sayfaya vuran, hafifçe titreyen sıcak bir ışık. Gece yazıları için." },
+    { id: "kuzey", name: "Kuzey ışığı", tag: "üst kenarda", desc: "Sayfanın üst kısmında perde perde süzülen soluk adaçayı ve lavanta ışıkları." },
+  ];
+  const SAMPLE = ["Sabah erkenden uyandım. Pencereden baktığımda gökyüzü kurşuniydi; kuşlar ötüyordu ama sesleri uzaktan geliyordu.",
+                  "Kahvemi alıp balkona çıktım. Komşunun köpeği yine oradaydı, bana bakıp kuyruğunu salladı."];
+
+  const grid = document.getElementById("grid");
+  const cards = VARIANTS.map(v => {
+    const el = document.createElement("article");
+    el.className = "card";
+    el.innerHTML = `<div class="meta"><h2>${v.name}</h2><span>${v.tag}</span></div>
+      <div class="page"><canvas></canvas><div class="text">
+        <div class="b">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+        <p>${SAMPLE[0]}</p><p>${SAMPLE[1]} <span class="typed"></span></p></div></div>
+      <p class="desc">${v.desc}</p>`;
+    grid.appendChild(el);
+    const canvas = el.querySelector("canvas");
+    return { v, canvas, ctx: canvas.getContext("2d"), typed: el.querySelector(".typed"),
+             energy: 0, ripples: [], low: document.createElement("canvas") };
+  });
+
+  // Tema renkleri CSS'ten okunur; tema değişince kendiliğinden uyar.
+  let colors = {};
+  function hex(c) { c = c.trim(); if (c[0] !== "#") return [128,128,128];
+    return [1,3,5].map(i => parseInt(c.slice(i, i + 2), 16)); }
+  function readColors() {
+    const s = getComputedStyle(document.documentElement);
+    for (const k of ["paper","ink","accent","fresh","card","peach","sidebar"]) colors[k] = hex(s.getPropertyValue("--" + k));
+    colors.dark = colors.paper[0] < 100;
+  }
+  readColors();
+  new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", readColors);
+
+  const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  const rgba = (c, a) => `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+
+  function size(card) {
+    const r = card.canvas.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+    if (card.canvas.width !== w || card.canvas.height !== h) { card.canvas.width = w; card.canvas.height = h; }
+    return [w, h];
+  }
+
+  // Düşük çözünürlüklü "gölgelendirici": küçük tuvalde piksel piksel çizip büyütür, kenarlar kendiliğinden yumuşar.
+  function shade(card, w, h, fn) {
+    const lw = 96, lh = Math.max(1, Math.round(96 * h / w));
+    const low = card.low; if (low.width !== lw) { low.width = lw; low.height = lh; }
+    const lc = low.getContext("2d"); const img = lc.createImageData(lw, lh); const d = img.data;
+    for (let y = 0; y < lh; y++) for (let x = 0; x < lw; x++) {
+      const c = fn(x / lw, y / lh); const i = (y * lw + x) * 4;
+      d[i] = c[0]; d[i+1] = c[1]; d[i+2] = c[2]; d[i+3] = 255;
+    }
+    lc.putImageData(img, 0, 0);
+    card.ctx.imageSmoothingEnabled = true; card.ctx.imageSmoothingQuality = "high";
+    card.ctx.drawImage(low, 0, 0, w, h);
+  }
+
+  const DRAW = {
+    bulut(card, t, k) {
+      const [w, h] = size(card), C = colors, ctx = card.ctx;
+      ctx.fillStyle = rgba(C.paper, 1); ctx.fillRect(0, 0, w, h);
+      const blobs = [[C.accent, .18, .7, 0], [C.fresh, .16, .9, 2.1], [C.peach, .14, .6, 4.2], [C.card, .3, .8, 1.3], [C.accent, .1, 1.1, 5.4]];
+      ctx.globalCompositeOperation = C.dark ? "screen" : "multiply";
+      blobs.forEach(([c, a, s, p], i) => {
+        const x = w * (.5 + .38 * Math.sin(t * .05 * s + p)), y = h * (.5 + .34 * Math.cos(t * .043 * s + p * 1.7));
+        const r = Math.max(w, h) * (.42 + .08 * Math.sin(t * .07 + i));
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        const alpha = Math.min(1, a * k * (C.dark ? .55 : 1));
+        g.addColorStop(0, rgba(c, alpha)); g.addColorStop(1, rgba(c, 0));
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      });
+      ctx.globalCompositeOperation = "source-over";
+    },
+    dalga(card, t, k) {
+      const [w, h] = size(card), C = colors, ctx = card.ctx;
+      ctx.fillStyle = rgba(C.paper, 1); ctx.fillRect(0, 0, w, h);
+      card.energy *= .985;
+      const swell = 1 + card.energy * 1.6;
+      const layers = [[C.accent, .10, .62, .9, 0], [C.fresh, .11, .72, 1.3, 1.7], [C.card, .32, .82, 1.8, 3.1]];
+      layers.forEach(([c, a, base, f, p]) => {
+        ctx.beginPath(); ctx.moveTo(0, h);
+        const amp = h * .045 * swell * (0.8 + .2 * Math.sin(t * .2 + p));
+        for (let x = 0; x <= w; x += w / 80) {
+          const u = x / w;
+          const y = h * base - (swell - 1) * h * .05 + amp * Math.sin(u * Math.PI * 2 * f + t * .35 + p) + amp * .5 * Math.sin(u * Math.PI * 5 * f - t * .22 + p);
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(w, h); ctx.closePath();
+        const g = ctx.createLinearGradient(0, h * base - h * .1, 0, h);
+        g.addColorStop(0, rgba(c, a * k * (C.dark ? 1.4 : 1))); g.addColorStop(1, rgba(c, a * k * .4));
+        ctx.fillStyle = g; ctx.fill();
+      });
+    },
+    ebru(card, t, k) {
+      const [w, h] = size(card), C = colors;
+      const s = .09 * k * (C.dark ? 1.3 : 1);
+      shade(card, w, h, (u, v) => {
+        const wx = u + .18 * Math.sin(v * 5.1 + t * .09) + .07 * Math.sin(v * 11 - t * .05);
+        const wy = v + .12 * Math.sin(u * 4.3 - t * .07);
+        const band = Math.sin((wx * 7 + wy * 3) * 2.2 + Math.sin(wy * 6 + t * .06) * 2.4);
+        const band2 = Math.sin((wx * 3 - wy * 8) * 1.7 + t * .04);
+        let c = C.paper;
+        c = mix(c, C.accent, Math.max(0, band) ** 6 * s * 2.6);
+        c = mix(c, C.fresh, Math.max(0, -band) ** 8 * s * 2.2);
+        c = mix(c, C.peach, Math.max(0, band2) ** 10 * s * 1.8);
+        return c;
+      });
+    },
+    su(card, t, k, dt) {
+      const [w, h] = size(card), C = colors, ctx = card.ctx;
+      ctx.fillStyle = rgba(C.paper, 1); ctx.fillRect(0, 0, w, h);
+      if (Math.random() < dt * .25) card.ripples.push({ x: Math.random() * w, y: h * (.3 + Math.random() * .6), age: 0 });
+      card.ripples = card.ripples.filter(r => r.age < 6);
+      for (const r of card.ripples) {
+        r.age += dt;
+        for (let j = 0; j < 3; j++) {
+          const a = r.age - j * .45; if (a <= 0) continue;
+          const rad = a * Math.min(w, h) * .16;
+          const alpha = Math.max(0, 1 - a / 5.5) ** 2 * .22 * k * (C.dark ? 1.3 : 1);
+          ctx.beginPath(); ctx.ellipse(r.x, r.y, rad, rad * .55, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = rgba(j === 1 ? C.fresh : C.accent, alpha); ctx.lineWidth = Math.max(1, w / 500) * (1.6 - j * .3); ctx.stroke();
+        }
+      }
+    },
+    ipek(card, t, k) {
+      const [w, h] = size(card), C = colors;
+      const s = k * (C.dark ? .9 : 1);
+      const hi = C.dark ? mix(C.paper, C.ink, .16) : [255, 255, 255];
+      const lo = mix(C.paper, C.accent, .35);
+      shade(card, w, h, (u, v) => {
+        const fold = Math.sin(u * 6 + v * 2.2 + t * .18 + Math.sin(v * 3 - t * .11) * 1.4);
+        const fold2 = Math.sin(u * 2.1 - v * 4.4 - t * .13);
+        const light = fold * .7 + fold2 * .3;
+        let c = C.paper;
+        c = light > 0 ? mix(c, hi, light * .32 * s) : mix(c, lo, -light * .18 * s);
+        return c;
+      });
+    },
+    yaprak(card, t, k) {
+      const [w, h] = size(card), C = colors;
+      const s = k * (C.dark ? .8 : 1);
+      const hi = C.dark ? mix(C.paper, C.peach, .5) : [255, 250, 236];
+      const shadow = mix(C.paper, C.fresh, .45);
+      // Rüzgârda sallanan dallar: her benek kendi küçük salınımıyla.
+      if (!card.spots) card.spots = Array.from({ length: 22 }, () => ({ x: Math.random(), y: Math.random(), r: .04 + Math.random() * .07, p: Math.random() * 6.3 }));
+      const sway = Math.sin(t * .23) * .025 + Math.sin(t * .51) * .01;
+      shade(card, w, h, (u, v) => {
+        let l = 0;
+        for (const sp of card.spots) {
+          const dx = u - sp.x - sway * (1 - sp.y), dy = (v - sp.y - Math.sin(t * .3 + sp.p) * .01) * 1.3;
+          const d = (dx * dx + dy * dy) / (sp.r * sp.r * (0.85 + .15 * Math.sin(t * .4 + sp.p)));
+          l += Math.exp(-d * 2.2);
+        }
+        l = Math.min(1, l);
+        let c = mix(C.paper, shadow, (1 - l) * .14 * s);
+        return mix(c, hi, l * .28 * s);
+      });
+    },
+    murekkep(card, t, k, dt) {
+      const [w, h] = size(card), C = colors, ctx = card.ctx;
+      ctx.fillStyle = rgba(C.paper, 1); ctx.fillRect(0, 0, w, h);
+      card.drops = card.drops || [];
+      if (Math.random() < dt * .12 || card.drops.length === 0) card.drops.push({ x: Math.random() * w, y: h * (.25 + Math.random() * .65), age: 0, c: Math.random() < .6 ? "accent" : "fresh", n: 5 + (Math.random() * 4 | 0), p: Math.random() * 6.3 });
+      if (card.pending) { for (let i = 0; i < card.pending; i++) card.drops.push({ x: w * (.15 + Math.random() * .7), y: h * (.4 + Math.random() * .45), age: 0, c: "accent", n: 6, p: Math.random() * 6.3 }); card.pending = 0; }
+      card.drops = card.drops.filter(d => d.age < 14);
+      ctx.globalCompositeOperation = C.dark ? "screen" : "multiply";
+      for (const d of card.drops) {
+        d.age += dt;
+        const grow = 1 - Math.exp(-d.age * .45);
+        const R = Math.min(w, h) * (.06 + .3 * grow);
+        const fade = Math.max(0, 1 - d.age / 14);
+        // Kenarı dalgalı bir leke: birkaç kayık daire üst üste.
+        for (let j = 0; j < d.n; j++) {
+          const ang = d.p + j * 6.283 / d.n + Math.sin(d.age * .2 + j) * .3;
+          const off = R * .35 * grow;
+          const x = d.x + Math.cos(ang) * off, y = d.y + Math.sin(ang) * off * .8;
+          const g = ctx.createRadialGradient(x, y, 0, x, y, R * (.7 + .2 * Math.sin(j * 1.7)));
+          const a = .09 * k * fade * (C.dark ? .8 : 1);
+          g.addColorStop(0, rgba(C[d.c], a)); g.addColorStop(.7, rgba(C[d.c], a * .5)); g.addColorStop(1, rgba(C[d.c], 0));
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 6.283); ctx.fill();
+        }
+      }
+      ctx.globalCompositeOperation = "source-over";
+    },
+    kum(card, t, k) {
+      const [w, h] = size(card), C = colors;
+      const s = k * (C.dark ? 1.2 : 1);
+      const crest = mix(C.paper, C.peach, .9), trough = mix(C.paper, C.ink, .25);
+      shade(card, w, h, (u, v) => {
+        const warp = Math.sin(u * 3.1 + t * .04) * 1.6 + Math.sin(u * 7.3 - v * 2 + t * .03) * .5;
+        const r = Math.sin(v * 46 + warp * 3 + t * .12);
+        const ridge = Math.max(0, r) ** 3, valley = Math.max(0, -r) ** 4;
+        const dune = .6 + .4 * Math.sin(u * 1.4 + v * 2.2 + t * .02);
+        let c = mix(C.paper, crest, ridge * .1 * s * dune);
+        return mix(c, trough, valley * .05 * s * dune);
+      });
+    },
+    yildiz(card, t, k, dt) {
+      const [w, h] = size(card), C = colors, ctx = card.ctx;
+      const top = C.dark ? mix(C.paper, [20, 22, 40], .35) : C.paper;
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, rgba(top, 1)); g.addColorStop(1, rgba(C.paper, 1));
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      if (!card.stars) card.stars = Array.from({ length: 140 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() ** 3, p: Math.random() * 6.3, f: .3 + Math.random() * .9 }));
+      const ink = C.dark ? [236, 232, 248] : C.accent;
+      for (const st of card.stars) {
+        const x = ((st.x + t * .002 * st.f) % 1) * w, y = st.y * h;
+        const tw = .5 + .5 * Math.sin(t * st.f * .9 + st.p);
+        const a = (C.dark ? .55 : .28) * k * (.25 + .75 * tw) * (.4 + st.r * .6);
+        const rad = Math.max(.6, (w / 900) * (.8 + st.r * 2.2));
+        ctx.fillStyle = rgba(ink, Math.min(1, a));
+        ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.283); ctx.fill();
+      }
+    },
+    samanyolu(card, t, k, dt) {
+      const [w, h] = size(card), C = colors, ctx = card.ctx;
+      const s = k * (C.dark ? 1.25 : 1);
+      const night = C.dark ? mix(C.paper, [18, 20, 38], .4) : C.paper;
+      const milk = C.dark ? mix(C.paper, [226, 222, 244], .55) : mix(C.paper, C.accent, .55);
+      const warm = C.dark ? mix(C.paper, C.peach, .8) : mix(C.paper, C.peach, .9);
+      // Kuşak: çapraz bir eksen, kenarları pus ve toz bulutlarıyla yumuşatılmış.
+      const dist = (u, v) => (v - (.95 - u * .75) - .05 * Math.sin(u * 5 + t * .02)) / .2;
+      shade(card, w, h, (u, v) => {
+        const d = dist(u, v);
+        const core = Math.exp(-d * d * 1.6);
+        const dust = .55 + .45 * Math.sin(u * 17 + v * 9 + Math.sin(u * 5 - t * .03) * 2) * Math.sin(u * 7 - v * 13 + t * .02);
+        const lane = Math.exp(-((d + .15) ** 2) * 18) * .55;
+        let c = mix(C.paper, night, .9);
+        c = mix(c, milk, Math.max(0, core * (.75 + .25 * dust) - lane) * .32 * s);
+        return mix(c, warm, Math.exp(-d * d * 5) * .1 * s);
+      });
+      if (!card.mw) card.mw = Array.from({ length: 260 }, () => {
+        const u = Math.random(); const d = (Math.random() + Math.random() + Math.random() - 1.5) * (Math.random() < .7 ? 1.1 : 3.2);
+        return { u, d, r: Math.random() ** 4, p: Math.random() * 6.3, f: .2 + Math.random() * .8 };
+      });
+      const ink = C.dark ? [240, 238, 252] : mix(C.ink, C.accent, .5);
+      const drift = t * .0015;
+      const pos = st => { const u = (st.u + drift) % 1; return [u * w, ((.95 - u * .75) + .05 * Math.sin(u * 5 + t * .02) + st.d * .2) * h]; };
+      for (const st of card.mw) {
+        const [x, y] = pos(st); if (y < -4 || y > h + 4) continue;
+        const tw = .55 + .45 * Math.sin(t * st.f + st.p);
+        const a = (C.dark ? .6 : .32) * k * tw * (.3 + .7 * st.r) * Math.exp(-st.d * st.d * .25);
+        ctx.fillStyle = rgba(ink, Math.min(1, a));
+        ctx.beginPath(); ctx.arc(x, y, Math.max(.5, (w / 1000) * (.6 + st.r * 2)), 0, 6.283); ctx.fill();
+      }
+      // Arasıra bir yıldız parlar: yumuşak bir hale ve dört ince ışın.
+      card.flares = card.flares || [];
+      if (Math.random() < dt * .3) card.flares.push({ st: card.mw[Math.random() * card.mw.length | 0], age: 0, life: 2.4 + Math.random() * 1.6 });
+      card.flares = card.flares.filter(f => f.age < f.life);
+      for (const f of card.flares) {
+        f.age += dt;
+        const q = Math.sin(Math.PI * f.age / f.life) ** 2;
+        const [x, y] = pos(f.st);
+        const R = Math.min(w, h) * .045 * (.6 + .4 * q);
+        const g = ctx.createRadialGradient(x, y, 0, x, y, R);
+        const a = (C.dark ? .7 : .45) * k * q;
+        g.addColorStop(0, rgba(ink, Math.min(1, a))); g.addColorStop(.25, rgba(ink, a * .35)); g.addColorStop(1, rgba(ink, 0));
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 6.283); ctx.fill();
+        ctx.strokeStyle = rgba(ink, Math.min(1, a * .55)); ctx.lineWidth = Math.max(.6, w / 1400);
+        const L = R * 1.6;
+        ctx.beginPath(); ctx.moveTo(x - L, y); ctx.lineTo(x + L, y); ctx.moveTo(x, y - L); ctx.lineTo(x, y + L); ctx.stroke();
+      }
+    },
+    cini(card, t, k) {
+      const [w, h] = size(card), C = colors, ctx = card.ctx;
+      ctx.fillStyle = rgba(C.paper, 1); ctx.fillRect(0, 0, w, h);
+      const S = Math.max(w, h) / 7, a0 = (C.dark ? .05 : .045) * k;
+      const ang = .6, ca = Math.cos(ang), sa = Math.sin(ang);
+      const span = w * ca + h * sa, phase = ((t * .04) % 1.6 - .3) * span;
+      ctx.lineWidth = Math.max(.7, w / 900);
+      // Her hücrede iki kare üst üste: sekiz köşeli yıldız; ara boşluklar küçük dörtgenlerle birleşir.
+      for (let gy = -1; gy <= h / S + 1; gy++) for (let gx = -1; gx <= w / S + 1; gx++) {
+        const cx = gx * S + (gy % 2 ? S / 2 : 0), cy = gy * S * .5 * 1.0 + gy * S * .5;
+        const p = cx * ca + cy * sa;
+        const wave = Math.exp(-((p - phase) / (span * .12)) ** 2);
+        const a = a0 + wave * .22 * k * (C.dark ? 1.1 : 1);
+        const r = S * .42;
+        ctx.strokeStyle = rgba(wave > .2 ? mix(C.accent, C.fresh, .5) : C.accent, Math.min(1, a));
+        for (const rot of [0, Math.PI / 4]) {
+          ctx.beginPath();
+          for (let i = 0; i < 4; i++) {
+            const q = rot + Math.PI / 4 + i * Math.PI / 2;
+            const x = cx + Math.cos(q) * r, y = cy + Math.sin(q) * r;
+            i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+          }
+          ctx.closePath(); ctx.stroke();
+        }
+        ctx.beginPath(); ctx.arc(cx, cy, r * .28, 0, 6.283); ctx.stroke();
+      }
+    },
+    yagmur(card, t, k, dt) {
+      const [w, h] = size(card), C = colors, ctx = card.ctx;
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, rgba(mix(C.paper, C.accent, .06 * k), 1)); g.addColorStop(1, rgba(C.paper, 1));
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      const unit = Math.min(w, h);
+      if (!card.drops2) card.drops2 = Array.from({ length: 70 }, () => ({ x: Math.random() * w, y: Math.random() * h, r: unit * (.004 + Math.random() ** 2 * .014), v: 0, trail: [] }));
+      const hi = C.dark ? mix(C.paper, C.ink, .5) : [255, 255, 255];
+      const sh = mix(C.paper, C.ink, C.dark ? .05 : .22);
+      for (const d of card.drops2) {
+        if (d.v === 0 && d.r > unit * .011 && Math.random() < dt * .05) d.v = unit * (.05 + Math.random() * .08);
+        if (d.v > 0) {
+          d.trail.push([d.x, d.y]); if (d.trail.length > 40) d.trail.shift();
+          d.y += d.v * dt; d.x += Math.sin(d.y * .05) * .2; d.v *= (1 - dt * .15);
+          if (d.v < unit * .01) d.v = 0;
+          if (d.y > h + d.r) { d.y = -d.r; d.x = Math.random() * w; d.trail = []; d.v = 0; }
+        }
+        if (d.trail.length > 1) {
+          ctx.strokeStyle = rgba(sh, .1 * k); ctx.lineWidth = d.r * .5; ctx.beginPath();
+          d.trail.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+        }
+        ctx.fillStyle = rgba(sh, .22 * k); ctx.beginPath(); ctx.ellipse(d.x, d.y + d.r * .15, d.r, d.r * 1.1, 0, 0, 6.283); ctx.fill();
+        ctx.fillStyle = rgba(hi, .5 * k); ctx.beginPath(); ctx.arc(d.x - d.r * .3, d.y - d.r * .35, d.r * .3, 0, 6.283); ctx.fill();
+      }
+    },
+    atesbocegi(card, t, k, dt) {
+      const [w, h] = size(card), C = colors, ctx = card.ctx;
+      ctx.fillStyle = rgba(C.dark ? mix(C.paper, [16, 24, 22], .3) : C.paper, 1); ctx.fillRect(0, 0, w, h);
+      if (!card.flies) card.flies = Array.from({ length: 16 }, () => ({ x: Math.random(), y: .2 + Math.random() * .8, p: Math.random() * 6.3, q: Math.random() * 6.3, f: .5 + Math.random() }));
+      const glow = C.dark ? [214, 236, 170] : mix(C.fresh, C.peach, .3);
+      ctx.globalCompositeOperation = C.dark ? "screen" : "multiply";
+      for (const f of card.flies) {
+        f.x += Math.sin(t * .3 * f.f + f.p) * dt * .015; f.y += Math.cos(t * .23 * f.f + f.q) * dt * .012;
+        f.x = (f.x + 1) % 1; f.y = Math.min(1, Math.max(.1, f.y));
+        const blink = Math.max(0, Math.sin(t * .8 * f.f + f.p)) ** 3;
+        const x = f.x * w, y = f.y * h, R = Math.min(w, h) * .06;
+        const a = (C.dark ? .55 : .3) * k * blink;
+        const g = ctx.createRadialGradient(x, y, 0, x, y, R);
+        g.addColorStop(0, rgba(glow, Math.min(1, a))); g.addColorStop(.15, rgba(glow, a * .45)); g.addColorStop(1, rgba(glow, 0));
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 6.283); ctx.fill();
+      }
+      ctx.globalCompositeOperation = "source-over";
+    },
+    kar(card, t, k, dt) {
+      const [w, h] = size(card), C = colors, ctx = card.ctx;
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, rgba(mix(C.paper, C.accent, .05), 1)); g.addColorStop(1, rgba(C.paper, 1));
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      if (!card.flakes) card.flakes = Array.from({ length: 110 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random() ** 2, p: Math.random() * 6.3 }));
+      const snow = C.dark ? [236, 238, 246] : mix(C.ink, C.accent, .6);
+      for (const f of card.flakes) {
+        f.y += dt * (.012 + f.z * .04); if (f.y > 1.03) { f.y = -.03; f.x = Math.random(); }
+        const x = (f.x + Math.sin(t * .4 + f.p) * .01 * (1 + f.z * 2)) * w, y = f.y * h;
+        const R = Math.min(w, h) * (.002 + f.z * .009);
+        const a = (C.dark ? .55 : .22) * k * (.4 + .6 * f.z);
+        const gr = ctx.createRadialGradient(x, y, 0, x, y, R * 2);
+        gr.addColorStop(0, rgba(snow, Math.min(1, a))); gr.addColorStop(.5, rgba(snow, a * .5)); gr.addColorStop(1, rgba(snow, 0));
+        ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, R * 2, 0, 6.283); ctx.fill();
+      }
+    },
+    mum(card, t, k) {
+      const [w, h] = size(card), C = colors, ctx = card.ctx;
+      ctx.fillStyle = rgba(C.dark ? mix(C.paper, [12, 10, 10], .25) : C.paper, 1); ctx.fillRect(0, 0, w, h);
+      const flick = .82 + .1 * Math.sin(t * 2.1) + .05 * Math.sin(t * 5.3 + 1) + .03 * Math.sin(t * 11.7);
+      const x = w * (.1 + .006 * Math.sin(t * 1.7)), y = h * 1.02, R = Math.max(w, h) * .95 * flick;
+      const warm = C.dark ? [240, 176, 112] : [236, 170, 120];
+      const g = ctx.createRadialGradient(x, y, 0, x, y, R);
+      const a = (C.dark ? .26 : .2) * k * flick;
+      g.addColorStop(0, rgba(warm, a)); g.addColorStop(.35, rgba(warm, a * .45)); g.addColorStop(1, rgba(warm, 0));
+      ctx.globalCompositeOperation = C.dark ? "screen" : "multiply";
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      ctx.globalCompositeOperation = "source-over";
+      // Uzak köşe hafifçe kararan bir vinyet.
+      const v = ctx.createRadialGradient(x, y, R * .3, x, y, Math.hypot(w, h));
+      v.addColorStop(0, rgba(C.paper, 0)); v.addColorStop(1, rgba(mix(C.paper, C.ink, .5), .06 * k));
+      ctx.fillStyle = v; ctx.fillRect(0, 0, w, h);
+    },
+    kuzey(card, t, k) {
+      const [w, h] = size(card), C = colors;
+      const s = k * (C.dark ? 1.3 : 1);
+      shade(card, w, h, (u, v) => {
+        const center = .2 + .07 * Math.sin(u * 3.2 + t * .09) + .04 * Math.sin(u * 7.5 - t * .13);
+        const band = Math.exp(-((v - center) ** 2) / .012);
+        const tail = Math.exp(-Math.max(0, v - center) * 5) * (v > center ? 1 : 0);
+        const curtain = .55 + .45 * Math.sin(u * 22 + Math.sin(u * 3 + t * .1) * 3 + t * .17);
+        const glow = Math.min(1, (band * .9 + tail * .35) * curtain);
+        const hue = .5 + .5 * Math.sin(u * 2.4 + t * .05);
+        const col = mix(C.fresh, C.accent, hue);
+        return mix(C.paper, col, glow * .22 * s);
+      });
+    },
+  };
+
+  const guc = document.getElementById("guc"), hiz = document.getElementById("hiz"), dene = document.getElementById("dene");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+
+  // Yazınca: dalga kabarır, su halkası açılır, kartlardaki imleç ilerler.
+  function nudge(ch) {
+    for (const c of cards) {
+      c.energy = Math.min(1, c.energy + .12);
+      if (c.v.id === "murekkep" && Math.random() < .25) c.pending = (c.pending || 0) + 1;
+      if (c.v.id === "su") {
+        const w = c.canvas.width, h = c.canvas.height;
+        c.ripples.push({ x: w * (.2 + Math.random() * .6), y: h * (.45 + Math.random() * .35), age: 0 });
+      }
+    }
+  }
+  dene.addEventListener("input", () => {
+    const text = dene.value.slice(-48);
+    for (const c of cards) c.typed.textContent = text;
+  });
+  dene.addEventListener("keydown", e => { if (e.key.length === 1 || e.key === "Backspace" || e.key === "Enter") nudge(e.key); });
+
+  let last = performance.now(), clock = 20;
+  const visible = new Set(cards);
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    const c = cards.find(c => c.canvas === e.target.querySelector("canvas")); if (!c) return;
+    e.isIntersecting ? visible.add(c) : visible.delete(c);
+  }));
+  cards.forEach(c => io.observe(c.canvas.parentElement));
+
+  function frame(now) {
+    const dt = Math.min(.1, (now - last) / 1000); last = now;
+    const speed = reduce.matches ? .15 : +hiz.value;
+    clock += dt * speed;
+    const k = +guc.value;
+    for (const c of cards) if (visible.has(c)) DRAW[c.v.id](c, clock, k, dt * speed);
+    requestAnimationFrame(frame);
+  }
+  // İlk kare hemen çizilir: sayfa durağanken de eksiksiz görünür.
+  cards.forEach(c => DRAW[c.v.id](c, clock, 1, 0));
+  requestAnimationFrame(frame);
+})();
+</script>

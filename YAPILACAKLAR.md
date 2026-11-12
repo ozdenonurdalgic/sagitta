@@ -63,6 +63,9 @@ Hepsi tokensiz, Yazı → Özellikler'den tek tek kapanır. Kod: Ritual.swift (+
   "tekrarlanan aramalara izin ver" kapalı olsun.
 
 ## Sonra (kenarda duranlar)
+- WINDOWS SÜRÜMÜ (kullanıcı istedi, 12 Kasım): mac 1.0 bitip denendikten sonra ayrı proje. Öneri: Tauri + CodeMirror 6
+  (küçük, CSS ile yumuşak geçişler, ileride mac/Linux da). Taşınacak: düzeltme hattı, notlar/kurallar, diff, claude -p.
+  Farklar: fn yok → Ctrl+Alt kısayolları; Odaklanma Yardımı. Açık soru: Windows makinesi mi, GitHub Actions mı?
 - AKADEMİK MOD (kullanıcı istedi, 12 Kasım): denklemler dahil. Öneri: metinde LaTeX `$...$` (dosya düz .txt kalır),
   imleç dışındayken SwiftMath gibi yerel kütüphaneyle dizilmiş gösterim, içine girince kaynak; Claude düzeltme/not
   işleme `$...$` içine dokunmasın. Ara çözüm: Unicode semboller + kural kısayolları (/int → ∫, /pi → π).
@@ -130,3 +133,29 @@ Sağlık uyarıları: seri sayacı yok; fren/ritüeller hiç zorunlu olmasın; y
   kartında tıkla → panoya.
 - İlham önbelleği: imleç çevresi son ilhamdan beri <200 karakter değiştiyse aynı ilham (.yazi/ilham_onbellek.json);
   editörün sorusu için de aynı kural (tüm metne bakar).
+
+## v1.0 "satılabilir" turu (12 Kasım) — 3 ajan worktree'de
+- (A) menüler + Ayarlar (⌘,) + Hakkında + Info.plist 1.0 + scripts/package_dmg.sh
+- (B) kurulum sihirbazı + lisans (EULA TR/EN) + tanıtım turu + Kılavuz (Docs/, Resources/Docs)
+- (C) OFL yazı tipleri (Resources/Fonts) + ~16 tema + yeni tuş sesi paketleri; build.sh
+- Birleştirirken: [Geliştirici Adı] yer tutucularını doldur → Hakkında/teşekkür: "Claude ve Özden Onur Dalgıç";
+  telif sahibi ve lisans veren (EULA, © satırı): "Özden Onur Dalgıç". Kullanıcı onayladı: Claude taraf değil, kredi için anılıyor.
+  [E-posta] yer tutucusu kalsın (kullanıcı vermedi). build.sh'e Resources/Docs kopyalama satırı ekle.
+- SIRADA (ajanlar bitince): ZEMİN — kullanıcı istedi. Önizleme: https://claude.ai/artifact/RJbovZhBYRcxynicRFws61
+  (kaynak: scratchpad zemin/zemin.html). Görünüm → Zemin: Kapalı / Bulut (varsayılan) / Kabaran dalga (yazdıkça kabarır) /
+  Ebru / Su yüzeyi (her tuşta halka) / İpek / Yaprak gölgesi / Mürekkep damlası (yazınca damlar) / Kum / Gece göğü /
+  Kuzey ışığı / Samanyolu (çapraz sütlü kuşak, arasıra parlayan yıldız) / Çini (8 köşeli yıldız deseni, ışık dalgası) / Yağmurlu cam / Ateşböcekleri / Kar / Mum ışığı — 16 zemin, önizlemede hepsi; aynı anda tek zemin; Ayarlar Görünüm'de yoğunluk; pencere arka plandayken dur,
+  hareketi azalt'ta neredeyse durağan, Okur Gözü'nde daha soluk. Yerel, tokensiz (Core Animation / düşük çözünürlüklü çizim).
+
+## DEVAM NOTU (limit dolmak üzereyken yazıldı, 12 Kasım)
+- v1.0 ajanları çalışıyordu: worktree'ler ~/Yazi/.claude/worktrees/agent-* (dallar worktree-agent-*). Yarıda kaldılarsa
+  işleri o klasörlerde (commit edilmemiş olabilir): `git -C <worktree> status` ile bak, bitmişse commit et, main'e birleştir.
+  A: menüler/Ayarlar/Hakkında/package_dmg.sh · B: kurulum sihirbazı/lisans/tur/Kılavuz (build.sh'e Resources/Docs kopyası ekle)
+  · C: OFL yazı tipleri, ~16 tema, yeni tuş sesleri.
+- Birleştirmede dikkat: iki ajan da FlippedView tanımlamış olabilir (çift tanım) → birini bırak. Yer tutucular: Hakkında
+  "Claude ve Özden Onur Dalgıç"; © ve EULA lisans veren "Özden Onur Dalgıç"; [E-posta] kalsın.
+- Sonra: 16 zemini uygulamaya ekle (önizleme: https://claude.ai/artifact/RJbovZhBYRcxynicRFws61, kaynak
+  /private/tmp/claude-501/-Users-kemal/bc9b3f4a-8706-423e-ac0c-5e81a48aec58/scratchpad/zemin/zemin.html — geçici klasör,
+  kaybolursa artifact'ı Artifact read ile oku). Kullanıcı istedi: bitince uygulamaya ekle.
+- Kurulum: kullanıcı `! cd ~/Yazi && ./build.sh --install` ile kendisi kurar.
+- Zemin önizlemesinin kalıcı kopyası: Docs/tasarim/zemin-onizleme.html

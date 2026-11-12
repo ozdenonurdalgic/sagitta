@@ -266,8 +266,7 @@ extension EditorController {
 
     /// Yazarın yazı tipine karşıt bir yazı tipi: tırnaklıya tırnaksız, tırnaksıza tırnaklı.
     static func contrastingFont() -> String {
-        let sans: Set<String> = ["Optima", "Avenir Next", "Seravek", "SF Mono"]
-        return sans.contains(Theme.fontTitle) ? "Charter" : "Avenir Next"
+        Theme.fontKind == .serif ? "Avenir Next" : "Charter"
     }
 
     func enterReader() {

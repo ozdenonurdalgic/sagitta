@@ -1,37 +1,116 @@
 import AppKit
 
-/// Bir renk paleti. Hepsi soluk pastel; "Gece" tek koyu tema.
+/// Bir renk paleti. Hepsi soluk pastel; koyular da yumuşak, hiçbiri göz yormaz.
+/// Ölçüler (WCAG): mürekkep/kâğıt ≥ 7:1, soluk/kâğıt ≥ 3:1 (kenar çubuğunda da).
 struct Palette {
     let name: String
     let paper, ink, faint, sidebar, accent, card, fresh, selection: UInt32
     var dark = false
+    /// Ayarlar'da adın yanında görünen kısa tanım.
+    var note = ""
+}
+
+/// Yazı tipi ailesinin türü (Ayarlar'da gruplamak için).
+enum FontKind: String, CaseIterable {
+    case serif = "Tırnaklı"
+    case sans = "Tırnaksız"
+    case mono = "Daktilo ve eş aralıklı"
 }
 
 /// Yazı tipi seçeneği.
 struct FontChoice {
     let title: String
+    var kind: FontKind
+    /// true: Yazı ile gelir (Resources/Fonts); false: macOS'ta zaten var.
+    var bundled: Bool
+    /// Kısa tanım.
+    var note: String
+    let make: (CGFloat) -> NSFont?
+
+    init(title: String, kind: FontKind = .serif, bundled: Bool = false, note: String = "",
+         make: @escaping (CGFloat) -> NSFont?) {
+        self.title = title
+        self.kind = kind
+        self.bundled = bundled
+        self.note = note
+        self.make = make
+    }
+
+    /// Ayarlar'daki grup adı.
+    var group: String { bundled ? "Yazı ile gelen" : "Sistem" }
+}
+
+/// Bismillah satırının Arapça yazı tipi seçeneği.
+struct ArabicFontChoice {
+    let title: String
+    let note: String
+    /// Gövde puntosunu alır, kendi oranını uygular.
     let make: (CGFloat) -> NSFont?
 }
 
 enum Theme {
     // MARK: - Paletler
 
+    // Adlar UserDefaults'ta saklanır: var olanların adını değiştirme.
     static let palettes: [Palette] = [
-        Palette(name: "Adaçayı", paper: 0xEFF0EA, ink: 0x4A4D4B, faint: 0xA6A9A2, sidebar: 0xE6E8E1,
-                accent: 0x9D8DB8, card: 0xE8E3EF, fresh: 0x7FA894, selection: 0xDDE5DC),
-        Palette(name: "Lavanta", paper: 0xF1EEF5, ink: 0x4C4857, faint: 0xA9A3B5, sidebar: 0xE8E4EF,
-                accent: 0x9A86C0, card: 0xE3ECE6, fresh: 0x7FA894, selection: 0xE2DBEC),
-        Palette(name: "Şeftali", paper: 0xF7F0EA, ink: 0x54493F, faint: 0xB6A79A, sidebar: 0xF0E6DD,
-                accent: 0xCF9A82, card: 0xEFE3EA, fresh: 0x86AA92, selection: 0xF0E0D4),
-        Palette(name: "Gök", paper: 0xEDF2F5, ink: 0x434D55, faint: 0x9EAAB3, sidebar: 0xE3EAEF,
-                accent: 0x8AA6C6, card: 0xECE7F2, fresh: 0x7FA894, selection: 0xD9E5ED),
-        Palette(name: "Kum", paper: 0xF4F0E6, ink: 0x4E4A42, faint: 0xADA696, sidebar: 0xECE6D8,
-                accent: 0xB39C72, card: 0xE6EBE2, fresh: 0x86A88F, selection: 0xE9E0CC),
-        Palette(name: "Gül", paper: 0xF6EEF0, ink: 0x524549, faint: 0xB4A3A8, sidebar: 0xEFE4E7,
-                accent: 0xC48D9C, card: 0xE6ECEA, fresh: 0x85A893, selection: 0xEEDDE2),
+        Palette(name: "Adaçayı", paper: 0xEFF0EA, ink: 0x494C4A, faint: 0x828580, sidebar: 0xE6E8E1,
+                accent: 0x9D8DB8, card: 0xE8E3EF, fresh: 0x7FA894, selection: 0xDDE5DC,
+                note: "Yeşile çalan sakin gri"),
+        Palette(name: "Lavanta", paper: 0xF1EEF5, ink: 0x4C4857, faint: 0x878192, sidebar: 0xE8E4EF,
+                accent: 0x9A86C0, card: 0xE3ECE6, fresh: 0x7FA894, selection: 0xE2DBEC,
+                note: "Soluk mor, serin"),
+        Palette(name: "Şeftali", paper: 0xF7F0EA, ink: 0x54493F, faint: 0x908277, sidebar: 0xF0E6DD,
+                accent: 0xCF9A82, card: 0xEFE3EA, fresh: 0x86AA92, selection: 0xF0E0D4,
+                note: "Sıcak, ten rengi"),
+        Palette(name: "Gök", paper: 0xEDF2F5, ink: 0x434D55, faint: 0x7B878F, sidebar: 0xE3EAEF,
+                accent: 0x8AA6C6, card: 0xECE7F2, fresh: 0x7FA894, selection: 0xD9E5ED,
+                note: "Açık mavi, ferah"),
+        Palette(name: "Kum", paper: 0xF4F0E6, ink: 0x4E4A42, faint: 0x898376, sidebar: 0xECE6D8,
+                accent: 0xB39C72, card: 0xE6EBE2, fresh: 0x86A88F, selection: 0xE9E0CC,
+                note: "Bej, kâğıt gibi"),
+        Palette(name: "Gül", paper: 0xF6EEF0, ink: 0x524549, faint: 0x908085, sidebar: 0xEFE4E7,
+                accent: 0xC48D9C, card: 0xE6ECEA, fresh: 0x85A893, selection: 0xEEDDE2,
+                note: "Kurutulmuş gül"),
+        Palette(name: "Nane", paper: 0xEEF4F0, ink: 0x3F4D46, faint: 0x7B8A82, sidebar: 0xE4ECE7,
+                accent: 0x86B3A0, card: 0xEDE7F0, fresh: 0x7FA894, selection: 0xD8E8DE,
+                note: "Taze, serin yeşil"),
+        Palette(name: "Leylak", paper: 0xF5EFF5, ink: 0x4D4351, faint: 0x8C808F, sidebar: 0xEDE4EE,
+                accent: 0xB088B4, card: 0xE5EDE8, fresh: 0x7FA894, selection: 0xEADCEC,
+                note: "Pembeye çalan mor"),
+        Palette(name: "Kayısı", paper: 0xFAF1E7, ink: 0x56473A, faint: 0x938372, sidebar: 0xF3E7D9,
+                accent: 0xD99B6C, card: 0xE9EEE5, fresh: 0x86AA92, selection: 0xF5E1CC,
+                note: "Güneşli, tatlı turuncu"),
+        Palette(name: "Pamuk", paper: 0xF8F7F4, ink: 0x3F4044, faint: 0x89898C, sidebar: 0xF0EFEB,
+                accent: 0x9AA0C6, card: 0xEEEAF3, fresh: 0x7FA894, selection: 0xE5E7EF,
+                note: "Neredeyse beyaz, yalın"),
+        Palette(name: "Deniz köpüğü", paper: 0xEBF4F3, ink: 0x3C4C4D, faint: 0x778989, sidebar: 0xE1ECEB,
+                accent: 0x7EAAB6, card: 0xEFE9F2, fresh: 0x79AA95, selection: 0xD5E8E6,
+                note: "Yeşile çalan açık turkuaz"),
+        Palette(name: "Sepya", paper: 0xF5EEDC, ink: 0x4A3F30, faint: 0x8E816A, sidebar: 0xEDE4CD,
+                accent: 0xA98B62, card: 0xE7E9DA, fresh: 0x8AA584, selection: 0xEADCBE,
+                note: "Fildişi, eski kitap sayfası"),
+        Palette(name: "Berrak", paper: 0xFBFAF7, ink: 0x1F2124, faint: 0x6B6E73, sidebar: 0xF1F0EC,
+                accent: 0x6A589C, card: 0xECE8F3, fresh: 0x3F7F63, selection: 0xD7E1F0,
+                note: "Yüksek karşıtlık, yine de sakin"),
         Palette(name: "Gece", paper: 0x2A2C30, ink: 0xD9D5CC, faint: 0x77787A, sidebar: 0x25272B,
-                accent: 0xB3A5CC, card: 0x35333E, fresh: 0x8FBFA6, selection: 0x3B4741, dark: true),
+                accent: 0xB3A5CC, card: 0x35333E, fresh: 0x8FBFA6, selection: 0x3B4741, dark: true,
+                note: "Koyu gri, ılık mürekkep"),
+        Palette(name: "Lacivert gece", paper: 0x1F2633, ink: 0xD7DBE3, faint: 0x737B8A, sidebar: 0x1B212C,
+                accent: 0x9FB2D8, card: 0x2A3243, fresh: 0x8FBFA6, selection: 0x33405A, dark: true,
+                note: "Derin lacivert"),
+        Palette(name: "Mürekkep", paper: 0x1E2027, ink: 0xDAD5CA, faint: 0x75757A, sidebar: 0x1A1C22,
+                accent: 0xC6AC8A, card: 0x2C2D35, fresh: 0x9BBF9F, selection: 0x3A3A44, dark: true,
+                note: "Mürekkep karası, altın varak"),
+        Palette(name: "Orman gecesi", paper: 0x1F2924, ink: 0xD5DDD5, faint: 0x6F7D74, sidebar: 0x1B241F,
+                accent: 0xAEC59E, card: 0x2A3530, fresh: 0x9CC9A9, selection: 0x2F4339, dark: true,
+                note: "Koyu çam yeşili"),
+        Palette(name: "Mor akşam", paper: 0x2A2533, ink: 0xDED6E4, faint: 0x7D7487, sidebar: 0x251F2D,
+                accent: 0xC4A8D8, card: 0x372F42, fresh: 0x8FBFA6, selection: 0x443A53, dark: true,
+                note: "Alacakaranlık moru"),
     ]
+    static var lightPalettes: [Palette] { palettes.filter { !$0.dark } }
+    static var darkPalettes: [Palette] { palettes.filter { $0.dark } }
+
     static let automatic = "Otomatik"
 
     static var themeName: String {
@@ -39,12 +118,25 @@ enum Theme {
         set { UserDefaults.standard.set(newValue, forKey: "tema") }
     }
 
+    /// Otomatik temada sistem açıkken / koyuyken kullanılan paletlerin adları.
+    static var autoLightName: String {
+        get { UserDefaults.standard.string(forKey: "otomatikAcik") ?? "Adaçayı" }
+        set { UserDefaults.standard.set(newValue, forKey: "otomatikAcik") }
+    }
+    static var autoDarkName: String {
+        get { UserDefaults.standard.string(forKey: "otomatikKoyu") ?? "Gece" }
+        set { UserDefaults.standard.set(newValue, forKey: "otomatikKoyu") }
+    }
+
+    static func palette(named name: String) -> Palette? { palettes.first { $0.name == name } }
+
     static func palette(for ap: NSAppearance?) -> Palette {
         if themeName == automatic {
             let dark = ap?.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            return dark ? palettes.last! : palettes[0]
+            return dark ? (palette(named: autoDarkName) ?? darkPalettes[0])
+                        : (palette(named: autoLightName) ?? palettes[0])
         }
-        return palettes.first { $0.name == themeName } ?? palettes[0]
+        return palette(named: themeName) ?? palettes[0]
     }
 
     /// Otomatik değilse pencere görünümünü temaya kilitle (kaydırma çubukları, düğmeler uysun).
@@ -97,21 +189,54 @@ enum Theme {
 
     // MARK: - Yazı tipleri
 
-    static let fonts: [FontChoice] = [
-        FontChoice(title: "Iowan Old Style") { NSFont(name: "IowanOldStyle-Roman", size: $0) },
-        FontChoice(title: "Charter") { NSFont(name: "Charter-Roman", size: $0) },
-        FontChoice(title: "New York") { s in
-            NSFont.systemFont(ofSize: s).fontDescriptor.withDesign(.serif).flatMap { NSFont(descriptor: $0, size: s) } },
-        FontChoice(title: "Athelas") { NSFont(name: "Athelas-Regular", size: $0) },
-        FontChoice(title: "Palatino") { NSFont(name: "Palatino-Roman", size: $0) },
-        FontChoice(title: "Baskerville") { NSFont(name: "Baskerville", size: $0 + 1) },
-        FontChoice(title: "Hoefler Text") { NSFont(name: "HoeflerText-Regular", size: $0) },
-        FontChoice(title: "Optima") { NSFont(name: "Optima-Regular", size: $0) },
-        FontChoice(title: "Avenir Next") { NSFont(name: "AvenirNext-Regular", size: $0 - 1) },
-        FontChoice(title: "Seravek") { NSFont(name: "Seravek", size: $0) },
-        FontChoice(title: "Daktilo") { NSFont(name: "AmericanTypewriter-Light", size: $0 - 1) },
-        FontChoice(title: "SF Mono") { .monospacedSystemFont(ofSize: $0 - 2, weight: .regular) },
-    ]
+    // Başlıklar UserDefaults'ta saklanır: var olanların adını değiştirme.
+    static let fonts: [FontChoice] = {
+        Fonts.registerBundled()   // ilk erişimde uygulamayla gelen yazı tiplerini kaydet
+        /// Uygulamayla gelen aile; delta, x-yüksekliği farkını dengeleyen punto düzeltmesi.
+        func b(_ family: String, _ delta: CGFloat) -> (CGFloat) -> NSFont? {
+            { Fonts.regular(family: family, size: $0 + delta) }
+        }
+        return [
+            // Sistem
+            FontChoice(title: "Iowan Old Style", note: "Kitap harfi, sıcak") { NSFont(name: "IowanOldStyle-Roman", size: $0) },
+            FontChoice(title: "Charter", note: "Sağlam, okunaklı") { NSFont(name: "Charter-Roman", size: $0) },
+            FontChoice(title: "New York", note: "Apple'ın tırnaklısı") { s in
+                NSFont.systemFont(ofSize: s).fontDescriptor.withDesign(.serif).flatMap { NSFont(descriptor: $0, size: s) } },
+            FontChoice(title: "Athelas", note: "İnce, zarif") { NSFont(name: "Athelas-Regular", size: $0) },
+            FontChoice(title: "Palatino", note: "Klasik") { NSFont(name: "Palatino-Roman", size: $0) },
+            FontChoice(title: "Baskerville", note: "Geleneksel kitap") { NSFont(name: "Baskerville", size: $0 + 1) },
+            FontChoice(title: "Hoefler Text", note: "Eski üslup") { NSFont(name: "HoeflerText-Regular", size: $0) },
+            FontChoice(title: "Optima", kind: .sans, note: "Taş yazıt gibi; ğ, ş, İ başka yazı tipinden gelir") { NSFont(name: "Optima-Regular", size: $0) },
+            FontChoice(title: "Avenir Next", kind: .sans, note: "Geometrik, temiz") { NSFont(name: "AvenirNext-Regular", size: $0 - 1) },
+            FontChoice(title: "Seravek", kind: .sans, note: "Yumuşak hümanist") { NSFont(name: "Seravek", size: $0) },
+            FontChoice(title: "Daktilo", kind: .mono, note: "American Typewriter") { NSFont(name: "AmericanTypewriter-Light", size: $0 - 1) },
+            FontChoice(title: "SF Mono", kind: .mono, note: "Eş aralıklı") { .monospacedSystemFont(ofSize: $0 - 2, weight: .regular) },
+            // Yazı ile gelen (hepsi SIL OFL 1.1, bkz. Resources/Fonts/FONTS.md)
+            FontChoice(title: "Literata", bundled: true, note: "Ekranda uzun okuma için", make: b("Literata", -0.5)),
+            FontChoice(title: "EB Garamond", bundled: true, note: "Rönesans zarafeti", make: b("EB Garamond", 1.5)),
+            FontChoice(title: "Crimson Pro", bundled: true, note: "Kitap sayfası, ince", make: b("Crimson Pro", 1.5)),
+            FontChoice(title: "Source Serif", bundled: true, note: "Dengeli, çağdaş", make: b("Source Serif 4", -0.5)),
+            FontChoice(title: "Lora", bundled: true, note: "Fırça izli, sıcak", make: b("Lora", -0.5)),
+            FontChoice(title: "Spectral", bundled: true, note: "Hafif, aydınlık", make: b("Spectral", -0.5)),
+            FontChoice(title: "Newsreader", bundled: true, note: "Gazete sütunu, sakin", make: b("Newsreader", 0.5)),
+            FontChoice(title: "iA Writer Quattro", kind: .sans, bundled: true, note: "Yazmaya odaklı, yarı eş aralıklı",
+                       make: b("iA Writer Quattro S", -1.5)),
+            FontChoice(title: "IBM Plex Sans", kind: .sans, bundled: true, note: "Açık, net", make: b("IBM Plex Sans", -1)),
+            FontChoice(title: "Courier Prime", kind: .mono, bundled: true, note: "Gerçek daktilo harfi",
+                       make: b("Courier Prime", -1)),
+            FontChoice(title: "iA Writer Duo", kind: .mono, bundled: true, note: "İki genişlikli, ferah",
+                       make: b("iA Writer Duo S", -2)),
+            FontChoice(title: "iA Writer Mono", kind: .mono, bundled: true, note: "Eş aralıklı, sade",
+                       make: b("iA Writer Mono S", -2)),
+            FontChoice(title: "IBM Plex Mono", kind: .mono, bundled: true, note: "Eş aralıklı, sıcak",
+                       make: b("IBM Plex Mono", -2)),
+        ]
+    }()
+
+    static func fontChoice(titled t: String) -> FontChoice? { fonts.first { $0.title == t } }
+
+    /// Seçili yazı tipinin türü (Okur Gözü karşıt yazı tipi seçerken kullanır).
+    static var fontKind: FontKind { fontChoice(titled: fontTitle)?.kind ?? .serif }
 
     static var fontTitle: String {
         get { UserDefaults.standard.string(forKey: "yaziTipi") ?? fonts[0].title }
@@ -125,29 +250,49 @@ enum Theme {
     }
 
     static var bodyFont: NSFont {
-        let choice = fonts.first { $0.title == fontTitle } ?? fonts[0]
+        let choice = fontChoice(titled: fontTitle) ?? fonts[0]
         return choice.make(fontSize) ?? NSFont(name: "IowanOldStyle-Roman", size: fontSize) ?? .systemFont(ofSize: fontSize)
     }
 
     /// Okur Gözü açıkken gövdede geçici olarak kullanılan yazı tipi (nil: yazarın seçtiği).
     static var readerFontTitle: String?
     static var textFont: NSFont {
-        readerFontTitle.flatMap { t in fonts.first { $0.title == t }?.make(fontSize) } ?? bodyFont
+        readerFontTitle.flatMap { fontChoice(titled: $0)?.make(fontSize) } ?? bodyFont
     }
 
     static var cardFont: NSFont {
         let base = bodyFont
         let small = NSFont(descriptor: base.fontDescriptor, size: max(14, base.pointSize - 2.5)) ?? base
-        return NSFontManager.shared.convert(small, toHaveTrait: .italicFontMask)
+        return Fonts.italic(small)
     }
 
     static var titleFont: NSFont {
         NSFont(descriptor: bodyFont.fontDescriptor, size: 14) ?? .systemFont(ofSize: 13)
     }
 
+    // MARK: - Bismillah yazı tipi
+
+    /// Bismillah satırı için seçenekler; ilki varsayılan.
+    static let arabicFonts: [ArabicFontChoice] = [
+        ArabicFontChoice(title: "Divani Mushaf", note: "macOS ile gelir; hat gibi, akıcı") {
+            NSFont(name: "DiwanMishafi", size: $0 * 1.8)
+        },
+        ArabicFontChoice(title: "Amiri", note: "Nesih, Bulak matbaası üslubu; tüm harekeler tam; Yazı ile gelir") {
+            Fonts.registerBundled()
+            return NSFont(name: "Amiri-Regular", size: $0 * 1.5)
+        },
+    ]
+
+    static var arabicFontTitle: String {
+        get { UserDefaults.standard.string(forKey: "bismillahYaziTipi") ?? arabicFonts[0].title }
+        set { UserDefaults.standard.set(newValue, forKey: "bismillahYaziTipi") }
+    }
+
     static var arabicFont: NSFont {
+        let choice = arabicFonts.first { $0.title == arabicFontTitle } ?? arabicFonts[0]
         let s = fontSize * 1.8
-        return NSFont(name: "DiwanMishafi", size: s) ?? NSFont(name: "GeezaPro", size: s * 0.9) ?? .systemFont(ofSize: s)
+        return choice.make(fontSize) ?? NSFont(name: "DiwanMishafi", size: s)
+            ?? NSFont(name: "GeezaPro", size: s * 0.9) ?? .systemFont(ofSize: s)
     }
 
     static let uiFont = NSFont(name: "AvenirNext-Regular", size: 12) ?? .systemFont(ofSize: 12)
@@ -169,7 +314,7 @@ enum Theme {
         var a = bodyAttributes
         let base = textFont
         let small = NSFont(descriptor: base.fontDescriptor, size: base.pointSize - 1.5) ?? base
-        a[.font] = NSFontManager.shared.convert(small, toHaveTrait: .italicFontMask)
+        a[.font] = Fonts.italic(small)
         a[.foregroundColor] = lavender
         return a
     }
@@ -183,7 +328,7 @@ enum Theme {
         p.paragraphSpacing = 12
         let base = bodyFont
         let small = NSFont(descriptor: base.fontDescriptor, size: max(12, base.pointSize - 4)) ?? base
-        return [.font: NSFontManager.shared.convert(small, toHaveTrait: .italicFontMask),
+        return [.font: Fonts.italic(small),
                 .foregroundColor: faint, .paragraphStyle: p, .kern: 0.6]
     }
 

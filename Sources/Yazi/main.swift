@@ -12,7 +12,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         editor.showWindow(nil)
         NSApp.activate(ignoringOtherApps: true)
         installKeys()
+        Onboarding.runIfNeeded(editor)
     }
+
+    // Ortak iskelet: menüler bu eylemleri çağırır (ajanlar içini doldurur).
+    @objc func openSettings(_ sender: Any?) { SettingsWindow.shared.show() }
+    @objc func openGuide(_ sender: Any?) { Help.showGuide() }
+    @objc func openShortcuts(_ sender: Any?) { Help.showShortcuts() }
+    @objc func openTutorial(_ sender: Any?) { Onboarding.showTutorial() }
+    @objc func openSetup(_ sender: Any?) { Onboarding.showSetup() }
+    @objc func openLicense(_ sender: Any?) { Onboarding.showLicense() }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { true }
 
@@ -146,6 +155,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let appMenu = NSMenu()
         appMenu.addItem(withTitle: "Yazı Hakkında", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         appMenu.addItem(.separator())
+        appMenu.addItem(withTitle: "Ayarlar…", action: #selector(openSettings(_:)), keyEquivalent: ",").target = self
+        appMenu.addItem(withTitle: "Lisans Sözleşmesi", action: #selector(openLicense(_:)), keyEquivalent: "").target = self
+        appMenu.addItem(.separator())
         appMenu.addItem(withTitle: "Yazı'yı Gizle", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         appMenu.addItem(.separator())
         appMenu.addItem(withTitle: "Yazı'dan Çık", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
@@ -270,6 +282,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         winItem.submenu = winMenu
         main.addItem(winItem)
         NSApp.windowsMenu = winMenu
+
+        let helpItem = NSMenuItem()
+        let helpMenu = NSMenu(title: "Yardım")
+        helpMenu.addItem(withTitle: "Yazı Kılavuzu", action: #selector(openGuide(_:)), keyEquivalent: "?").target = self
+        helpMenu.addItem(withTitle: "Klavye Kısayolları", action: #selector(openShortcuts(_:)), keyEquivalent: "").target = self
+        helpMenu.addItem(.separator())
+        helpMenu.addItem(withTitle: "Tanıtım Turu", action: #selector(openTutorial(_:)), keyEquivalent: "").target = self
+        helpMenu.addItem(withTitle: "Kurulum Sihirbazı…", action: #selector(openSetup(_:)), keyEquivalent: "").target = self
+        helpItem.submenu = helpMenu
+        main.addItem(helpItem)
+        NSApp.helpMenu = helpMenu
 
         NSApp.mainMenu = main
     }

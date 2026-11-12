@@ -75,3 +75,9 @@ Sağlık uyarıları: seri sayacı yok; fren/ritüeller hiç zorunlu olmasın; y
 - Şüpheli yanıtta bölge bir daha denenmiyor (baseline ilerliyor)
 - Açılışta baseline = dosya: çökme/çıkış zaman aşımında düzeltilmemiş kısım "bakılmış" sayılır (.yazi'de baseline saklanmalı)
 - Diff.hunks LCS ana iş parçacığında, O(n·m) bellek; büyük bölgede takılma (önek/sonek kırp ya da arka plan)
+
+## v0.3 yapım (12 Kasım) — kullanıcı "hepsini yap, açılıp kapanabilir olsun" dedi
+- Altyapı (main, commit 6da025d): ~/Yazi artık git deposu; Features.swift (Yazı → Özellikler, hepsi varsayılan açık),
+  Reading.swift / Ritual.swift taslakları, fn+O/R/B kısayolları, daktiloda yapıştırma + sürükle-bırak kapalı.
+- 3 ajan ayrı worktree'lerde: (1) düzeltme hattı + 4 hata, (2) okuma: iskelet/okur gözü/yankı/sesli okuma/kesikler/ilham önbelleği,
+  (3) ritüel: yarın satırı/eşik/temmet/zil/yaprak/vakit ışığı/mürekkep izi. Sonra birleştir, derle, kullanıcıya kurulum için sor.

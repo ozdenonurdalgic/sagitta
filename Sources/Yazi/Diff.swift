@@ -37,40 +37,109 @@ enum Diff {
 
     struct Hunk { var o: Range<Int>; var c: Range<Int> }   // UTF-16 aralıkları
 
-    /// Kelime düzeyinde LCS ile farklı parçaları bulur.
+    /// LCS tablosu en fazla bu kadar hücre olsun (≈8 MB). Daha büyükse cümle düzeyine inilir.
+    static var maxCells = 2_000_000
+
+    /// Kelime düzeyinde LCS ile farklı parçaları bulur. Ortak baş ve son kelimeler tabloya
+    /// girmez; tablo yine çok büyükse önce cümleler eşleştirilir, değişen cümleler ayrıca
+    /// kelime kelime karşılaştırılır.
     static func hunks(_ a: String, _ b: String) -> [Hunk] {
         let x = tokenize(a), y = tokenize(b)
-        let n = x.count, m = y.count
+        var ox = [0], oy = [0]                    // jetonların UTF-16 başlangıçları
+        ox.reserveCapacity(x.count + 1); oy.reserveCapacity(y.count + 1)
+        for t in x { ox.append(ox.last! + t.utf16.count) }
+        for t in y { oy.append(oy.last! + t.utf16.count) }
+        return blocks(x[...], y[...], coarse: true).map { (i, j) in
+            Hunk(o: ox[i.lowerBound]..<ox[i.upperBound], c: oy[j.lowerBound]..<oy[j.upperBound])
+        }
+    }
+
+    /// Farklı blokların jeton aralıkları (baştan sona). Dilimlerin indeksleri asıl dizinin indeksleridir.
+    private static func blocks(_ x: ArraySlice<String>, _ y: ArraySlice<String>,
+                               coarse: Bool) -> [(Range<Int>, Range<Int>)] {
+        var lx = x.startIndex, ly = y.startIndex
+        while lx < x.endIndex && ly < y.endIndex && x[lx] == y[ly] { lx += 1; ly += 1 }
+        var hx = x.endIndex, hy = y.endIndex
+        while hx > lx && hy > ly && x[hx - 1] == y[hy - 1] { hx -= 1; hy -= 1 }
+        let n = hx - lx, m = hy - ly
         if n == 0 && m == 0 { return [] }
-        var dp = [[Int32]](repeating: [Int32](repeating: 0, count: m + 1), count: n + 1)
-        for i in stride(from: n - 1, through: 0, by: -1) {
-            for j in stride(from: m - 1, through: 0, by: -1) {
-                dp[i][j] = x[i] == y[j] ? dp[i + 1][j + 1] + 1 : max(dp[i + 1][j], dp[i][j + 1])
+        if n == 0 || m == 0 { return [(lx..<hx, ly..<hy)] }
+        if n * m <= maxCells { return lcs(x[lx..<hx], y[ly..<hy]) }
+        guard coarse else { return [(lx..<hx, ly..<hy)] }
+
+        // Cümle düzeyi: önce cümleleri eşleştir, değişenlerin içine ayrıca bak.
+        let sx = sentences(x[lx..<hx]), sy = sentences(y[ly..<hy])
+        guard sx.count > 1 || sy.count > 1, sx.count * sy.count <= maxCells else { return [(lx..<hx, ly..<hy)] }
+        let kx = sx.map { x[$0].joined() }, ky = sy.map { y[$0].joined() }
+        var out: [(Range<Int>, Range<Int>)] = []
+        for (si, sj) in lcs(kx[...], ky[...]) {
+            if si.isEmpty || sj.isEmpty {
+                // Yalnızca eklenen ya da silinen cümleler.
+                let a = si.isEmpty ? (si.lowerBound < sx.count ? sx[si.lowerBound].lowerBound : hx) : sx[si.lowerBound].lowerBound
+                let b = si.isEmpty ? a : sx[si.upperBound - 1].upperBound
+                let c = sj.isEmpty ? (sj.lowerBound < sy.count ? sy[sj.lowerBound].lowerBound : hy) : sy[sj.lowerBound].lowerBound
+                let d = sj.isEmpty ? c : sy[sj.upperBound - 1].upperBound
+                out += blocks(x[a..<b], y[c..<d], coarse: false)
+                continue
+            }
+            // Değişen cümleler sırayla eşlenir (sonuncusu kalanları da alır), her çift ayrıca karşılaştırılır.
+            let k = min(si.count, sj.count)
+            for q in 0..<k {
+                let a = sx[si.lowerBound + q].lowerBound
+                let b = q == k - 1 ? sx[si.upperBound - 1].upperBound : sx[si.lowerBound + q].upperBound
+                let c = sy[sj.lowerBound + q].lowerBound
+                let d = q == k - 1 ? sy[sj.upperBound - 1].upperBound : sy[sj.lowerBound + q].upperBound
+                out += blocks(x[a..<b], y[c..<d], coarse: false)
             }
         }
-        var result: [Hunk] = []
-        var i = 0, j = 0, oi = 0, cj = 0
-        var cur: Hunk? = nil
-        func flush() { if let h = cur { result.append(h); cur = nil } }
+        return out
+    }
+
+    /// Jetonları cümlelere böler (sonlandırıcılar cümleye dahil).
+    private static func sentences(_ t: ArraySlice<String>) -> [Range<Int>] {
+        var out: [Range<Int>] = []
+        var s = t.startIndex
+        var i = t.startIndex
+        while i < t.endIndex {
+            if t[i].utf16.count == 1, terminators.contains(t[i].utf16.first!) {
+                var j = i + 1
+                while j < t.endIndex, t[j].utf16.count == 1, terminators.contains(t[j].utf16.first!) { j += 1 }
+                out.append(s..<j)
+                s = j; i = j
+            } else { i += 1 }
+        }
+        if s < t.endIndex { out.append(s..<t.endIndex) }
+        return out
+    }
+
+    /// Klasik LCS; eşleşmeyen ardışık parçalar tek blok olur.
+    private static func lcs<T: Equatable>(_ x: ArraySlice<T>, _ y: ArraySlice<T>) -> [(Range<Int>, Range<Int>)] {
+        let n = x.count, m = y.count, bx = x.startIndex, by = y.startIndex
+        let w = m + 1
+        var dp = [Int32](repeating: 0, count: (n + 1) * w)
+        for i in stride(from: n - 1, through: 0, by: -1) {
+            for j in stride(from: m - 1, through: 0, by: -1) {
+                dp[i * w + j] = x[bx + i] == y[by + j] ? dp[(i + 1) * w + j + 1] + 1
+                    : max(dp[(i + 1) * w + j], dp[i * w + j + 1])
+            }
+        }
+        var out: [(Range<Int>, Range<Int>)] = []
+        var i = 0, j = 0
+        var cur: (Range<Int>, Range<Int>)? = nil
+        func flush() { if let c = cur { out.append((c.0.lowerBound + bx..<c.0.upperBound + bx, c.1.lowerBound + by..<c.1.upperBound + by)); cur = nil } }
         while i < n || j < m {
-            if i < n && j < m && x[i] == y[j] {
-                flush()
-                oi += x[i].utf16.count; cj += y[j].utf16.count
-                i += 1; j += 1
-            } else if j < m && (i == n || dp[i][j + 1] >= dp[i + 1][j]) {
-                let l = y[j].utf16.count
-                if cur == nil { cur = Hunk(o: oi..<oi, c: cj..<cj) }
-                cur!.c = cur!.c.lowerBound..<(cj + l)
-                cj += l; j += 1
+            if i < n && j < m && x[bx + i] == y[by + j] {
+                flush(); i += 1; j += 1
+            } else if j < m && (i == n || dp[i * w + j + 1] >= dp[(i + 1) * w + j]) {
+                if cur == nil { cur = (i..<i, j..<j) }
+                cur!.1 = cur!.1.lowerBound..<(j + 1); j += 1
             } else {
-                let l = x[i].utf16.count
-                if cur == nil { cur = Hunk(o: oi..<oi, c: cj..<cj) }
-                cur!.o = cur!.o.lowerBound..<(oi + l)
-                oi += l; i += 1
+                if cur == nil { cur = (i..<i, j..<j) }
+                cur!.0 = cur!.0.lowerBound..<(i + 1); i += 1
             }
         }
         flush()
-        return result
+        return out
     }
 
     /// Bölgenin orijinali ve düzeltilmişinden, sondan başa uygulanacak değişiklikleri üretir.
@@ -164,6 +233,21 @@ enum Diff {
         return out.reversed()
     }
 
+    /// Yalnızca `keep` dediklerinin tersi (ör. silinen notlar geri gelmesin). Ötekiler kalıcı
+    /// sayılır; bağlam onlar uygulanmış metinden alınır ki ters değişiklikler yerini bulsun.
+    static func inverse(of plan: [(NSRange, Change)], original: String, keeping keep: (Change) -> Bool) -> [Change] {
+        let m = NSMutableString(string: original)
+        for (r, c) in plan where !keep(c) { m.replaceCharacters(in: r, with: c.to) }   // sondan başa: aralıklar geçerli
+        var kept: [(NSRange, Change)] = []
+        for (r, c) in plan where keep(c) {
+            let shift = plan.reduce(0) { acc, p in
+                !keep(p.1) && p.0.location < r.location ? acc + (p.1.to as NSString).length - p.0.length : acc
+            }
+            kept.append((NSRange(location: r.location + shift, length: r.length), c))
+        }
+        return inverse(of: kept, original: m as String)
+    }
+
     static func apply(_ changes: [Change], to text: String) -> String {
         applyReporting(changes, to: text).0
     }
@@ -226,6 +310,50 @@ enum Diff {
             }
         }
         return (NSRange(location: start, length: max(0, end - start)), tail)
+    }
+
+    /// Bölge `limit`ten uzunsa sonunu bir cümle sonuna (yoksa boşluğa) çeker. Kalan kısım
+    /// sonraki tura bekler.
+    static func clip(_ reg: NSRange, in ns: NSString, limit: Int) -> NSRange {
+        guard reg.length > limit else { return reg }
+        let hard = reg.location + limit
+        let floor = reg.location + limit / 4
+        var cut = hard
+        while cut > floor && !terminators.contains(ns.character(at: cut - 1)) { cut -= 1 }
+        if cut <= floor {
+            cut = hard
+            while cut > floor && ns.character(at: cut - 1) != 32 { cut -= 1 }
+            if cut <= floor { cut = ns.rangeOfComposedCharacterSequence(at: hard).location }
+        }
+        if cut <= reg.location { cut = hard }
+        return NSRange(location: reg.location, length: cut - reg.location)
+    }
+
+    /// Akıllı tur eşiği: periyodik tur yalnızca bekleyen bölge ~400 karakteri bulduysa,
+    /// bir paragraf bittiyse ya da metin 20 dakikadır bekliyorsa gider.
+    static func roundDue(old: NSString, new: NSString, protect: Int, waited: TimeInterval) -> Bool {
+        if waited >= 20 * 60 { return true }
+        guard let (reg, _) = region(old: old, new: new, includeTail: false, protect: protect) else { return true }
+        if reg.length == 0 { return false }
+        if reg.length >= 400 { return true }
+        var j = reg.upperBound
+        while j < new.length {
+            let c = new.character(at: j)
+            if c == 10 { return true }
+            if c != 32 && c != 9 && c != 13 { break }
+            j += 1
+        }
+        return false
+    }
+
+    /// İki metnin ortak sonunun uzunluğu (en fazla `limit`).
+    static func commonSuffix(_ a: NSString, _ b: NSString, limit: Int) -> Int {
+        var s = 0
+        while s < limit && s < a.length && s < b.length
+                && a.character(at: a.length - 1 - s) == b.character(at: b.length - 1 - s) { s += 1 }
+        // Bir vekil çiftini ortadan bölme.
+        while s > 0, (0xDC00...0xDFFF).contains(a.character(at: a.length - s)) { s -= 1 }
+        return s
     }
 
 }

@@ -112,7 +112,7 @@ Sağlık uyarıları: seri sayacı yok; fren/ritüeller hiç zorunlu olmasın; y
   Reading.swift / Ritual.swift taslakları, fn+O/R/B kısayolları, daktiloda yapıştırma + sürükle-bırak kapalı.
 - 3 ajan ayrı worktree'lerde: (1) düzeltme hattı + 4 hata, (2) okuma: iskelet/okur gözü/yankı/sesli okuma/kesikler/ilham önbelleği,
   (3) ritüel: yarın satırı/eşik/temmet/zil/yaprak/vakit ışığı/mürekkep izi. Sonra birleştir, derle, kullanıcıya kurulum için sor.
-- DURUM: üçü birleşti (main 2382686), derleme + üç test paketi geçti, build/ hazır. KURULMADI — kullanıcı kendisi kurar
+- DURUM: üçü birleşti (main 2382686), derleme + üç test paketi geçti, build/ hazır. KURULDU (12 Kasım, kullanıcı kurdu); kurulum
   (`! cd ~/Yazi && ./build.sh --install`; sınıflandırıcı /Applications silmeyi engelliyor). Hiçbir özellik ekranda denenmedi.
   Testler: scripts/test/ritual_test.swift (+Takvim.swift), scripts/okuma_test.swift (+ReadingLogic.swift), main.swift adıyla derle.
 ## Okuma özellikleri (12 Kasım, v0.3 dalı) — derlendi, kurulmadı, kullanıcı denemedi

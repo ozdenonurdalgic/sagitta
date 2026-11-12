@@ -93,9 +93,9 @@ final class InspirationCard: NSView {
 
     override func mouseDown(with event: NSEvent) { hide() }
 
-    func showThinking() {
+    func showThinking(_ text: String = "ilham geliyor…") {
         isThinking = true
-        setText("ilham geliyor…")
+        setText(text)
         breathe(true)
         appear()
     }

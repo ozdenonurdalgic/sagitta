@@ -5,10 +5,24 @@ final class DocSession {
     let url: URL
     let storage = NSTextStorage()
     /// Claude'un en son baktığı metin. Şimdiki metinle farkı = yeni yazılanlar.
-    var baseline: String
+    /// Diske de yazılır: çökmede düzeltilmemiş kısım kaybolmasın.
+    var baseline: String {
+        didSet {
+            guard baseline != oldValue else { return }
+            Baselines.save(baseline, for: url)
+            pendingSince = nil
+        }
+    }
     var busy = false
     /// fn+Z ile geri alınabilecek son düzeltme grubu.
     var lastBatch: [Change] = []
+    /// Son grup düzeltme mi, not düzenlemesi mi (dokunma sözlüğü yalnızca düzeltmeleri öğrenir).
+    enum BatchKind { case duzeltme, not }
+    var lastBatchKind: BatchKind = .duzeltme
+    /// Şüpheli yanıt geldi, bölge bir kez daha denenecek.
+    var rejectedOnce = false
+    /// Akıllı tur: metin ne zamandan beri düzeltilmeyi bekliyor.
+    var pendingSince: Date?
     var saveWork: DispatchWorkItem?
     /// Bu yazıdan ayrılırken imlecin yeri; dönünce oraya gelinir.
     var lastSelection: NSRange?
@@ -16,7 +30,12 @@ final class DocSession {
     init(url: URL) {
         self.url = url
         let text = Store.shared.read(url)
-        baseline = text
+        if let b = Baselines.load(for: url) {
+            baseline = b
+        } else {
+            baseline = text
+            Baselines.save(text, for: url)
+        }
         storage.setAttributedString(NSAttributedString(string: text, attributes: Theme.bodyAttributes))
     }
 }
@@ -445,6 +464,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
         for n in notes.closed + (notes.open.map { [$0] } ?? []) where NSIntersectionRange(n, r).length > 0 {
             ts.setAttributes(Theme.noteAttributes, range: n)
         }
+        styleMarkers(ts, in: r)
     }
 
     /// Bir konumda yazılan karakterin biçimi: bismillah, not ya da gövde.
@@ -521,6 +541,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
             s.storage.replaceCharacters(in: end, with: str)
             scheduleSave(s)
         }
+        if m == Notes.close { styleMarkers(s.storage, in: NSRange(location: max(0, s.storage.length - 1), length: 1)) }
     }
 
     func textView(_ tv: NSTextView, shouldChangeTextIn r: NSRange, replacementString str: String?) -> Bool {
@@ -547,6 +568,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
 
     func periodicCheck() {
         for s in sessions.values where s.storage.string != s.baseline || Notes.has(s.storage.string) {
+            if Feature.turEsigi.isOn && !roundDue(s) { continue }
             check(s, includeTail: false)
         }
     }
@@ -555,7 +577,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
     @objc func checkNow(_ sender: Any? = nil) {
         guard let s = current else { return }
         flushSave(s)
-        if s.storage.string == s.baseline && !Notes.has(s.storage.string) {
+        if s.storage.string == s.baseline && !QuickNotes.blocking(s.storage.string, quick: Feature.hizliNot.isOn) {
             status.show("her şey yerli yerinde")
             Store.shared.commit()
             return
@@ -564,7 +586,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
     }
 
     func check(_ s: DocSession, includeTail: Bool, manual: Bool = false,
-                       notesHandled: Bool = false, done: (() -> Void)? = nil) {
+                       notesHandled: Bool = false, quickHandled: Bool = false, done: (() -> Void)? = nil) {
         guard !s.busy else { done?(); return }
         // Önce daktilo notları: açık not varsa yazar hâlâ yazıyordur (elle ya da çıkışta kapatılır).
         let notes = Notes.scan(s.storage.string as NSString)
@@ -572,12 +594,19 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
             guard includeTail else { done?(); return }
             appendMarker(Notes.close, to: s)
         }
-        if Notes.has(s.storage.string) {
+        let quick = Feature.hizliNot.isOn
+        // Hızlı notlar (⟦x⟧ ⟦xx⟧ ⟦p⟧) Claude'a gitmeden burada uygulanır.
+        if quick && !quickHandled && applyQuickNotes(s, then: { [weak self] in
+            self?.check(s, includeTail: includeTail, manual: manual, notesHandled: notesHandled,
+                        quickHandled: true, done: done)
+        }) { return }
+        if QuickNotes.blocking(s.storage.string, quick: quick) {
             // Notlar işlenemediyse düzeltmeye gönderme; sonraki tura kalsın.
             guard !notesHandled else { if s === current { status.hide() }; done?(); return }
             processNotes(s) { [weak self] ok in
                 guard ok else { done?(); return }
-                self?.check(s, includeTail: includeTail, manual: manual, notesHandled: true, done: done)
+                self?.check(s, includeTail: includeTail, manual: manual, notesHandled: true,
+                            quickHandled: quickHandled, done: done)
             }
             return
         }
@@ -585,33 +614,95 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
         guard text != s.baseline else { done?(); return }
         let ns = text as NSString
         let protect = Self.protectedEnd(ns)
-        guard let (found, tail) = Diff.region(old: s.baseline as NSString, new: ns,
-                                              includeTail: includeTail, protect: protect) else {
+        let oldBase = s.baseline
+        guard let (found, foundTail) = Diff.region(old: oldBase as NSString, new: ns,
+                                                   includeTail: includeTail, protect: protect) else {
             s.baseline = text; done?(); return
         }
         var reg = found
+        var tail = foundTail
         if reg.length == 0 {
             if tail == nil { s.baseline = text }
             if manual { status.show("her şey yerli yerinde") }
             done?(); return
         }
-        if reg.length > 12000 { reg.length = 12000 }
+        // Çok uzun bölge bir cümle sonunda kesilir; kalanı sonraki tura bekler.
+        let clipped = reg.length > 12000
+        reg = Diff.clip(reg, in: ns, limit: 12000)
+        if quick {
+            // ⟦?⟧ içindeki "?" cümle sonu sayılmasın: işaret bölünmesin.
+            reg = QuickNotes.expand(reg, in: ns)
+            if let t = tail { tail = max(t, reg.upperBound) }
+        }
 
         let original = ns.substring(with: reg)
         let ctxStart = max(protect, reg.location - 400)
-        let context = ns.substring(with: NSRange(location: ctxStart, length: reg.location - ctxStart))
+        var context = ns.substring(with: NSRange(location: ctxStart, length: reg.location - ctxStart))
         let preStart = max(0, reg.location - 40)
         let pre = ns.substring(with: NSRange(location: preStart, length: reg.location - preStart))
         let postLen = min(40, ns.length - reg.upperBound)
         let post = ns.substring(with: NSRange(location: reg.upperBound, length: postLen))
         // Yazarın değiştirme kuralları (/bs → …) yerelde uygulanır; Claude düzeltilmiş hâli görür.
-        let prepared = Rules.apply(to: original)
-        let input = "BAĞLAM:\n\(context.isEmpty ? "(yok)" : context)\n\nMETİN:\n\(prepared)"
+        var prepared = Rules.apply(to: original)
+        if Feature.kaliplar.isOn { prepared = Phrases.apply(to: prepared) }
+        // ⟦?⟧ işaretleri Claude'a gitmez; dönüşte yerlerine konur.
+        let (sendText, marks) = quick ? QuickNotes.strip(prepared) : (prepared, [])
+        if quick { context = QuickNotes.strip(context).0 }
+        let input = "BAĞLAM:\n\(context.isEmpty ? "(yok)" : context)\n\nMETİN:\n\(sendText)"
+        let system = Claude.correctionPrompt + Rules.promptSuffix + (Feature.kaliplar.isOn ? Phrases.promptSuffix : "")
+
+        /// Yanıtı (ya da reddedildiyse hazırlanmış metni) uygular, "son bakılan hâl"i ilerletir.
+        let finish: (String, Bool) -> Void = { [weak self] reply, rejected in
+            guard let self else { return }
+            var corrected = reply
+            if Feature.kaliplar.isOn { corrected = Phrases.apply(to: corrected) }
+            corrected = QuickNotes.reinsert(marks, stripped: sendText, corrected: corrected)
+            var forward = Diff.changes(original: original, corrected: corrected, pre: pre, post: post, base: preStart)
+            // fn+Z ile geri alınmış çiftler bir daha uygulanmaz.
+            if Feature.dokunma.isOn { forward = forward.filter { !Touch.contains($0.from, $0.to) } }
+            let (fixed, applied) = Diff.applyReporting(forward, to: text)
+            let delta = applied.reduce(0) { $0 + ($1.to as NSString).length - ($1.from as NSString).length }
+            if rejected && !s.rejectedOnce {
+                // Şüpheli yanıt: bölge bakılmamış sayılır, bir sonraki turda bir kez daha denenir.
+                s.rejectedOnce = true
+            } else {
+                s.rejectedOnce = false
+                // Yeni "son bakılan hâl": istek anındaki metnin düzeltilmiş hâli.
+                let fb = fixed as NSString
+                if clipped {
+                    // Kesilen yerden sonrası bakılmamış kalır (eski hâlle ortak sonu korunur).
+                    let ob = oldBase as NSString
+                    let cut = max(0, min(fb.length, reg.upperBound + delta))
+                    let sfx = Diff.commonSuffix(ob, ns, limit: ns.length - reg.upperBound)
+                    s.baseline = fb.substring(to: cut) + ob.substring(from: ob.length - sfx)
+                } else if let t = tail {
+                    s.baseline = fb.substring(to: max(0, min(fb.length, t + delta)))
+                } else {
+                    s.baseline = fixed
+                }
+            }
+            if forward.isEmpty {
+                if s === self.current { self.status.show(manual ? "her şey yerli yerinde" : "", for: 1.5) }
+                Store.shared.commit()
+                done?(); return
+            }
+            self.applyChanges(forward, to: s) { _, inverse in
+                s.lastBatch = inverse
+                s.lastBatchKind = .duzeltme
+                self.flushSave(s)
+                Store.shared.commit()
+                if s === self.current { self.status.hide() }
+                done?()
+            }
+        }
+
+        // Yalnızca ⟦?⟧ işaretinden ibaret bölge Claude'a gitmez.
+        if sendText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { finish(sendText, false); return }
 
         s.busy = true
         if s === current { status.show("düzeltiliyor", for: nil) }
 
-        Claude.run(model: "sonnet", system: Claude.correctionPrompt + Rules.promptSuffix, input: input, effort: "low") { [weak self] result in
+        Claude.run(model: "sonnet", system: system, input: input, effort: "low") { [weak self] result in
             guard let self else { return }
             s.busy = false
             switch result {
@@ -623,31 +714,12 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
                 done?()
             case .success(let r):
                 Claude.logUsage(kind: "duzeltme", r)
-                var corrected = Self.clean(r.text)
-                if !Self.plausible(prepared, corrected) {
+                let corrected = Self.clean(r.text)
+                if Self.plausible(sendText, corrected) {
+                    finish(corrected, false)
+                } else {
                     NSLog("Yazı: şüpheli yanıt atlandı: \(corrected.prefix(200))")
-                    corrected = prepared   // kurallar yine de uygulansın
-                }
-                let forward = Diff.changes(original: original, corrected: corrected, pre: pre, post: post, base: preStart)
-                // Yeni "son bakılan hâl": istek anındaki metnin düzeltilmiş hâli.
-                var newBase = Diff.apply(forward, to: text)
-                if let t = tail {
-                    let shifted = t + ((corrected as NSString).length - (original as NSString).length)
-                    let nb = newBase as NSString
-                    newBase = nb.substring(to: max(0, min(nb.length, shifted)))
-                }
-                s.baseline = newBase
-                if forward.isEmpty {
-                    if s === self.current { self.status.show(manual ? "her şey yerli yerinde" : "", for: 1.5) }
-                    Store.shared.commit()
-                    done?(); return
-                }
-                self.applyChanges(forward, to: s) { _, inverse in
-                    s.lastBatch = inverse
-                    self.flushSave(s)
-                    Store.shared.commit()
-                    if s === self.current { self.status.hide() }
-                    done?()
+                    finish(sendText, true)   // kurallar yine de uygulansın
                 }
             }
         }
@@ -656,10 +728,12 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
     /// Notları Claude'a gönderir, istenen değişiklikleri uygular, notları siler.
     func processNotes(_ s: DocSession, then: @escaping (Bool) -> Void) {
         let ns = s.storage.string as NSString
-        let closed = Notes.scan(ns).closed
+        let quick = Feature.hizliNot.isOn
+        let closed = QuickNotes.forClaude(ns, quick: quick)
         guard let first = closed.first, let last = closed.last else { then(true); return }
         let start = max(Self.protectedEnd(ns), first.location - 6000)
-        let window = ns.substring(with: NSRange(location: start, length: last.upperBound - start))
+        var window = ns.substring(with: NSRange(location: start, length: last.upperBound - start))
+        if quick { window = QuickNotes.strip(window).0 }   // ⟦?⟧ Claude'a gitmez
         let sent = closed.map { ns.substring(with: $0) }
 
         s.busy = true
@@ -679,9 +753,11 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
                 let added = Rules.add(Rules.parse(obj))
                 let changes = Notes.changes(edits: edits, sent: sent, in: s.storage.string)
                 guard !changes.isEmpty else { then(true); return }
-                self.applyChanges(changes, to: s) { applied, inverse in
+                // Silinen notların tersi üretilmez; düzenlemelerin tersi doğru bağlamla kurulur.
+                self.applyChanges(changes, to: s, undoable: { !$0.from.contains(Notes.open) }) { applied, inverse in
                     // fn+Z yalnızca düzenlemeleri geri alsın, silinen notları geri getirmesin.
                     s.lastBatch = inverse.filter { !$0.to.contains(Notes.open) }
+                    s.lastBatchKind = .not
                     let edited = applied.filter { !$0.from.contains(Notes.open) }
                     // Claude'un yazdığı yeni hâl zaten düzgün; düzeltme turu onu yeniden göndermesin.
                     s.baseline = Diff.apply(edited, to: s.baseline)
@@ -726,14 +802,15 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
 
     /// Değişiklikleri uygular. Görünen yazıda: önce eski kelime söner, sonra yenisi
     /// adaçayı renginde belirip yavaşça mürekkebe döner.
-    func applyChanges(_ changes: [Change], to s: DocSession,
+    func applyChanges(_ changes: [Change], to s: DocSession, undoable: ((Change) -> Bool)? = nil,
                               completion: @escaping (_ applied: [Change], _ inverse: [Change]) -> Void) {
         let visible = s === current && (window?.isVisible ?? false)
         guard visible, let lm = textView.layoutManager else {
             let before = s.storage.string
             let plan = Diff.plan(changes, on: before, protecting: nil)
             for (r, c) in plan { s.storage.replaceCharacters(in: r, with: c.to) }
-            completion(plan.map(\.1), Diff.inverse(of: plan, original: before))
+            completion(plan.map(\.1), undoable.map { Diff.inverse(of: plan, original: before, keeping: $0) }
+                       ?? Diff.inverse(of: plan, original: before))
             return
         }
         let first = Diff.plan(changes, on: textView.string, protecting: textView.selectedRange())
@@ -799,7 +876,9 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
                 }
             })
             // Kısmen reddedilen olursa tersini yalnızca gerçekten uygulananlardan kur.
-            let inverse = done.count == plan.count ? Diff.inverse(of: plan, original: beforeText) : []
+            let inverse = done.count != plan.count ? []
+                : undoable.map { Diff.inverse(of: plan, original: beforeText, keeping: $0) }
+                ?? Diff.inverse(of: plan, original: beforeText)
             completion(done.map(\.1), inverse)
         })
     }
@@ -809,8 +888,13 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
         guard let s = current else { return }
         guard !s.lastBatch.isEmpty else { status.show("geri alınacak düzeltme yok"); return }
         let batch = s.lastBatch
+        let kind = s.lastBatchKind
         s.lastBatch = []
         applyChanges(batch, to: s) { applied, _ in
+            // Dokunma sözlüğü: geri alınan "özgün → Claude'un hâli" çiftleri bir daha uygulanmaz.
+            if kind == .duzeltme && Feature.dokunma.isOn {
+                Touch.add(applied.map { TouchPair(from: $0.to, to: $0.from) })
+            }
             // Geri alınanı Claude bir daha düzeltmesin: "son bakılan hâl"e de işle.
             s.baseline = Diff.apply(applied, to: s.baseline)
             self.flushSave(s)

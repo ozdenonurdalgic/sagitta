@@ -59,6 +59,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// Kurallar menüsü her açılışta güncel listeden kurulur.
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
+        if menu.title == "Dokunma sözlüğü" { buildTouchMenu(menu); return }
         if Rules.all.isEmpty {
             let it = menu.addItem(withTitle: "Henüz kural yok", action: nil, keyEquivalent: "")
             it.isEnabled = false
@@ -72,6 +73,43 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         let hint = menu.addItem(withTitle: "Yeni kural: daktiloda ⌫ ile not aç → “kural: /bs yazınca …”", action: nil, keyEquivalent: "")
         hint.isEnabled = false
+        // Hazır kalıplar: silinemez, Özellikler'den kapatılır.
+        menu.addItem(.separator())
+        let ph = menu.addItem(withTitle: Feature.kaliplar.isOn ? "Hazır kalıplar" : "Hazır kalıplar (kapalı)", action: nil, keyEquivalent: "")
+        ph.isEnabled = false
+        for p in Phrases.items {
+            let it = menu.addItem(withTitle: "   " + p.title, action: nil, keyEquivalent: "")
+            it.isEnabled = false
+        }
+    }
+
+    /// Dokunma sözlüğü: fn+Z ile geri alınan düzeltmeler; tıklayınca silinir.
+    private func buildTouchMenu(_ menu: NSMenu) {
+        if Touch.all.isEmpty {
+            let it = menu.addItem(withTitle: "Henüz yok (fn Z ile geri alınanlar buraya yazılır)", action: nil, keyEquivalent: "")
+            it.isEnabled = false
+        }
+        for (i, p) in Touch.all.enumerated() {
+            let it = menu.addItem(withTitle: p.title, action: #selector(removeTouch(_:)), keyEquivalent: "")
+            it.tag = i
+            it.target = self
+            it.toolTip = "Silmek için tıkla: Claude bunu yine düzeltebilir"
+        }
+        if !Feature.dokunma.isOn {
+            menu.addItem(.separator())
+            let off = menu.addItem(withTitle: "Özellik kapalı: liste şu an uygulanmıyor", action: nil, keyEquivalent: "")
+            off.isEnabled = false
+        }
+    }
+
+    @objc func removeTouch(_ sender: NSMenuItem) {
+        guard Touch.all.indices.contains(sender.tag) else { return }
+        let a = NSAlert()
+        a.messageText = "Sözlükten silinsin mi?"
+        a.informativeText = Touch.all[sender.tag].title
+        a.addButton(withTitle: "Sil")
+        a.addButton(withTitle: "Vazgeç")
+        if a.runModal() == .alertFirstButtonReturn { Touch.remove(at: sender.tag) }
     }
 
     @objc func toggleFeature(_ sender: NSMenuItem) {
@@ -167,6 +205,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let rulesMenu = NSMenu(title: "Kurallar")
         rulesMenu.delegate = self
         rulesItem.submenu = rulesMenu
+        let touchItem = writeMenu.addItem(withTitle: "Dokunma sözlüğü", action: nil, keyEquivalent: "")
+        let touchMenu = NSMenu(title: "Dokunma sözlüğü")
+        touchMenu.delegate = self
+        touchItem.submenu = touchMenu
         writeMenu.addItem(.separator())
         let soundItem = writeMenu.addItem(withTitle: "Tuş Sesi", action: nil, keyEquivalent: "")
         let soundMenu = NSMenu(title: "Tuş Sesi")

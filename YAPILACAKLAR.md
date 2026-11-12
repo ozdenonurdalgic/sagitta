@@ -26,6 +26,23 @@ Derle/kur: `./build.sh --install`
   ~/Yazilar/.yazi/kurallar.json (Rules.swift). Değiştirme kuralı yerelde (regex, harf/rakama bitişik değilse) yalnızca
   yeni metne, Claude'a gitmeden önce uygulanır; genel kural düzeltme promptuna eklenir. Yazı → Kurallar menüsünde liste, tıkla-sil.
 
+## Düzeltme hattı eklentileri (12 Kasım, v0.3 — derlendi, henüz kurulmadı/denenmedi)
+Hepsi Yazı → Özellikler'den kapatılabilir; kapalıyken eskisi gibi.
+- Dokunma sözlüğü (Touch.swift): fn+Z bir *düzeltme* grubunu geri alınca from→to çiftleri .yazi/dokunma.json'a;
+  check() bu çiftleri uygulamaz (birebir, büyük/küçük harf dahil). Not düzenlemeleri öğrenilmez (DocSession.lastBatchKind).
+  Yazı → Dokunma sözlüğü menüsünde liste, tıkla-sil.
+- Hızlı notlar (QuickNotes.swift, EditorExtras.swift): ⟦x⟧ son kelime, ⟦xx⟧ son cümle, ⟦p⟧ paragraf — Claude'a gitmeden
+  applyChanges ile; fn+Z silineni geri getirir, notu getirmez. ⟦?⟧ kalıcı "buraya dön" işareti: küçük lavanta, düzeltme
+  turunu bekletmez, Claude'a gitmez (gönderirken çıkarılır, dönüşte QuickNotes.reinsert ile yerine konur).
+- Dinî kalıplar (Phrases.swift): selamün aleyküm, inşallah, maşallah… + /sav /ra /cc /as; yerelde, ilk harf büyüklüğü
+  korunur; Claude'un yanıtına da uygulanır. Kurallar menüsünde "Hazır kalıplar" (silinmez). Prompta şapka satırı.
+- Akıllı tur (Diff.roundDue): periyodik tur ancak ≥400 karakter / paragraf sonu / 20 dk bekleme. fn+S, yazı değişimi, çıkış beklemez.
+- Hatalar düzeltildi: 12000 kırpma artık cümle sonunda ve kalanı bekliyor; şüpheli yanıtta bölge bir kez daha deneniyor;
+  baseline .yazi/baselines/<ad> içinde saklanıyor (açılışta oradan); Diff.hunks ortak baş/sonu kırpıyor, tablo 2M hücreyi
+  aşarsa cümle düzeyine iniyor (küçük girdilerde sonuç birebir aynı). Not düzenlemelerinde fn+Z bağlamı da düzeldi
+  (Diff.inverse(keeping:)).
+- Testler: Sources dışında, swiftc ile Diff+Notes+QuickNotes+Phrases derlenip denendi (hepsi geçti).
+
 ## Kullanıcının yapması gereken
 - Kestirmeler kuruldu ve test edildi (12 Kasım). İsimler NFD kaydedildi; Focus.swift iki biçimi de dener.
   ve "Yazı Odak Kapat" (→ Kapat). Rahatsız Etme'de izin verilen kişi/uygulama olmasın,
@@ -39,7 +56,6 @@ Derle/kur: `./build.sh --install`
 - Yerel AI / bulut kararı (3), görsel ilerleme: bahçe/çiçek (4)
 - "Dünkü yarım cümle" açılışı, "8 ay önce şunu yazmıştın", günün cümlesi
 - Fren mekanizmaları (90 dk kapanış ritüeli, dinlenme günü)
-- fn+Z ile geri alınan kelimeleri kalıcı "dokunma" sözlüğüne yazmak
 - Ölçüm: birkaç gün sonra kullanim.jsonl'den gerçek token maliyeti
 
 ## Bilinen notlar
@@ -71,6 +87,7 @@ Büyük/joker: vakit ışığı (tema güneşe/vakte göre kayar), vakit çizgis
 Sağlık uyarıları: seri sayacı yok; fren/ritüeller hiç zorunlu olmasın; yankı/mektup seyrek kalsın, değerlendirme dili yok.
 
 ## Ajanların bulduğu riskler (doğrulandı/olası)
+(Aşağıdaki dördü v0.3'te düzeltildi.)
 - check(): bölge 12000'de kırpılıyor ama baseline tüm metne ilerliyor → büyük yapıştırmanın kalanı hiç düzeltilmez
 - Şüpheli yanıtta bölge bir daha denenmiyor (baseline ilerliyor)
 - Açılışta baseline = dosya: çökme/çıkış zaman aşımında düzeltilmemiş kısım "bakılmış" sayılır (.yazi'de baseline saklanmalı)

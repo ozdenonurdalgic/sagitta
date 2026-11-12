@@ -119,6 +119,12 @@ enum Theme {
         return choice.make(fontSize) ?? NSFont(name: "IowanOldStyle-Roman", size: fontSize) ?? .systemFont(ofSize: fontSize)
     }
 
+    /// Okur Gözü açıkken gövdede geçici olarak kullanılan yazı tipi (nil: yazarın seçtiği).
+    static var readerFontTitle: String?
+    static var textFont: NSFont {
+        readerFontTitle.flatMap { t in fonts.first { $0.title == t }?.make(fontSize) } ?? bodyFont
+    }
+
     static var cardFont: NSFont {
         let base = bodyFont
         let small = NSFont(descriptor: base.fontDescriptor, size: max(14, base.pointSize - 2.5)) ?? base
@@ -145,13 +151,13 @@ enum Theme {
         p.lineHeightMultiple = 1.42
         p.paragraphSpacing = 12
         p.baseWritingDirection = .leftToRight
-        return [.font: bodyFont, .foregroundColor: ink, .paragraphStyle: p]
+        return [.font: textFont, .foregroundColor: ink, .paragraphStyle: p]
     }
 
     /// Daktilo notu: soluk lavanta, biraz küçük, italik.
     static var noteAttributes: [NSAttributedString.Key: Any] {
         var a = bodyAttributes
-        let base = bodyFont
+        let base = textFont
         let small = NSFont(descriptor: base.fontDescriptor, size: base.pointSize - 1.5) ?? base
         a[.font] = NSFontManager.shared.convert(small, toHaveTrait: .italicFontMask)
         a[.foregroundColor] = lavender

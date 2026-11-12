@@ -98,3 +98,18 @@ Sağlık uyarıları: seri sayacı yok; fren/ritüeller hiç zorunlu olmasın; y
   Reading.swift / Ritual.swift taslakları, fn+O/R/B kısayolları, daktiloda yapıştırma + sürükle-bırak kapalı.
 - 3 ajan ayrı worktree'lerde: (1) düzeltme hattı + 4 hata, (2) okuma: iskelet/okur gözü/yankı/sesli okuma/kesikler/ilham önbelleği,
   (3) ritüel: yarın satırı/eşik/temmet/zil/yaprak/vakit ışığı/mürekkep izi. Sonra birleştir, derle, kullanıcıya kurulum için sor.
+## Okuma özellikleri (12 Kasım, v0.3 dalı) — derlendi, kurulmadı, kullanıcı denemedi
+- Kod: Sources/Yazi/Reading.swift (arayüz), ReadingLogic.swift (saf mantık; sınama: scripts/okuma_test.swift).
+- fn+O İskelet: paragraf ilk cümleleri + kelime sayısı çubuğu, kaydırılabilir kart; tıkla → oraya yumuşak kayış
+  (daktiloda imleç yerinde kalır). fn+O/Esc kapatır.
+- fn+R Okur Gözü: salt okunur, karşıt yazı tipi (tırnaklı↔tırnaksız), 90pt dar sütun, solup belirerek geçiş.
+  Tıkla/seç + ⌫ → oraya ⟦ not, ⌫ kapatır (boşsa geri alınır); notlar fn+S'de processNotes ile işlenir.
+  Açık not varken periyodik tur bekler. fn+I burada "editörün sorusu" (Claude.editorPrompt, Opus). Daktilo ile birbirini kapatır.
+- Yankı: Okur Gözü'nde ~300 karakter içinde kökü (ilk 5 harf, Türkçe sadeleştirme, durak kelimeler hariç) tekrar
+  eden kelimelerin altı soluk lavanta çizgi (geçici nitelik).
+- fn+B sesli okuma: tr-TR en iyi ses, imlecin paragrafından (daktiloda/sondaysa baştan); okunan cümle adaçayı zeminle
+  belirip söner; boşluk duraklatır, fn+B/Esc durdurur.
+- Kesikler: daktilo dışında ≥80 karakterlik silme/değiştirme → .yazi/kesikler/<yazı>.txt; Yazı → Kesikler Defteri
+  kartında tıkla → panoya.
+- İlham önbelleği: imleç çevresi son ilhamdan beri <200 karakter değiştiyse aynı ilham (.yazi/ilham_onbellek.json);
+  editörün sorusu için de aynı kural (tüm metne bakar).

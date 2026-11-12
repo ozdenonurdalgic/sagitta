@@ -44,6 +44,17 @@ enum Claude {
     Sıcak, sade, şiirsel ama kısa ol: en fazla 70 kelime. Türkçe karakterleri doğru kullan. Başlık, madde işareti, emoji kullanma.
     """
 
+    /// Okur Gözü'nde fn+I: editörün sorusu. Yalnızca yazarın kendi cümlelerini anar, metin önermez.
+    static let editorPrompt = """
+    Sen deneyimli, sakin bir yayın editörüsün. Yazar deneme ya da kısa hikâyesini okur gözüyle gözden geçiriyor. Metin İngilizce klavyeyle yazıldığı için Türkçe karakterler eksik olabilir; buna takılma.
+    Asla yeni cümle, kelime ya da düzeltme önerme; yeniden yazma. Yalnızca yazarın kendi cümlelerini, metinde geçtiği gibi «» içinde an.
+    Tam olarak üç kısa satır yaz, sırasıyla:
+    - Yazının gerçekte başladığı cümle: «…» ve gerekirse tek cümleyle neden.
+    - İlginin düştüğü yer: «…» ve tek cümleyle neden; düşmüyorsa bunu söyle.
+    - Son satır aynen şu soru: Bu yazının tek cümlelik iddiası ne?
+    Sade ve kısa ol: en fazla 70 kelime. Satırlarda başlık, numara, madde işareti, emoji kullanma.
+    """
+
     /// claude ikili dosyasını bul (Finder'dan açılan uygulamada PATH yoktur).
     static let executable: String? = {
         let home = FileManager.default.homeDirectoryForCurrentUser.path

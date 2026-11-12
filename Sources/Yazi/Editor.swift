@@ -51,6 +51,9 @@ final class YaziTextView: NSTextView {
         }
     }
     var onBackspace: (() -> Void)?
+    /// Okur Gözü: metin salt okunur, ⌫ tıklanan yerde not açar/kapatır.
+    var reader = false
+    var onReaderBackspace: (() -> Void)?
 
     /// Daktilo modunda yapıştırma ve sürükle-bırak yok: her harf elle yazılır.
     var onBlocked: (() -> Void)?
@@ -78,6 +81,7 @@ final class YaziTextView: NSTextView {
 
     override func deleteBackward(_ sender: Any?) {
         if typewriter && !hasMarkedText() { onBackspace?(); return }
+        if reader && !hasMarkedText() { onReaderBackspace?(); return }
         super.deleteBackward(sender)
     }
 
@@ -87,15 +91,15 @@ final class YaziTextView: NSTextView {
     }
 
     @objc func undo(_ sender: Any?) {
-        if !typewriter, let u = undoManager, u.canUndo { u.undo() }
+        if !typewriter, !reader, let u = undoManager, u.canUndo { u.undo() }
     }
     @objc func redo(_ sender: Any?) {
-        if !typewriter, let u = undoManager, u.canRedo { u.redo() }
+        if !typewriter, !reader, let u = undoManager, u.canRedo { u.redo() }
     }
     override func validateUserInterfaceItem(_ item: NSValidatedUserInterfaceItem) -> Bool {
         switch item.action {
-        case Selector(("undo:")): return !typewriter && (undoManager?.canUndo ?? false)
-        case Selector(("redo:")): return !typewriter && (undoManager?.canRedo ?? false)
+        case Selector(("undo:")): return !typewriter && !reader && (undoManager?.canUndo ?? false)
+        case Selector(("redo:")): return !typewriter && !reader && (undoManager?.canRedo ?? false)
         default: return super.validateUserInterfaceItem(item)
         }
     }
@@ -345,7 +349,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
     /// Yazı sütununu ortada, okunur genişlikte tutar.
     @objc func layoutColumn() {
         let w = scroll.contentView.bounds.width
-        let side = max(48, (w - Theme.columnWidth) / 2)
+        let side = max(48, (w - textColumnWidth) / 2)
         textView.textContainerInset = NSSize(width: side, height: 90)
     }
 
@@ -370,6 +374,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
 
     func show(_ s: DocSession) {
         card.hide()
+        leaveReadingModes()
         let swap = { [self] in
             textView.layoutManager?.replaceTextStorage(s.storage)
             current = s
@@ -508,6 +513,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
     // MARK: - Daktilo modu (fn+D)
 
     @objc func toggleTypewriter(_ sender: Any? = nil) {
+        if !typewriter { leaveReader() }   // Okur Gözü ile daktilo bir arada olmaz
         typewriter.toggle()
         textView.typewriter = typewriter
         if typewriter {
@@ -545,7 +551,8 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
     }
 
     func textView(_ tv: NSTextView, shouldChangeTextIn r: NSRange, replacementString str: String?) -> Bool {
-        guard typewriter, !internalEdit else { return true }
+        if let ok = readerShouldChange(r, str) { return ok }
+        guard typewriter, !internalEdit else { if !internalEdit { keepCut(r) }; return true }
         let len = (tv.string as NSString).length
         guard r.upperBound == len else { return false }
         if tv.hasMarkedText() { return r.location >= tv.markedRange().location }
@@ -555,6 +562,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
 
     func textView(_ tv: NSTextView, willChangeSelectionFromCharacterRange old: NSRange,
                   toCharacterRange new: NSRange) -> NSRange {
+        if let r = readerSelection(new) { return r }
         guard typewriter, !internalEdit, !tv.hasMarkedText() else { return new }
         return NSRange(location: (tv.string as NSString).length, length: 0)
     }
@@ -588,6 +596,8 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
     func check(_ s: DocSession, includeTail: Bool, manual: Bool = false,
                        notesHandled: Bool = false, quickHandled: Bool = false, done: (() -> Void)? = nil) {
         guard !s.busy else { done?(); return }
+        // Okur Gözü'nde açık not: periyodik tur bekler, fn+S/çıkış onu yerinde kapatır.
+        if readerNoteOpen(s) { guard includeTail else { done?(); return }; closeReaderNote() }
         // Önce daktilo notları: açık not varsa yazar hâlâ yazıyordur (elle ya da çıkışta kapatılır).
         let notes = Notes.scan(s.storage.string as NSString)
         if notes.open != nil {
@@ -908,6 +918,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
     @objc func inspire(_ sender: Any? = nil) {
         guard let s = current else { return }
         if card.isThinking { return }
+        if readerActive { askEditor(s); return }   // Okur Gözü: editörün sorusu
         flushSave(s)
         Store.shared.commit("ilham istendi")
 
@@ -923,6 +934,9 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
             ? "Yazar henüz yazmaya başlamadı, sayfa boş. Ona başlaması için küçük bir kıvılcım ver."
             : "YAZI (imlecin olduğu yer ‸ ile işaretli):\n\(before)‸\(after)"
 
+        if let old = cachedInspiration(s, kind: "ilham", context: before + "‸" + after) {
+            card.show(old); status.show("metin pek değişmedi, son ilham"); return
+        }
         card.showThinking()
         Claude.run(model: "opus", system: Claude.inspirationPrompt, input: input) { [weak self] result in
             guard let self else { return }
@@ -931,6 +945,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
                 Claude.logUsage(kind: "ilham", r)
                 let text = r.text.trimmingCharacters(in: .whitespacesAndNewlines)
                 Store.shared.log(["yazi": s.url.lastPathComponent, "ilham": text], file: "ilhamlar.jsonl")
+                self.rememberInspiration(s, kind: "ilham", context: before + "‸" + after, text: text)
                 self.card.show(text)
             case .failure(let e):
                 NSLog("Yazı: ilham başarısız: \(e)")
@@ -940,6 +955,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
     }
 
     func dismissCard() -> Bool {
+        if dismissReadingCard() { return true }
         guard card.isShown else { return false }
         card.hide()
         return true

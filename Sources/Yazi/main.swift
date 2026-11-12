@@ -29,6 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if !f.contains(.command) { KeySound.shared.handle(e) }
             guard e.type == .keyDown else { return e }
             if e.keyCode == 53, f.isEmpty, ed.dismissCard() { return nil }   // Esc: ilham kartını kapat
+            if e.keyCode == 49, f.isEmpty, ed.pauseSpeech() { return nil }   // boşluk: sesli okumayı duraklat
             guard f.contains(.function), f.intersection([.command, .control, .option]).isEmpty else { return e }
             switch e.keyCode {
             case 1:  ed.checkNow();        return nil   // S
@@ -186,6 +187,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         writeMenu.addItem(withTitle: "İskelet   fn O", action: #selector(EditorController.toggleOutline(_:)), keyEquivalent: "")
         writeMenu.addItem(withTitle: "Okur Gözü   fn R", action: #selector(EditorController.toggleReader(_:)), keyEquivalent: "")
         writeMenu.addItem(withTitle: "Sesli Oku   fn B", action: #selector(EditorController.toggleSpeech(_:)), keyEquivalent: "")
+        writeMenu.addItem(withTitle: "Kesikler Defteri", action: #selector(EditorController.showCuts(_:)), keyEquivalent: "")
         writeMenu.addItem(withTitle: "Yazıyı Bitir (Temmet)", action: #selector(EditorController.finishPiece(_:)), keyEquivalent: "")
         writeMenu.addItem(.separator())
         let featItem = writeMenu.addItem(withTitle: "Özellikler", action: nil, keyEquivalent: "")

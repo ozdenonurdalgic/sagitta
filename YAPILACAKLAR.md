@@ -163,3 +163,4 @@ Sağlık uyarıları: seri sayacı yok; fren/ritüeller hiç zorunlu olmasın; y
   kaybolursa artifact'ı Artifact read ile oku). Kullanıcı istedi: bitince uygulamaya ekle.
 - Kurulum: kullanıcı `! cd ~/Yazi && ./build.sh --install` ile kendisi kurar.
 - Zemin önizlemesinin kalıcı kopyası: Docs/tasarim/zemin-onizleme.html
+- C (tipler/temalar/sesler) main'e birleşti; A ve B hâlâ worktree'lerde (yarıda kalmış olabilir).

@@ -78,6 +78,10 @@ Hepsi tokensiz, Yazı → Özellikler'den tek tek kapanır. Kod: Ritual.swift (+
 - 'Şüpheli yanıt' kontrolü artık Türkçe karakterleri sayıp reddetmiyor (fold ile karşılaştırma)
 - Görünüm menüsü (12 Kasım): 7 pastel tema + Otomatik (renk örnekli), 12 yazı tipi (kendi fontuyla listelenir),
   ⌘+ / ⌘- / ⌘0 boyut; seçimler UserDefaults'ta, geçişler CATransition fade ile
+- Görünüm/ses genişlemesi (12 Kasım, derlendi, kurulmadı): 18 palet (13 açık + 5 koyu, "Berrak" yüksek karşıtlık;
+  scripts/check_contrast.py), Otomatik çifti "otomatikAcik"/"otomatikKoyu"; 13 OFL yazı tipi Resources/Fonts
+  (Fonts.swift süreç içi kaydeder, FONTS.md), bismillah yazı tipi "bismillahYaziTipi" (Divani Mushaf / Amiri);
+  13 tuş sesi paketi (10 Mechvibes + scripts/synth_sounds.py ile daktilo/keçe/damla), kategoriler, SOUNDS.md
 - Logo: Resources/Yazi.icns (kaynağı Resources/icon.swift — adaçayı zemin, Iowan italik "y" + lavanta imleç)
 - Tuş sesi (12 Kasım): Mechvibes (MIT) gerçek kayıtları, 7 paket, Resources/Sounds (scripts/slice_sounds.py ile kesildi,
   oggdec gerekir: brew install vorbis-tools). Yazı menüsü → Tuş Sesi, 4 ses düzeyi, varsayılan EG Oreo / Kısık.

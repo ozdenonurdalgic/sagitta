@@ -1,21 +1,41 @@
 import AVFoundation
 import AppKit
 
-/// Gerçek mekanik klavye kayıtlarıyla tuş sesi (Mechvibes paketleri, MIT).
+/// Tuş sesi: gerçek mekanik klavye kayıtları (Mechvibes paketleri, MIT) ve Yazı'nın
+/// kendi sentezlediği daktilo/yumuşak paketler (scripts/synth_sounds.py). Kaynaklar: Sounds/SOUNDS.md.
 /// Her tuşa basışta ve bırakışta ayrı ses; harflerde 12 farklı tuştan rastgele biri.
 final class KeySound {
     static let shared = KeySound()
 
-    struct Pack { let id: String; let title: String }
+    /// Paket türü (Ayarlar'da gruplamak için).
+    enum Category: String, CaseIterable {
+        case mekanik = "Mekanik"
+        case daktilo = "Daktilo"
+        case yumusak = "Yumuşak"
+    }
+
+    struct Pack {
+        let id: String
+        let title: String
+        var category: Category = .mekanik
+    }
+    // Kimlikler UserDefaults'ta saklanır ve Sounds/ altındaki klasör adlarıdır.
     static let packs: [Pack] = [
         Pack(id: "eg-oreo", title: "EG Oreo — tok, derin (thock)"),
         Pack(id: "topre-purple-hybrid-pbt", title: "Topre — kremsi, yumuşak"),
         Pack(id: "cherrymx-brown-pbt", title: "Cherry MX Brown — hafif tıkırtı"),
+        Pack(id: "cherrymx-brown-abs", title: "Cherry MX Brown (ABS) — daha parlak tıkırtı"),
         Pack(id: "cherrymx-black-abs", title: "Cherry MX Black — ağır, lineer"),
+        Pack(id: "cherrymx-black-pbt", title: "Cherry MX Black (PBT) — ağır, daha tok"),
         Pack(id: "cherrymx-red-abs", title: "Cherry MX Red — hafif, lineer"),
         Pack(id: "eg-crystal-purple", title: "EG Crystal Purple — parlak"),
         Pack(id: "cherrymx-blue-pbt", title: "Cherry MX Blue — tıklamalı, belirgin"),
+        Pack(id: "cherrymx-blue-abs", title: "Cherry MX Blue (ABS) — tıklamalı, keskin"),
+        Pack(id: "daktilo-sentez", title: "Eski daktilo — çekiç kâğıda", category: .daktilo),
+        Pack(id: "yumusak-kece", title: "Keçe — alçak, boğuk", category: .yumusak),
+        Pack(id: "damla", title: "Damla — neredeyse sessiz", category: .yumusak),
     ]
+    static func packs(in c: Category) -> [Pack] { packs.filter { $0.category == c } }
     static let off = "kapali"
     static let volumes: [(String, Float)] = [("Fısıltı", 0.18), ("Kısık", 0.35), ("Orta", 0.6), ("Yüksek", 0.9)]
 

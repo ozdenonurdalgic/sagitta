@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Mechvibes ses paketlerinden kısa tuş seslerini keser.
 
-Kullanım: python3 -I slice_sounds.py <indirilen_paketler_klasörü> <çıktı_klasörü>
+Kullanım: python3 -I slice_sounds.py <indirilen_paketler_klasörü> <çıktı_klasörü> [paket ...]
+(paket verilmezse PACKS listesindeki hepsi)
 
 Her paket klasöründe config.json ve oggdec ile açılmış full.wav bulunmalı.
 Çıktı: <çıktı>/<paket>/{harf0..N,bosluk,enter,sil}_{d,u}.wav  (mono, 16 bit)
@@ -15,7 +16,10 @@ import wave
 
 PACKS = [
     "cherrymx-black-abs",
+    "cherrymx-black-pbt",
+    "cherrymx-blue-abs",
     "cherrymx-blue-pbt",
+    "cherrymx-brown-abs",
     "cherrymx-brown-pbt",
     "cherrymx-red-abs",
     "eg-oreo",
@@ -50,7 +54,7 @@ def clip(samples, rate, start_ms, end_ms):
 
 def main():
     src, out = sys.argv[1], sys.argv[2]
-    for pack in PACKS:
+    for pack in sys.argv[3:] or PACKS:
         cfg = json.load(open(os.path.join(src, pack, "config.json")))
         defs = cfg["definitions"]
         samples, rate = load(os.path.join(src, pack, "full.wav"))

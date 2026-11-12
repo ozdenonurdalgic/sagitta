@@ -64,10 +64,20 @@ enum Theme {
         NSColor(name: nil) { ap in hex(palette(for: ap)[keyPath: kp]) }
     }
 
-    static let paper     = dyn(\.paper)
+    /// Vakit ışığı: kâğıt ve kenar rengine karışan çok hafif ton (Ritual.swift ayarlar). Koyu temada yok.
+    static var vakit: (color: NSColor, amount: CGFloat) = (.clear, 0)
+    private static func dynVakit(_ kp: KeyPath<Palette, UInt32>) -> NSColor {
+        NSColor(name: nil) { ap in
+            let p = palette(for: ap), c = hex(p[keyPath: kp])
+            guard !p.dark, vakit.amount > 0 else { return c }
+            return c.blended(withFraction: vakit.amount, of: vakit.color) ?? c
+        }
+    }
+
+    static let paper     = dynVakit(\.paper)
     static let ink       = dyn(\.ink)
     static let faint     = dyn(\.faint)
-    static let sidebar   = dyn(\.sidebar)
+    static let sidebar   = dynVakit(\.sidebar)
     static let lavender  = dyn(\.accent)
     static let card      = dyn(\.card)
     static let fresh     = dyn(\.fresh)
@@ -156,6 +166,19 @@ enum Theme {
         a[.font] = NSFontManager.shared.convert(small, toHaveTrait: .italicFontMask)
         a[.foregroundColor] = lavender
         return a
+    }
+
+    /// Temmet (bitiş) satırı: bismillah gibi ortada; soluk, küçük, italik.
+    static var temmetAttributes: [NSAttributedString.Key: Any] {
+        let p = NSMutableParagraphStyle()
+        p.alignment = .center
+        p.baseWritingDirection = .leftToRight
+        p.paragraphSpacingBefore = 36
+        p.paragraphSpacing = 12
+        let base = bodyFont
+        let small = NSFont(descriptor: base.fontDescriptor, size: max(12, base.pointSize - 4)) ?? base
+        return [.font: NSFontManager.shared.convert(small, toHaveTrait: .italicFontMask),
+                .foregroundColor: faint, .paragraphStyle: p, .kern: 0.6]
     }
 
     static var arabicAttributes: [NSAttributedString.Key: Any] {

@@ -12,11 +12,14 @@ final class DocSession {
     var saveWork: DispatchWorkItem?
     /// Bu yazıdan ayrılırken imlecin yeri; dönünce oraya gelinir.
     var lastSelection: NSRange?
+    /// Açıldığı andaki metin (bu oturumda yazıldı mı? — "yarın" satırı için).
+    let openedText: String
 
     init(url: URL) {
         self.url = url
         let text = Store.shared.read(url)
         baseline = text
+        openedText = text
         storage.setAttributedString(NSAttributedString(string: text, attributes: Theme.bodyAttributes))
     }
 }
@@ -149,6 +152,7 @@ final class SidebarController: NSViewController, NSTableViewDataSource, NSTableV
             .foregroundColor: Theme.ink])
         s.append(NSAttributedString(string: Self.date(of: url), attributes: [
             .font: Theme.uiFont, .foregroundColor: Theme.faint]))
+        s.append(Ritual.finishedBadge(for: url))
         f.attributedStringValue = s
         let cell = NSTableCellView()
         f.translatesAutoresizingMaskIntoConstraints = false
@@ -237,6 +241,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
         super.init(window: w)
         w.delegate = self
         buildUI()
+        Ritual.shared.attach(self)
         w.center()
         openInitial()
         checkTimer = Timer.scheduledTimer(withTimeInterval: Self.interval, repeats: true) { [weak self] _ in
@@ -338,6 +343,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
         show(session(for: url))
         sidebar.reload(selecting: url)
         placeCursorAtEnd()
+        startThreshold()
     }
 
     func session(for url: URL) -> DocSession {
@@ -438,7 +444,8 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
         guard ns.length > 0 else { return }
         let r = ns.paragraphRange(for: NSIntersectionRange(range, NSRange(location: 0, length: ns.length)))
         ns.enumerateSubstrings(in: r, options: [.byParagraphs, .substringNotRequired]) { _, _, enclosing, _ in
-            let attrs = Self.isBismillah(ns, paragraph: enclosing) ? Theme.arabicAttributes : Theme.bodyAttributes
+            let attrs = Self.isBismillah(ns, paragraph: enclosing) ? Theme.arabicAttributes
+                : Ritual.isTemmet(ns, paragraph: enclosing) ? Theme.temmetAttributes : Theme.bodyAttributes
             ts.setAttributes(attrs, range: enclosing)
         }
         let notes = Notes.scan(ns)
@@ -451,6 +458,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
     static func attributes(_ ns: NSString, at loc: Int, isMarker: Bool = false) -> [NSAttributedString.Key: Any] {
         if loc < protectedEnd(ns) && loc > 0 && ns.character(at: loc - 1) != 10 { return Theme.arabicAttributes }
         if isMarker || Notes.isOpen(ns, at: loc) { return Theme.noteAttributes }
+        if Ritual.inTemmet(ns, at: loc) { return Theme.temmetAttributes }
         return Theme.bodyAttributes
     }
 
@@ -596,6 +604,8 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
             done?(); return
         }
         if reg.length > 12000 { reg.length = 12000 }
+        reg = Ritual.excludingTemmet(reg, in: ns)   // Temmet satırına Claude dokunmaz
+        if reg.length == 0 { if tail == nil { s.baseline = text }; done?(); return }
 
         let original = ns.substring(with: reg)
         let ctxStart = max(protect, reg.location - 400)
@@ -628,7 +638,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
                     NSLog("Yazı: şüpheli yanıt atlandı: \(corrected.prefix(200))")
                     corrected = prepared   // kurallar yine de uygulansın
                 }
-                let forward = Diff.changes(original: original, corrected: corrected, pre: pre, post: post, base: preStart)
+                let forward = Ritual.sparingTemmet(Diff.changes(original: original, corrected: corrected, pre: pre, post: post, base: preStart), in: text)
                 // Yeni "son bakılan hâl": istek anındaki metnin düzeltilmiş hâli.
                 var newBase = Diff.apply(forward, to: text)
                 if let t = tail {
@@ -677,7 +687,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
                 let obj = Notes.json(r.text)
                 let edits = Notes.parse(obj)
                 let added = Rules.add(Rules.parse(obj))
-                let changes = Notes.changes(edits: edits, sent: sent, in: s.storage.string)
+                let changes = Ritual.sparingTemmet(Notes.changes(edits: edits, sent: sent, in: s.storage.string), in: s.storage.string)
                 guard !changes.isEmpty else { then(true); return }
                 self.applyChanges(changes, to: s) { applied, inverse in
                     // fn+Z yalnızca düzenlemeleri geri alsın, silinen notları geri getirmesin.
@@ -939,6 +949,8 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
 
     /// Uygulama kapanırken: her şeyi kaydet, son kontrolü yap, commit et.
     func finishAll(_ completion: @escaping () -> Void) {
+        // Önce (açıksa) "yarın nereden devam edeceksin?" satırı; sonra her zamanki kapanış.
+        if askTomorrow(then: { [weak self] in self?.finishAll(completion) ?? completion() }) { return }
         checkTimer?.invalidate()
         let group = DispatchGroup()
         for s in sessions.values {

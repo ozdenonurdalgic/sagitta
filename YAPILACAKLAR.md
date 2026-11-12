@@ -26,6 +26,21 @@ Derle/kur: `./build.sh --install`
   ~/Yazilar/.yazi/kurallar.json (Rules.swift). Değiştirme kuralı yerelde (regex, harf/rakama bitişik değilse) yalnızca
   yeni metne, Claude'a gitmeden önce uygulanır; genel kural düzeltme promptuna eklenir. Yazı → Kurallar menüsünde liste, tıkla-sil.
 
+## Ritüel ve atmosfer (12 Kasım, v0.3) — yazıldı, derlendi; henüz kurulmadı/denenmedi
+Hepsi tokensiz, Yazı → Özellikler'den tek tek kapanır. Kod: Ritual.swift (+ Takvim.swift saf hesaplar, Zil.swift, Murekkep.swift).
+- Yarın satırı: çıkışta (bu oturumda yazıldıysa, pencere görünür ve öndeyse) "Yarın nereden devam edeceksin?";
+  Enter kaydeder (boş = geç), Esc geçer, 20 sn dokunulmazsa kendisi geçer. → .yazi/yarin.json
+- Eşik: açılışta metin görünmez, bismillah belirir, altında son 4 günün "yarın" satırı ya da yarım kalan son cümle;
+  ilk tuş/tık ya da 8 sn sonra çekilir (tuş yutulmaz). Boş yazıda yok.
+- Temmet: Yazı → Yazıyı Bitir. Sona "Temmet · 12 Kasım 2026 · 2 Cemaziyelahir 1448 · 1.234 kelime" (soluk, italik, ortada);
+  Claude'un düzeltme bölgesinden ve not değişikliklerinden çıkarılır. Commit "temmet", .yazi/durum.json, kenar çubuğunda ✓.
+- Daktilo zili/şaryo: yalnızca daktiloda; ses yerelde sentezlenir, tuş sesi düzeyine uyar, "Kapalı"da susar.
+- Yaprak: daktiloda 250 kelimede bir kâğıt kayar, eski yazı hafif söner (geçici nitelik), köşede "3. yaprak".
+- Vakit ışığı: kâğıt/kenar rengine en çok %8 ton (seher lavanta → kuşluk şeftali → öğle nötr → ikindi saman →
+  akşam gül → yatsı/gece menekşe). Konum: defaults "enlem"/"boylam", yoksa İstanbul. Koyu temada yok.
+- Mürekkep izi: kenar çubuğu altında son 21 günün suluboya lekeleri (git günlüğünden eklenen harf, arka planda);
+  sayı ve seri yok, bugünkü leke yazarken yavaşça nefes alır.
+
 ## Kullanıcının yapması gereken
 - Kestirmeler kuruldu ve test edildi (12 Kasım). İsimler NFD kaydedildi; Focus.swift iki biçimi de dener.
   ve "Yazı Odak Kapat" (→ Kapat). Rahatsız Etme'de izin verilen kişi/uygulama olmasın,

@@ -101,8 +101,8 @@ final class YaziTextView: NSTextView {
     }
     override func validateUserInterfaceItem(_ item: NSValidatedUserInterfaceItem) -> Bool {
         switch item.action {
-        case Selector(("undo:")): return !typewriter && !reader && (undoManager?.canUndo ?? false)
-        case Selector(("redo:")): return !typewriter && !reader && (undoManager?.canRedo ?? false)
+        case #selector(YaziTextView.undo(_:)): return !typewriter && !reader && (undoManager?.canUndo ?? false)
+        case #selector(YaziTextView.redo(_:)): return !typewriter && !reader && (undoManager?.canRedo ?? false)
         default: return super.validateUserInterfaceItem(item)
         }
     }

@@ -1,10 +1,22 @@
 import Foundation
 
-/// Bütün yazılar tek klasörde: ~/Yazilar. Klasör aynı zamanda bir git deposu.
+/// Bütün yazılar tek klasörde (varsayılan ~/Yazilar; Ayarlar → Genel'den değişir).
+/// Klasör aynı zamanda bir git deposu.
 final class Store {
     static let shared = Store()
 
-    let root = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Yazilar")
+    /// Klasör ayarının anahtarı (UserDefaults). Değişince uygulama yeniden başlar.
+    static let folderKey = "yaziKlasoru"
+    static var defaultRoot: URL {
+        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Yazilar", isDirectory: true)
+    }
+    /// Ayarlarda seçili klasör; açık oturum boyunca `root` sabit kalır.
+    static var configuredRoot: URL {
+        guard let p = UserDefaults.standard.string(forKey: folderKey), !p.isEmpty else { return defaultRoot }
+        return URL(fileURLWithPath: (p as NSString).expandingTildeInPath, isDirectory: true)
+    }
+
+    let root = Store.configuredRoot
     var meta: URL { root.appendingPathComponent(".yazi") }
 
     private let gitQueue = DispatchQueue(label: "yazi.git")

@@ -238,7 +238,12 @@ Sağlık uyarıları: seri sayacı yok; fren/ritüeller hiç zorunlu olmasın; y
   QuickNotes/Notes/ReadingLogic/Markdown; C = belgeler (Resources/Docs/en, az) + Help.swift + Claude AZ/EN promptları.
   Her ajan çevirilerini Resources/Lang/parts/<A|B|C>.<az|en>.json'a yazar; birleştirme ana oturumda.
 - AJANLAR BAŞLATILDI (13 Kasım). A BİRLEŞTİ (f5ab4d9, 306 metin). C BİRLEŞTİ (ff0de88: Docs/en, Docs/az, Help, AZ/EN promptlar). Yarıda kalırlarsa: `git worktree list`, her worktree'de `git status`/`git log`, bitmişse commit et.
-- Sonra: birleştir (parts → az.json/en.json), derle, lang_check, kullanıcıya kurulum.
+- BİTTİ (13 Kasım): A+B+C birleşti, parts → Resources/Lang/{en,az}.json (664 metin, lang_check 0 eksik), derleme temiz,
+  ritual/okuma/muzik testleri ajanlarda geçti. Çakışmalar elle çözüldü (lisans reddinde "Kapat" → "Sagitta'dan Çık").
+  Görünen ad / saklanan anahtar ayrımı: Theme.gorunenAd, FontKind.ad, KeySound.duzeyAdi/duyguAdi (Muzik* L() çağırmaz: testler).
+  Tur cümlesi yazı diline göre (TanitimTuru.hataliCumle). Sesli okuma yazı dilinin sesini seçer (az → tr sesi).
+  EKRANDA DENENMEDİ. Deneme: Ayarlar → Genel → Dil → English/Azərbaycanca, yeniden başlat.
+  Not: yeni çeviri eklerken parts/*.json düzenle ve birleştirme betiğini (yukarıdaki python) yeniden çalıştır, ya da doğrudan en/az.json.
 
 ## MÜZİK — yeniden yapıldı (12 Kasım, ana oturum devraldı, Fable kullanılmadı)
 - main'de, derlendi, testler geçti; KURULDU (12 Kasım, kullanıcı kurdu), henüz dinlenmedi. Ayrıntı: Resources/Muzik/DURUM.md.

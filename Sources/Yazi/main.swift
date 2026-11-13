@@ -60,7 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc func toggleMusic(_ sender: Any?) {
         let m = Muzik.shared
         m.degistir()
-        let ne = m.mod == "otomatik" ? L("otomatik") : (Duygu(rawValue: m.mod)?.baslik.lowercased(with: Dil.arayuz.locale) ?? "")
+        let ne = m.mod == "otomatik" ? L("otomatik") : (Duygu(rawValue: m.mod).map(KeySound.duyguAdi)?.lowercased(with: Dil.arayuz.locale) ?? "")
         editor?.status.show(m.acik ? L("müzik: %@ · fn M kapatır", ne) : L("müzik kapandı"), for: 3)
     }
 
@@ -78,7 +78,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc func toggleMusicClaude(_ sender: NSMenuItem) { Muzik.shared.claudeDuygu.toggle() }
     @objc func toggleMusicRain(_ sender: NSMenuItem) { Muzik.shared.yagmur.toggle() }
     @objc func toggleMusicLocal(_ sender: NSMenuItem) { Muzik.shared.yerelModel.toggle() }
-    @objc func showMusicCode(_ sender: Any?) { MuzikKodPenceresi.shared.goster() }
+    @objc func showMusicCode(_ sender: Any?) {
+        MuzikKodPenceresi.shared.baslik = KeySound.calanKodBasligi
+        MuzikKodPenceresi.shared.goster()
+    }
     @objc func toggleOwnCode(_ sender: NSMenuItem) {
         Muzik.shared.kendiKod.toggle()
         if Muzik.shared.kendiKod, !Muzik.shared.acik { toggleMusic(nil) }
@@ -489,7 +492,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 oto.representedObject = "otomatik"
                 oto.target = self
                 for d in Duygu.allCases {
-                    let it = s.addItem(withTitle: d.baslik, action: #selector(chooseMusicMode(_:)), keyEquivalent: "")
+                    let it = s.addItem(withTitle: KeySound.duyguAdi(d), action: #selector(chooseMusicMode(_:)), keyEquivalent: "")
                     it.representedObject = d.rawValue
                     it.target = self
                 }

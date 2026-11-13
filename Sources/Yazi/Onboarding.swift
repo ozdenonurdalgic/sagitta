@@ -331,7 +331,7 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
         let a = NSAlert()
         a.messageText = L("Sagitta kapansın mı?")
         a.informativeText = L("Sözleşmeyi kabul etmeden Sagitta kullanılamıyor. Fikrini değiştirirsen, bir dahaki açılışta sözleşme yeniden karşına gelir.")
-        a.addButton(withTitle: L("Kapat"))
+        a.addButton(withTitle: L("Sagitta'dan Çık"))
         a.addButton(withTitle: L("Geri dön"))
         a.beginSheetModal(for: w) { r in
             guard r == .alertFirstButtonReturn else { return }

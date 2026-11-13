@@ -187,3 +187,5 @@ Sağlık uyarıları: seri sayacı yok; fren/ritüeller hiç zorunlu olmasın; y
 - 12 Kasım: haftalık limit %95 → kullanıcı isteğiyle 2 hata avı + ürün incelemesi DURDURULDU (rapor yok). Yalnızca müzik
   motoru sürüyor. Limit yenilenince: hata avı + sadeleştirme + "İngilizce klavye" ifadelerini kaldırma (Claude.swift
   promptları, Docs/KILAVUZ, Onboarding, Tutorial, README, SURUM_NOTLARI) yeniden yapılacak.
+- MÜZİK DEVAM: ajan worktree'si yukarıdaki listede (dal worktree-agent-a131aeec26529c566). Ara commit'ler "müzik (ara): …",
+  durum dosyası Resources/Muzik/DURUM.md. Yarıda kalırsa: `git -C <worktree> log` + DURUM.md'ye bak, kalanı tamamla, main'e birleştir.

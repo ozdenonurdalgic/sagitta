@@ -242,13 +242,13 @@ final class TanitimTuru: NSObject {
             tamam: { _ in "daktilo kapandı. ⟦?⟧ yazarsan “buraya dön” işareti olarak kalır." },
             bekle: 2.8))
 
-        a.append(Adim(
+        if Feature.iskelet.isOn { a.append(Adim(
             baslik: "fn O · iskelet",
             metin: "fn O yazının iskeletini gösterir: her paragrafın ilk cümlesi ve uzunluğu. Bir satıra tıklarsan oraya yumuşakça kayar. fn O ya da Esc kapatır.",
             ipucu: { _ in Feature.iskelet.isOn ? "fn O bekleniyor…" : "İskelet Özellikler'de kapalı; Atla ile geç" },
             kosul: { _ in ReadingState.shared.listKind == .outline },
             tamam: { _ in "yazının kemikleri. Kapatmak için Esc." },
-            bekle: 3.0))
+            bekle: 3.0)) }
 
         a.append(Adim(
             baslik: "fn R · Okur Gözü",
@@ -258,7 +258,7 @@ final class TanitimTuru: NSObject {
             tamam: { _ in "okur gözündesin. fn R ile dönersin." },
             bekle: 3.0))
 
-        a.append(Adim(
+        if Feature.sesliOkuma.isOn { a.append(Adim(
             baslik: "fn B · sesli okuma",
             metin: "fn B yazını Türkçe bir sesle okur; okunan cümle hafifçe belirir. Boşluk duraklatır, fn B ya da Esc durdurur.",
             ipucu: { _ in
@@ -267,7 +267,7 @@ final class TanitimTuru: NSObject {
             },
             kosul: { _ in ReadingState.shared.speaking },
             tamam: { _ in "dinle. Durdurmak için fn B." },
-            bekle: 3.5))
+            bekle: 3.5)) }
 
         a.append(Adim(
             baslik: "⌘, · Ayarlar",

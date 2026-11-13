@@ -38,8 +38,14 @@ enum Feature: String, CaseIterable {
         ("Ritüel ve atmosfer", [.yarinSatiri, .esik, .temmet, .sayoZili, .yaprak, .vakitIsigi, .murekkepIzi]),
     ]
 
-    /// Varsayılan durum: daktilo zili kullanıcı isteğiyle kapalı gelir, gerisi açık.
-    var defaultOn: Bool { self != .sayoZili }
+    /// Varsayılan durum (sadelik, v1.1): düzeltme hattı ve Okur Gözü açık; ritüeller, görsel süsler
+    /// ve öbür okuma araçları kapalı gelir, isteyen Özellikler'den açar.
+    var defaultOn: Bool {
+        switch self {
+        case .dokunma, .hizliNot, .kaliplar, .turEsigi, .ilhamOnbellek, .okurGozu: return true
+        default: return false
+        }
+    }
 
     var isOn: Bool {
         get { UserDefaults.standard.object(forKey: "ozellik." + rawValue) as? Bool ?? defaultOn }

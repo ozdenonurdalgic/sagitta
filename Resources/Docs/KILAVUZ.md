@@ -110,7 +110,7 @@ Açık bir not varken kendiliğinden tur bekler; fn S, yazı değiştirme ya da 
 
 ## Ritüeller
 
-Hepsi isteğe bağlıdır, hiçbiri token harcamaz ve Özellikler'den tek tek kapanır.
+Hepsi isteğe bağlıdır, hiçbiri token harcamaz. Varsayılan olarak kapalı gelirler; Özellikler'den tek tek açılır.
 
 - **Eşik:** açılışta metin görünmez; bismillah yavaşça belirir, altında son günlerde bıraktığın “yarın” satırı ya da yarım kalan son cümle. İlk tuşta, tıkta ya da birkaç saniye sonra çekilir; tuşun yutulmaz.
 - **Yarın satırı:** çıkarken, o oturumda yazdıysan, “Yarın nereden devam edeceksin?” diye sorar. Enter kaydeder (boş Enter geçer), Esc geçer; dokunmazsan kendiliğinden geçer.
@@ -130,7 +130,7 @@ Hepsi isteğe bağlıdır, hiçbiri token harcamaz ve Özellikler'den tek tek ka
 
 ## Özellikler
 
-Yazı → Özellikler'de (ve Ayarlar'da) her ek özellik tek tek kapatılabilir; kapalıyken Yazı eskisi gibi davranır. Hepsi varsayılan olarak açıktır.
+Yazı → Özellikler'de (ve Ayarlar'da) her ek özellik tek tek kapatılabilir; kapalıyken Yazı eskisi gibi davranır. Düzeltme araçları ve Okur Gözü açık gelir; ritüeller, görsel süsler (vakit ışığı, mürekkep izi, yaprak) ve öbür okuma araçları (iskelet, sesli okuma, yankı, kesikler) kapalı gelir, istersen buradan açarsın.
 
 - **Düzeltme:** dokunma sözlüğü, hızlı notlar, dinî kalıplar ve kısaltmalar, akıllı tur, ilham önbelleği.
 - **Okuma:** iskelet, Okur Gözü, sesli okuma, yankı haritası, kesikler defteri.

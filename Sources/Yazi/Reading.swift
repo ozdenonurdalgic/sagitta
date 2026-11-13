@@ -74,10 +74,23 @@ final class ReadingState: NSObject, AVSpeechSynthesizerDelegate {
 
     // MARK: - Sesli okuma
 
-    /// Yüklü Türkçe seslerin en iyisi (premium > gelişmiş > varsayılan).
-    static func turkishVoice() -> AVSpeechSynthesisVoice? {
-        let tr = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("tr") }
-        return tr.max { $0.quality.rawValue < $1.quality.rawValue } ?? AVSpeechSynthesisVoice(language: "tr-TR")
+    /// Yazı dilindeki yüklü seslerin en iyisi (premium > gelişmiş > varsayılan).
+    /// Azerbaycanca ses yoksa en yakın dil olarak Türkçe ses kullanılır.
+    static func yaziSesi() -> AVSpeechSynthesisVoice? {
+        let diller: [(String, String)]
+        switch Dil.yazi {
+        case .tr: diller = [("tr", "tr-TR")]
+        case .en: diller = [("en", "en-US")]
+        case .az: diller = [("az", "az-AZ"), ("tr", "tr-TR")]
+        }
+        let hepsi = AVSpeechSynthesisVoice.speechVoices()
+        for (onek, kod) in diller {
+            let v = hepsi.filter { $0.language.hasPrefix(onek) }
+            if let en = v.max(by: { $0.quality.rawValue < $1.quality.rawValue }) ?? AVSpeechSynthesisVoice(language: kod) {
+                return en
+            }
+        }
+        return nil
     }
 
     func startSpeech(_ q: [Spoken], voice v: AVSpeechSynthesisVoice) {
@@ -125,7 +138,7 @@ final class ReadingState: NSObject, AVSpeechSynthesizerDelegate {
         if let r = spokenRange { editor?.fadeTint(r, from: 0.24, to: 0, duration: 0.8) }
         spokenRange = nil
         utterance = nil
-        editor?.status.show("sesli okuma bitti")
+        editor?.status.show(L("sesli okuma bitti"))
     }
 
     func stopSpeech() {
@@ -162,7 +175,7 @@ extension EditorController {
     func dismissReadingCard() -> Bool {
         let r = reading
         if r.listKind != nil { r.hideList(); return true }
-        if r.speaking { r.stopSpeech(); status.show("sesli okuma durdu"); return true }
+        if r.speaking { r.stopSpeech(); status.show(L("sesli okuma durdu")); return true }
         return false
     }
 
@@ -237,7 +250,7 @@ extension EditorController {
         let r = reading
         if r.listKind == .outline { r.hideList(); return }
         let items = ReadingLogic.outline(textView.string)
-        guard !items.isEmpty, let parent = card.superview else { status.show("iskelet için henüz paragraf yok"); return }
+        guard !items.isEmpty, let parent = card.superview else { status.show(L("iskelet için henüz paragraf yok")); return }
         let most = CGFloat(items.map(\.words).max() ?? 1)
         let total = items.reduce(0) { $0 + $1.words }
         let rows = items.map { ListCard.Row(text: $0.first, bar: CGFloat($0.words) / most) }
@@ -257,7 +270,7 @@ extension EditorController {
             self.fadeTint(first, from: 0, to: 0.22, duration: 0.6)
             Tween.after(1.4) { self.fadeTint(first, from: 0.22, to: 0, duration: 1.4) }
         }
-        r.list.show(title: "iskelet · \(items.count) paragraf · \(total) kelime", rows: rows, in: parent)
+        r.list.show(title: L("iskelet · %d paragraf · %d kelime", items.count, total), rows: rows, in: parent)
     }
 
     // MARK: - Okur Gözü (fn+R)
@@ -282,7 +295,7 @@ extension EditorController {
         r.modeToken += 1
         let my = r.modeToken
         textView.reader = true
-        status.show("okur gözü · tıkla, ⌫ ile not bırak", for: nil)
+        status.show(L("okur gözü · tıkla, ⌫ ile not bırak"), for: nil)
         Tween.fade(scroll, to: 0, duration: 0.35) { [self] in
             guard reading.modeToken == my else { return }
             Theme.readerFontTitle = Self.contrastingFont()
@@ -304,7 +317,7 @@ extension EditorController {
         let my = r.modeToken
         textView.reader = false
         clearEchoes()
-        status.show("okur gözü kapandı")
+        status.show(L("okur gözü kapandı"))
         if r.ileriOnce { r.ileriOnce = false; toggleTypewriter() }   // akışa dön
         Tween.fade(scroll, to: 0, duration: 0.35) { [self] in
             guard reading.modeToken == my else { return }
@@ -337,7 +350,7 @@ extension EditorController {
         }
         if Date().timeIntervalSince(st.lastBlocked) > 3 {
             st.lastBlocked = Date()
-            status.show(st.noteStart == nil ? "okur gözünde metin değişmez · ⌫ ile not bırak" : "not açık · ⌫ ile kapat")
+            status.show(st.noteStart == nil ? L("okur gözünde metin değişmez · ⌫ ile not bırak") : L("not açık · ⌫ ile kapat"))
         }
         return false
     }
@@ -382,7 +395,7 @@ extension EditorController {
         reading.noteEnd = loc + 1
         textView.setSelectedRange(NSRange(location: loc + 1, length: 0))
         textView.typingAttributes = Theme.noteAttributes
-        status.show("not: yaz, ⌫ ile kapat", for: 4)
+        status.show(L("not: yaz, ⌫ ile kapat"), for: 4)
     }
 
     /// Açık notu yazıldığı yerde kapatır (boşsa ⟦ geri alınır).
@@ -397,11 +410,11 @@ extension EditorController {
         if body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             replaceInternally(NSRange(location: n, length: end - n), with: "")
             textView.setSelectedRange(NSRange(location: n, length: 0))
-            status.show("okur gözü")
+            status.show(L("okur gözü"))
         } else {
             insertReaderMarker(Notes.close, at: end)
             textView.setSelectedRange(NSRange(location: end + 1, length: 0))
-            status.show("not bırakıldı · fn S ile işlenir")
+            status.show(L("not bırakıldı · fn S ile işlenir"))
         }
         applyEchoes(fade: false)
     }
@@ -426,14 +439,14 @@ extension EditorController {
         let ns = s.storage.string as NSString
         let start = Self.protectedEnd(ns)
         var body = ReadingLogic.stripNotes(ns.substring(from: start)).trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !body.isEmpty else { status.show("okunacak bir şey yok henüz"); return }
+        guard !body.isEmpty else { status.show(L("okunacak bir şey yok henüz")); return }
         if body.count > 16000 { body = String(body.prefix(16000)) }
         reading.hideList()
         if let old = cachedInspiration(s, kind: "editor", context: body) {
-            card.show(old); status.show("metin pek değişmedi, editörün son sözü"); return
+            card.show(old); status.show(L("metin pek değişmedi, editörün son sözü")); return
         }
         flushSave(s)
-        card.showThinking("editör okuyor…")
+        card.showThinking(L("editör okuyor…"))
         Claude.run(model: "opus", system: Claude.editorPrompt(), input: "YAZI:\n\(body)") { [weak self] result in
             guard let self else { return }
             switch result {
@@ -445,7 +458,7 @@ extension EditorController {
                 self.card.show(text)
             case .failure(let e):
                 NSLog("Sagitta: editörün sorusu başarısız: \(e)")
-                self.card.show("Şu an editöre ulaşamadım. Birazdan yeniden dene.")
+                self.card.show(L("Şu an editöre ulaşamadım. Birazdan yeniden dene."))
             }
         }
     }
@@ -519,9 +532,9 @@ extension EditorController {
     @objc func toggleSpeech(_ sender: Any? = nil) {
         guard Feature.sesliOkuma.isOn else { return }
         let st = reading
-        if st.speaking { st.stopSpeech(); status.show("sesli okuma durdu"); return }
-        guard let voice = ReadingState.turkishVoice() else {
-            status.show("Türkçe ses yok: Sistem Ayarları → Erişilebilirlik → Sesli İçerik", for: 6); return
+        if st.speaking { st.stopSpeech(); status.show(L("sesli okuma durdu")); return }
+        guard let voice = ReadingState.yaziSesi() else {
+            status.show(L("Yazı dilinde ses yok: Sistem Ayarları → Erişilebilirlik → Sesli İçerik"), for: 6); return
         }
         let text = textView.string
         let ns = text as NSString
@@ -531,11 +544,11 @@ extension EditorController {
         if typewriter || from >= end { from = 0 }
         var q = ReadingLogic.speechQueue(text, from: from)
         if q.isEmpty { q = ReadingLogic.speechQueue(text, from: 0) }
-        guard !q.isEmpty else { status.show("okunacak bir şey yok"); return }
+        guard !q.isEmpty else { status.show(L("okunacak bir şey yok")); return }
         st.startSpeech(q.map { ReadingState.Spoken(range: $0.0, say: $0.1, orig: ns.substring(with: $0.0)) }, voice: voice)
         status.show(voice.quality == .default
-                    ? "sesli okuma · boşluk duraklatır · daha güzel ses için gelişmiş Türkçe ses indirilebilir"
-                    : "sesli okuma · boşluk duraklatır", for: 4)
+                    ? L("sesli okuma · boşluk duraklatır · daha güzel bir ses için gelişmiş ses indirilebilir")
+                    : L("sesli okuma · boşluk duraklatır"), for: 4)
     }
 
     /// Boşluk: okuma sürerken duraklat / devam ettir.
@@ -544,10 +557,10 @@ extension EditorController {
         guard st.speaking, window?.firstResponder === textView else { return false }
         if st.synth.isPaused {
             st.synth.continueSpeaking()
-            status.show("devam")
+            status.show(L("devam"))
         } else {
             st.synth.pauseSpeaking(at: .word)
-            status.show("duraklatıldı · boşluk devam ettirir", for: nil)
+            status.show(L("duraklatıldı · boşluk devam ettirir"), for: nil)
         }
         return true
     }
@@ -581,7 +594,7 @@ extension EditorController {
         let st = reading
         if st.listKind == .cuts { st.hideList(); return }
         let cuts = ReadingLogic.parseCuts((try? String(contentsOf: cutsURL(s), encoding: .utf8)) ?? "")
-        guard !cuts.isEmpty, let parent = card.superview else { status.show("bu yazıdan henüz kesik yok"); return }
+        guard !cuts.isEmpty, let parent = card.superview else { status.show(L("bu yazıdan henüz kesik yok")); return }
         let rows = cuts.map { c -> ListCard.Row in
             var t = c.1.replacingOccurrences(of: "\n", with: " ¶ ")
             if t.count > 220 { t = String(t.prefix(219)) + "…" }
@@ -593,9 +606,9 @@ extension EditorController {
             guard cuts.indices.contains(i) else { return }
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(cuts[i].1, forType: .string)
-            self?.status.show("kesik panoya kopyalandı")
+            self?.status.show(L("kesik panoya kopyalandı"))
         }
-        st.list.show(title: "kesikler defteri · tıklayınca panoya kopyalanır", rows: rows, in: parent)
+        st.list.show(title: L("kesikler defteri · tıklayınca panoya kopyalanır"), rows: rows, in: parent)
     }
 }
 

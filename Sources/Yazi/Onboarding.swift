@@ -27,7 +27,7 @@ enum Onboarding {
 
     static func showSetup() { KurulumPenceresi.shared.goster(baslangic: .hosgeldin) }
     static func showTutorial() { TanitimTuru.shared.baslat() }
-    static func showLicense() { Help.showDocument("LISANS", baslik: "Lisans Sözleşmesi") }
+    static func showLicense() { Help.showDocument("LISANS", baslik: L("Lisans Sözleşmesi")) }
 }
 
 // MARK: - Sihirbaz
@@ -44,8 +44,8 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
     private let sahne = NSView()
     private var sayfa: NSView?
     private let noktalar = SayfaNoktalari(sayi: Adim.allCases.count)
-    private lazy var geri = PastelDugme("Geri", tur: .sessiz) { [weak self] in self?.geriGit() }
-    private lazy var ileri = PastelDugme("İleri", tur: .birincil) { [weak self] in self?.ileriGit() }
+    private lazy var geri = PastelDugme(L("Geri"), tur: .sessiz) { [weak self] in self?.geriGit() }
+    private lazy var ileri = PastelDugme(L("İleri"), tur: .birincil) { [weak self] in self?.ileriGit() }
     private var lisansOnay = false
     private var gecisToken = 0
 
@@ -74,7 +74,7 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
     func kapat() { pencere?.close() }
 
     private func kur() {
-        let w = PastelPencere(boyut: NSSize(width: 680, height: 600), baslik: "Sagitta'ya Hoş Geldin", kapatilir: false)
+        let w = PastelPencere(boyut: NSSize(width: 680, height: 600), baslik: L("Sagitta'ya Hoş Geldin"), kapatilir: false)
         w.escKapatir = false
         w.delegate = self
         let kok = PaperView(color: Theme.paper)
@@ -168,11 +168,11 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
         geri.isEnabled = adim != .hosgeldin
         let baslik: String
         switch adim {
-        case .hosgeldin: baslik = "Başlayalım"
-        case .lisans: baslik = "Kabul et, devam et"
-        case .claude: baslik = Claude.executable == nil && KurulumPenceresi.claudeYolu() == nil ? "Şimdilik atla" : "İleri"
-        case .odak: baslik = "İleri"
-        default: baslik = "İleri"
+        case .hosgeldin: baslik = L("Başlayalım")
+        case .lisans: baslik = L("Kabul et, devam et")
+        case .claude: baslik = Claude.executable == nil && KurulumPenceresi.claudeYolu() == nil ? L("Şimdilik atla") : L("İleri")
+        case .odak: baslik = L("İleri")
+        default: baslik = L("İleri")
         }
         ileri.baslikKoy(baslik)
         ileri.isHidden = adim == .hazir
@@ -272,10 +272,10 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
         }
         b.translatesAutoresizingMaskIntoConstraints = false
         Pastel.belirt(b, after: 0.3, duration: 2.0)
-        let t = baslik("Sagitta'ya hoş geldin", ortala: true)
-        let m1 = metin("Sagitta, Türkçe yazanlar için sakin bir yazı masası. Sen yaz; Sagitta, yazım hatalarını ve eksik harfleri arkadan sessizce düzeltir.", ortala: true)
-        let m2 = metin("Sagitta senin yerine asla yazmaz: cümleni tamamlamaz, metin önermez. Yalnızca harflerini düzeltir, istersen bir soru sorar ve kenara çekilir.", ortala: true)
-        let s = soluk("Birkaç küçük adımda her şeyi hazırlayalım.", ortala: true)
+        let t = baslik(L("Sagitta'ya hoş geldin"), ortala: true)
+        let m1 = metin(L("Sagitta, Türkçe yazanlar için sakin bir yazı masası. Sen yaz; Sagitta, yazım hatalarını ve eksik harfleri arkadan sessizce düzeltir."), ortala: true)
+        let m2 = metin(L("Sagitta senin yerine asla yazmaz: cümleni tamamlamaz, metin önermez. Yalnızca harflerini düzeltir, istersen bir soru sorar ve kenara çekilir."), ortala: true)
+        let s = soluk(L("Birkaç küçük adımda her şeyi hazırlayalım."), ortala: true)
         [t, m1, m2, s].forEach { Pastel.belirt($0, after: 0.15, duration: 0.9) }
         let y = Pastel.yigin([b, t, m1, m2, s], spacing: 14, alignment: .centerX)
         y.setCustomSpacing(26, after: b)
@@ -285,8 +285,8 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
 
     // b. Lisans
     private func lisansSayfasi() -> NSView {
-        let t = baslik("Lisans Sözleşmesi")
-        let m = soluk("Sagitta'yı kullanmadan önce lütfen oku. Metne her zaman Sagitta menüsünden dönebilirsin.")
+        let t = baslik(L("Lisans Sözleşmesi"))
+        let m = soluk(L("Sagitta'yı kullanmadan önce lütfen oku. Metne her zaman Sagitta menüsünden dönebilirsin."))
         let kutu = PastelKutu(renk: Theme.sidebar, kose: 14)
         let belge = BelgeMetni()
         belge.backgroundColor = .clear
@@ -294,7 +294,7 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
         belge.sutun = Self.genislik - 40
         belge.yanBosluk = 18
         belge.ustBosluk = 14
-        let kaynak = Belgeler.oku("LISANS") ?? "Lisans metni bulunamadı. Uygulamayı yeniden kurmayı dene."
+        let kaynak = Belgeler.oku("LISANS") ?? L("Lisans metni bulunamadı. Uygulamayı yeniden kurmayı dene.")
         belge.yukle(MarkdownCizer.ciz(kaynak, govde: 12.5).0)
         kutu.addSubview(belge)
         NSLayoutConstraint.activate([
@@ -306,11 +306,11 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
             belge.bottomAnchor.constraint(equalTo: kutu.bottomAnchor, constant: -4),
         ])
         let onay = NSButton(checkboxWithTitle: "", target: self, action: #selector(lisansDegisti(_:)))
-        onay.attributedTitle = NSAttributedString(string: "  Sözleşmeyi okudum ve kabul ediyorum", attributes: [
+        onay.attributedTitle = NSAttributedString(string: L("  Sözleşmeyi okudum ve kabul ediyorum"), attributes: [
             .font: Pastel.font(14), .foregroundColor: Theme.ink])
         onay.state = lisansOnay ? .on : .off
         onay.translatesAutoresizingMaskIntoConstraints = false
-        let red = PastelDugme("Kabul etmiyorum", tur: .sessiz) { [weak self] in self?.lisansReddi() }
+        let red = PastelDugme(L("Kabul etmiyorum"), tur: .sessiz) { [weak self] in self?.lisansReddi() }
         let bos = NSView()
         bos.setContentHuggingPriority(.init(1), for: .horizontal)
         let sira = Pastel.sira([onay, bos, red])
@@ -329,10 +329,10 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
     private func lisansReddi() {
         guard let w = pencere else { return }
         let a = NSAlert()
-        a.messageText = "Sagitta kapansın mı?"
-        a.informativeText = "Sözleşmeyi kabul etmeden Sagitta kullanılamıyor. Fikrini değiştirirsen, bir dahaki açılışta sözleşme yeniden karşına gelir."
-        a.addButton(withTitle: "Kapat")
-        a.addButton(withTitle: "Geri dön")
+        a.messageText = L("Sagitta kapansın mı?")
+        a.informativeText = L("Sözleşmeyi kabul etmeden Sagitta kullanılamıyor. Fikrini değiştirirsen, bir dahaki açılışta sözleşme yeniden karşına gelir.")
+        a.addButton(withTitle: L("Kapat"))
+        a.addButton(withTitle: L("Geri dön"))
         a.beginSheetModal(for: w) { r in
             guard r == .alertFirstButtonReturn else { return }
             UserDefaults.standard.removeObject(forKey: "lisansSurumu")
@@ -354,10 +354,10 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
 
     private func claudeSayfasi() -> NSView {
         let t = baslik("Claude Code")
-        let m = metin("Düzeltme ve ilham için Sagitta, bu Mac'teki Claude Code'u görünmeden çalıştırır. Kendi Claude aboneliğin kullanılır; Sagitta ayrıca ücret almaz, API anahtarı istemez.")
+        let m = metin(L("Düzeltme ve ilham için Sagitta, bu Mac'teki Claude Code'u görünmeden çalıştırır. Kendi Claude aboneliğin kullanılır; Sagitta ayrıca ücret almaz, API anahtarı istemez."))
         let durum = Pastel.yigin([], spacing: 12)
         claudeKutusu = durum
-        let s = soluk("Atlarsan Sagitta yine çalışır; yalnızca düzeltme ve ilham yerine köşede kısa bir durum yazısı görürsün. Bu adıma Yardım → Kurulum Sihirbazı'ndan dönebilirsin.")
+        let s = soluk(L("Atlarsan Sagitta yine çalışır; yalnızca düzeltme ve ilham yerine köşede kısa bir durum yazısı görürsün. Bu adıma Yardım → Kurulum Sihirbazı'ndan dönebilirsin."))
         let y = Pastel.yigin([t, m, durum, s], spacing: 14)
         y.setCustomSpacing(20, after: durum)
         claudeDurumunuYaz()
@@ -370,34 +370,34 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
         let yol = Self.claudeYolu()
         let kisa = yol.map { $0.replacingOccurrences(of: FileManager.default.homeDirectoryForCurrentUser.path, with: "~") }
         if let kisa {
-            k.addArrangedSubview(durumSatiri(iyi: true, "Claude Code bulundu: \(kisa)"))
+            k.addArrangedSubview(durumSatiri(iyi: true, L("Claude Code bulundu: %@", kisa)))
             if Claude.executable == nil {
-                k.addArrangedSubview(metin("Sagitta açıldıktan sonra kurulmuş. Kullanabilmesi için Sagitta'yı bir kez kapatıp yeniden aç.", boy: 14))
+                k.addArrangedSubview(metin(L("Sagitta açıldıktan sonra kurulmuş. Kullanabilmesi için Sagitta'yı bir kez kapatıp yeniden aç."), boy: 14))
             } else {
-                let sonuc = Pastel.etiket("Bağlantıyı dene: Claude'a üç kelimelik küçük bir istek gider (en hafif model).",
+                let sonuc = Pastel.etiket(L("Bağlantıyı dene: Claude'a üç kelimelik küçük bir istek gider (en hafif model)."),
                                           font: Pastel.ui(12), color: Theme.faint, width: Self.genislik - 150)
                 var dene: PastelDugme!
-                dene = PastelDugme("Bağlantıyı dene", tur: .ikincil) { [weak self] in
+                dene = PastelDugme(L("Bağlantıyı dene"), tur: .ikincil) { [weak self] in
                     self?.baglantiyiDene(sonuc, dugme: dene)
                 }
                 k.addArrangedSubview(Pastel.sira([dene, sonuc], spacing: 14))
             }
-            k.addArrangedSubview(soluk("Giriş yapmadıysan Terminal'de bir kez claude yazıp hesabınla giriş yap."))
+            k.addArrangedSubview(soluk(L("Giriş yapmadıysan Terminal'de bir kez claude yazıp hesabınla giriş yap.")))
         } else {
-            k.addArrangedSubview(durumSatiri(iyi: false, "Claude Code bu Mac'te bulunamadı"))
-            k.addArrangedSubview(metin("Kurmak için Terminal'i aç, şu komutu yapıştırıp Enter'a bas:", boy: 14))
+            k.addArrangedSubview(durumSatiri(iyi: false, L("Claude Code bu Mac'te bulunamadı")))
+            k.addArrangedSubview(metin(L("Kurmak için Terminal'i aç, şu komutu yapıştırıp Enter'a bas:"), boy: 14))
             k.addArrangedSubview(komut(Self.kurulumKomutu))
-            k.addArrangedSubview(metin("Kurulum bitince Terminal'de claude yaz ve Claude hesabınla giriş yap. Sonra buraya dönüp yeniden kontrol et.", boy: 14))
-            let kopyala = PastelDugme("Komutu kopyala", tur: .ikincil) {
+            k.addArrangedSubview(metin(L("Kurulum bitince Terminal'de claude yaz ve Claude hesabınla giriş yap. Sonra buraya dönüp yeniden kontrol et."), boy: 14))
+            let kopyala = PastelDugme(L("Komutu kopyala"), tur: .ikincil) {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(Self.kurulumKomutu, forType: .string)
             }
-            let terminal = PastelDugme("Terminal'i aç", tur: .ikincil) {
+            let terminal = PastelDugme(L("Terminal'i aç"), tur: .ikincil) {
                 if let u = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Terminal") {
                     NSWorkspace.shared.openApplication(at: u, configuration: NSWorkspace.OpenConfiguration())
                 }
             }
-            let tekrar = PastelDugme("Yeniden kontrol et", tur: .birincil) { [weak self] in
+            let tekrar = PastelDugme(L("Yeniden kontrol et"), tur: .birincil) { [weak self] in
                 self?.claudeDurumunuYaz()
                 self?.dugmeleriAyarla()
             }
@@ -420,7 +420,7 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
     /// En ucuz modelle tek, minicik bir istek. Başarısızsa nedenini yalın Türkçeyle söyler.
     private func baglantiyiDene(_ sonuc: NSTextField, dugme: PastelDugme) {
         dugme.isEnabled = false
-        sonuc.stringValue = "deneniyor…"
+        sonuc.stringValue = L("deneniyor…")
         sonuc.textColor = Theme.faint
         nefes(sonuc, true)
         func bitti(_ s: String, iyi: Bool) {
@@ -436,18 +436,18 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
                 switch r {
                 case .success(let rep):
                     Claude.logUsage(kind: "baglanti_testi", rep)
-                    bitti("Bağlantı kuruldu. Claude yanıt verdi.", iyi: true)
+                    bitti(L("Bağlantı kuruldu. Claude yanıt verdi."), iyi: true)
                 case .failure(let e):
                     // Bazı sürümler bu modelde çaba ayarını kabul etmeyebilir: bir kez ayarsız dene.
                     if tekrar { dene(nil, tekrar: false); return }
-                    var neden = "Bağlantı kurulamadı. Terminal'de claude yazıp giriş yaptığından emin ol."
-                    if case Claude.Failure.notFound = e { neden = "Claude Code bulunamadı." }
+                    var neden = L("Bağlantı kurulamadı. Terminal'de claude yazıp giriş yaptığından emin ol.")
+                    if case Claude.Failure.notFound = e { neden = L("Claude Code bulunamadı.") }
                     if case Claude.Failure.failed(let m) = e {
                         let k = m.lowercased()
                         if k.contains("login") || k.contains("auth") || k.contains("credential") || k.contains("api key") {
-                            neden = "Claude Code'a giriş yapılmamış görünüyor: Terminal'de claude yazıp giriş yap."
+                            neden = L("Claude Code'a giriş yapılmamış görünüyor: Terminal'de claude yazıp giriş yap.")
                         } else if k.contains("limit") || k.contains("quota") {
-                            neden = "Claude kullanım sınırına ulaşılmış görünüyor; biraz sonra yeniden dene."
+                            neden = L("Claude kullanım sınırına ulaşılmış görünüyor; biraz sonra yeniden dene.")
                         }
                     }
                     bitti(neden, iyi: false)
@@ -475,15 +475,15 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
 
     // d. Gizlilik
     private func gizlilikSayfasi() -> NSView {
-        let t = baslik("Gizlilik")
+        let t = baslik(L("Gizlilik"))
         let m = maddeler([
-            "Yazıların bu Mac'te, kendi klasöründe düz metin olarak durur. Her kayıt o klasördeki yerel bir **git** geçmişine işlenir; hiçbir yere yüklenmez.",
-            "Düzeltme için yalnızca **son kontrolden beri yeni yazdığın kısım** (ve anlam için hemen öncesinden kısa bir parça) senin Claude Code'un üzerinden Anthropic'e gider.",
-            "İlham ya da editörün sorusu yalnızca sen istediğinde (fn I) gider; o zaman imlecin çevresi ya da Okur Gözü'nde yazının tamamı gönderilir.",
-            "Gönderilenler Anthropic'in kendi koşullarına ve gizlilik politikasına tabidir. Sagitta'nın Anthropic'le bir bağı yoktur.",
-            "Sagitta başka hiçbir şey toplamaz: telemetri yok, analiz yok, reklam yok, hesap yok. Token sayıları yalnızca kendi klasöründe tutulur.",
+            L("Yazıların bu Mac'te, kendi klasöründe düz metin olarak durur. Her kayıt o klasördeki yerel bir **git** geçmişine işlenir; hiçbir yere yüklenmez."),
+            L("Düzeltme için yalnızca **son kontrolden beri yeni yazdığın kısım** (ve anlam için hemen öncesinden kısa bir parça) senin Claude Code'un üzerinden Anthropic'e gider."),
+            L("İlham ya da editörün sorusu yalnızca sen istediğinde (fn I) gider; o zaman imlecin çevresi ya da Okur Gözü'nde yazının tamamı gönderilir."),
+            L("Gönderilenler Anthropic'in kendi koşullarına ve gizlilik politikasına tabidir. Sagitta'nın Anthropic'le bir bağı yoktur."),
+            L("Sagitta başka hiçbir şey toplamaz: telemetri yok, analiz yok, reklam yok, hesap yok. Token sayıları yalnızca kendi klasöründe tutulur."),
         ])
-        let tamami = PastelDugme("Gizlilik metninin tamamı", tur: .ikincil) { Help.showDocument("GIZLILIK", baslik: "Gizlilik") }
+        let tamami = PastelDugme(L("Gizlilik metninin tamamı"), tur: .ikincil) { Help.showDocument("GIZLILIK", baslik: L("Gizlilik")) }
         let y = Pastel.yigin([t, m, tamami], spacing: 16)
         y.setCustomSpacing(22, after: m)
         return y
@@ -491,23 +491,23 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
 
     // e. Odak
     private func odakSayfasi() -> NSView {
-        let t = baslik("Odak")
-        let m = metin("fn T ile Sagitta tam ekrana geçer, kenar çubuğu çekilir ve Rahatsız Etme açılır; çıkınca kendiliğinden kapanır. macOS bunu uygulamalara doğrudan açtırmıyor; bu yüzden iki küçük kestirme gerekiyor.")
+        let t = baslik(L("Odak"))
+        let m = metin(L("fn T ile Sagitta tam ekrana geçer, kenar çubuğu çekilir ve Rahatsız Etme açılır; çıkınca kendiliğinden kapanır. macOS bunu uygulamalara doğrudan açtırmıyor; bu yüzden iki küçük kestirme gerekiyor."))
         let adimlar = maddeler([
-            "Kestirmeler'de yeni bir kestirme oluştur, adını tam olarak **\(Focus.onName)** koy. İçine **Odağı Ayarla** eylemini ekle: Rahatsız Etme → Aç.",
-            "İkinci bir kestirme: **\(Focus.offName)**, aynı eylem, bu kez Kapat.",
-            "Rahatsız Etme'de izin verilen kişi ve uygulama olmasın; istersen tekrarlanan aramalara izni de kapat.",
+            L("Kestirmeler'de yeni bir kestirme oluştur, adını tam olarak **%@** koy. İçine **Odağı Ayarla** eylemini ekle: Rahatsız Etme → Aç.", Focus.onName),
+            L("İkinci bir kestirme: **%@**, aynı eylem, bu kez Kapat.", Focus.offName),
+            L("Rahatsız Etme'de izin verilen kişi ve uygulama olmasın; istersen tekrarlanan aramalara izni de kapat."),
         ], boy: 14)
-        let ac = PastelDugme("Kestirmeler'i aç", tur: .ikincil) {
+        let ac = PastelDugme(L("Kestirmeler'i aç"), tur: .ikincil) {
             if let u = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.shortcuts") {
                 NSWorkspace.shared.openApplication(at: u, configuration: NSWorkspace.OpenConfiguration())
             }
         }
         let sonuc = Pastel.etiket("", font: Pastel.ui(12), color: Theme.faint, width: Self.genislik - 290)
         odakSonuc = sonuc
-        let dene = PastelDugme("Dene", tur: .birincil) { [weak self] in self?.odagiDene() }
+        let dene = PastelDugme(L("Dene"), tur: .birincil) { [weak self] in self?.odagiDene() }
         let sira = Pastel.sira([ac, dene, sonuc], spacing: 12)
-        let s = soluk("İstemezsen bu adımı geçebilirsin; tam ekran yine çalışır.")
+        let s = soluk(L("İstemezsen bu adımı geçebilirsin; tam ekran yine çalışır."))
         let y = Pastel.yigin([t, m, adimlar, sira, s], spacing: 14)
         y.setCustomSpacing(20, after: adimlar)
         return y
@@ -515,28 +515,28 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
 
     private func odagiDene() {
         guard let l = odakSonuc else { return }
-        l.stringValue = "deneniyor…"
+        l.stringValue = L("deneniyor…")
         nefes(l, true)
         Focus.set(true) { [weak self] ok in
             guard let self else { return }
             self.nefes(l, false)
             if ok {
-                l.stringValue = "Rahatsız Etme açıldı; birkaç saniye sonra kapanacak."
+                l.stringValue = L("Rahatsız Etme açıldı; birkaç saniye sonra kapanacak.")
                 Tween.after(4) {
                     Focus.set(false) { ok2 in
-                        l.stringValue = ok2 ? "Kapandı. Her şey yolunda." : "Açıldı ama “\(Focus.offName)” çalışmadı."
+                        l.stringValue = ok2 ? L("Kapandı. Her şey yolunda.") : L("Açıldı ama “%@” çalışmadı.", Focus.offName)
                     }
                 }
             } else {
-                l.stringValue = "“\(Focus.onName)” kestirmesi bulunamadı ya da çalışmadı."
+                l.stringValue = L("“%@” kestirmesi bulunamadı ya da çalışmadı.", Focus.onName)
             }
         }
     }
 
     // f. Görünüm
     private func gorunumSayfasi() -> NSView {
-        let t = baslik("Görünüm")
-        let m = soluk("Seçtiğin her şey hemen uygulanır; sonra Görünüm menüsünden ya da Ayarlar'dan değiştirebilirsin.")
+        let t = baslik(L("Görünüm"))
+        let m = soluk(L("Seçtiğin her şey hemen uygulanır; sonra Görünüm menüsünden ya da Ayarlar'dan değiştirebilirsin."))
 
         // Renk örnekleri: Otomatik + bütün paletler (yenileri eklenirse kendiliğinden gelir).
         ornekler = [RenkOrnegi(palet: nil)] + Theme.palettes.map { RenkOrnegi(palet: $0) }
@@ -551,15 +551,16 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
 
         let yazi = NSPopUpButton(frame: .zero, pullsDown: false)
         for f in Theme.fonts {
-            yazi.addItem(withTitle: f.title)
-            if let font = f.make(14) { yazi.lastItem?.attributedTitle = NSAttributedString(string: f.title, attributes: [.font: font]) }
+            yazi.addItem(withTitle: f.ad)
+            yazi.lastItem?.representedObject = f.title
+            if let font = f.make(14) { yazi.lastItem?.attributedTitle = NSAttributedString(string: f.ad, attributes: [.font: font]) }
         }
-        yazi.selectItem(withTitle: Theme.fontTitle)
+        if let it = yazi.itemArray.first(where: { ($0.representedObject as? String) == Theme.fontTitle }) { yazi.select(it) }
         yazi.target = self
         yazi.action = #selector(yaziSecildi(_:))
 
         let ses = NSPopUpButton(frame: .zero, pullsDown: false)
-        ses.addItem(withTitle: "Kapalı")
+        ses.addItem(withTitle: L("Kapalı"))
         ses.lastItem?.representedObject = KeySound.off
         for p in KeySound.packs {
             ses.addItem(withTitle: p.title)
@@ -570,8 +571,11 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
         ses.action = #selector(sesSecildi(_:))
 
         let duzey = NSPopUpButton(frame: .zero, pullsDown: false)
-        for (v, _) in KeySound.volumes { duzey.addItem(withTitle: v) }
-        duzey.selectItem(withTitle: KeySound.shared.volumeName)
+        for (v, _) in KeySound.volumes {
+            duzey.addItem(withTitle: KeySound.duzeyAdi(v))
+            duzey.lastItem?.representedObject = v
+        }
+        if let it = duzey.itemArray.first(where: { ($0.representedObject as? String) == KeySound.shared.volumeName }) { duzey.select(it) }
         duzey.target = self
         duzey.action = #selector(duzeySecildi(_:))
 
@@ -591,8 +595,8 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
         onizlemeKutu = kutu
         onizlemeyiYaz()
 
-        let y = Pastel.yigin([t, m, temalar, etiketli("Yazı tipi", yazi),
-                              Pastel.sira([etiketli("Tuş sesi", ses), duzey], spacing: 10), kutu], spacing: 14)
+        let y = Pastel.yigin([t, m, temalar, etiketli(L("Yazı tipi"), yazi),
+                              Pastel.sira([etiketli(L("Tuş sesi"), ses), duzey], spacing: 10), kutu], spacing: 14)
         y.setCustomSpacing(18, after: m)
         y.setCustomSpacing(18, after: temalar)
         y.setCustomSpacing(18, after: y.arrangedSubviews[4])
@@ -607,10 +611,10 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
                                                toHaveTrait: .italicFontMask)
         let p = Pastel.paragraf(1.4)
         let s = NSMutableAttributedString()
-        s.append(NSAttributedString(string: "Bugün çok ", attributes: [.font: govde, .foregroundColor: Theme.ink, .paragraphStyle: p]))
-        s.append(NSAttributedString(string: "güzel", attributes: [.font: govde, .foregroundColor: Theme.fresh, .paragraphStyle: p]))
-        s.append(NSAttributedString(string: " bir gün; kalem kâğıda yavaşça dokunuyor. ", attributes: [.font: govde, .foregroundColor: Theme.ink, .paragraphStyle: p]))
-        s.append(NSAttributedString(string: "⟦yavaşça yerine usulca⟧", attributes: [.font: not, .foregroundColor: Theme.lavender, .paragraphStyle: p]))
+        s.append(NSAttributedString(string: L("Bugün çok "), attributes: [.font: govde, .foregroundColor: Theme.ink, .paragraphStyle: p]))
+        s.append(NSAttributedString(string: L("güzel"), attributes: [.font: govde, .foregroundColor: Theme.fresh, .paragraphStyle: p]))
+        s.append(NSAttributedString(string: L(" bir gün; kalem kâğıda yavaşça dokunuyor. "), attributes: [.font: govde, .foregroundColor: Theme.ink, .paragraphStyle: p]))
+        s.append(NSAttributedString(string: L("⟦yavaşça yerine usulca⟧"), attributes: [.font: not, .foregroundColor: Theme.lavender, .paragraphStyle: p]))
         l.attributedStringValue = s
     }
 
@@ -627,7 +631,7 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
     }
 
     @objc private func yaziSecildi(_ p: NSPopUpButton) {
-        guard let t = p.titleOfSelectedItem else { return }
+        guard let t = p.selectedItem?.representedObject as? String else { return }
         Theme.fontTitle = t
         gorunumuUygula()
     }
@@ -639,7 +643,7 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
     }
 
     @objc private func duzeySecildi(_ p: NSPopUpButton) {
-        guard let v = p.titleOfSelectedItem else { return }
+        guard let v = p.selectedItem?.representedObject as? String else { return }
         KeySound.shared.volumeName = v
         KeySound.shared.preview()
     }
@@ -647,8 +651,8 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
     // f2. Paketler: kişisel tercihe bağlı gruplar. Hiçbiri önceden işaretli gelmez (eski kurulumda
     // dinî öğeler zaten açıktı, orada açık görünür).
     private func paketlerSayfasi() -> NSView {
-        let t = baslik("Paketler")
-        let m = metin("İstersen Sagitta'ya kişisel bir katman ekleyebilirsin. Hiçbiri zorunlu değil; sonra Ayarlar → Özellikler'den açıp kapatırsın.", boy: 14.5)
+        let t = baslik(L("Paketler"))
+        let m = metin(L("İstersen Sagitta'ya kişisel bir katman ekleyebilirsin. Hiçbiri zorunlu değil; sonra Ayarlar → Özellikler'den açıp kapatırsın."), boy: 14.5)
         var satirlar: [NSView] = []
         for (i, p) in Paket.allCases.enumerated() {
             let b = NSButton(checkboxWithTitle: "", target: self, action: #selector(paketDegisti(_:)))
@@ -671,8 +675,8 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
 
     // g. Klavye
     private func klavyeSayfasi() -> NSView {
-        let t = baslik("Klavye")
-        let m = metin("Sagitta'nın kısayolları fn tuşuyla çalışır: fn'i basılı tut, harfe bas. ⌘ kısayollarına dokunmaz.", boy: 14.5)
+        let t = baslik(L("Klavye"))
+        let m = metin(L("Sagitta'nın kısayolları fn tuşuyla çalışır: fn'i basılı tut, harfe bas. ⌘ kısayollarına dokunmaz."), boy: 14.5)
         let liste = Kisayollar.fn
         let yari = (liste.count + 1) / 2
         let sol = Pastel.yigin(liste.prefix(yari).map { KisayolPaneli.satir($0, kapakGenisligi: 52) }, spacing: 6)
@@ -681,8 +685,8 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
         sutun.orientation = .horizontal
         sutun.alignment = .top
         sutun.spacing = 24
-        let oneri = metin("fn'e tek başına basınca macOS emoji ya da dikte penceresi açabilir. Bunu kapatmanı öneririz: Sistem Ayarları → Klavye → “🌐 tuşuna basınca” → Hiçbir şey yapma.", boy: 14)
-        let ac = PastelDugme("Klavye ayarlarını aç", tur: .ikincil) {
+        let oneri = metin(L("fn'e tek başına basınca macOS emoji ya da dikte penceresi açabilir. Bunu kapatmanı öneririz: Sistem Ayarları → Klavye → “🌐 tuşuna basınca” → Hiçbir şey yapma."), boy: 14)
+        let ac = PastelDugme(L("Klavye ayarlarını aç"), tur: .ikincil) {
             let adresler = ["x-apple.systempreferences:com.apple.Keyboard-Settings.extension",
                             "x-apple.systempreferences:com.apple.preference.keyboard"]
             for a in adresler { if let u = URL(string: a), NSWorkspace.shared.open(u) { break } }
@@ -694,12 +698,12 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
 
     // h. Hazır
     private func hazirSayfasi() -> NSView {
-        let t = baslik("Hazırsın", ortala: true)
-        let m = metin("İstersen küçük bir turla her şeyi birlikte deneyelim. Tur ayrı bir deneme yazısında olur; gerçek yazılarına dokunmaz ve sonunda istersen silinir.", ortala: true)
-        let tur = PastelDugme("Tanıtım turunu başlat", tur: .birincil) { [weak self] in self?.bitir(tur: true) }
+        let t = baslik(L("Hazırsın"), ortala: true)
+        let m = metin(L("İstersen küçük bir turla her şeyi birlikte deneyelim. Tur ayrı bir deneme yazısında olur; gerçek yazılarına dokunmaz ve sonunda istersen silinir."), ortala: true)
+        let tur = PastelDugme(L("Tanıtım turunu başlat"), tur: .birincil) { [weak self] in self?.bitir(tur: true) }
         tur.keyEquivalent = "\r"
-        let yaz = PastelDugme("Yazmaya başla", tur: .ikincil) { [weak self] in self?.bitir(tur: false) }
-        let s = soluk("Bu sihirbaza ve tura her zaman Yardım menüsünden dönebilirsin. Kılavuz: ⌘?", ortala: true)
+        let yaz = PastelDugme(L("Yazmaya başla"), tur: .ikincil) { [weak self] in self?.bitir(tur: false) }
+        let s = soluk(L("Bu sihirbaza ve tura her zaman Yardım menüsünden dönebilirsin. Kılavuz: ⌘?"), ortala: true)
         let y = Pastel.yigin([t, m, Pastel.sira([yaz, tur], spacing: 12), s], spacing: 16, alignment: .centerX)
         y.setCustomSpacing(26, after: m)
         y.setCustomSpacing(26, after: y.arrangedSubviews[2])
@@ -766,6 +770,8 @@ final class RenkOrnegi: NSView {
     let palet: Palette?
     var secildi: ((String) -> Void)?
     var ad: String { palet?.name ?? Theme.automatic }
+    /// Arayüz dilinde görünen ad; seçim ve karşılaştırma `ad` ile.
+    var gorunenAd: String { Theme.gorunenAd(ad) }
 
     init(palet: Palette?) {
         self.palet = palet
@@ -773,7 +779,7 @@ final class RenkOrnegi: NSView {
         translatesAutoresizingMaskIntoConstraints = false
         widthAnchor.constraint(equalToConstant: 54).isActive = true
         heightAnchor.constraint(equalToConstant: 60).isActive = true
-        toolTip = ad
+        toolTip = gorunenAd
     }
     required init?(coder: NSCoder) { fatalError() }
 
@@ -806,7 +812,7 @@ final class RenkOrnegi: NSView {
         }
         let p = NSMutableParagraphStyle()
         p.alignment = .center
-        let s = NSAttributedString(string: ad, attributes: [
+        let s = NSAttributedString(string: gorunenAd, attributes: [
             .font: Pastel.ui(10.5), .foregroundColor: Theme.themeName == ad ? Theme.ink : Theme.faint, .paragraphStyle: p])
         s.draw(in: NSRect(x: -4, y: 0, width: bounds.width + 8, height: 15))
     }

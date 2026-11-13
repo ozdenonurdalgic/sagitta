@@ -11,65 +11,65 @@ enum Zemin: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .bulut: return "Bulut"
-        case .dalga: return "Kabaran dalga"
-        case .ebru: return "Ebru"
-        case .su: return "Su yüzeyi"
-        case .ipek: return "İpek"
-        case .yaprak: return "Yaprak gölgesi"
-        case .murekkep: return "Mürekkep damlası"
-        case .kum: return "Kum"
-        case .yildiz: return "Gece göğü"
-        case .samanyolu: return "Samanyolu"
-        case .cini: return "Çini"
-        case .yagmur: return "Yağmurlu cam"
-        case .atesbocegi: return "Ateşböcekleri"
-        case .kar: return "Kar"
-        case .mum: return "Mum ışığı"
-        case .kuzey: return "Kuzey ışığı"
+        case .bulut: return L("Bulut")
+        case .dalga: return L("Kabaran dalga")
+        case .ebru: return L("Ebru")
+        case .su: return L("Su yüzeyi")
+        case .ipek: return L("İpek")
+        case .yaprak: return L("Yaprak gölgesi")
+        case .murekkep: return L("Mürekkep damlası")
+        case .kum: return L("Kum")
+        case .yildiz: return L("Gece göğü")
+        case .samanyolu: return L("Samanyolu")
+        case .cini: return L("Çini")
+        case .yagmur: return L("Yağmurlu cam")
+        case .atesbocegi: return L("Ateşböcekleri")
+        case .kar: return L("Kar")
+        case .mum: return L("Mum ışığı")
+        case .kuzey: return L("Kuzey ışığı")
         }
     }
 
     /// Kısa etiket (menüde ve Ayarlar'da).
     var tag: String {
         switch self {
-        case .bulut: return "en sakin"
-        case .dalga: return "yazdıkça kabarır"
-        case .ebru: return "geleneksel"
-        case .su: return "her tuşta"
-        case .ipek: return "ışık oyunu"
-        case .yaprak: return "ağaç altı"
-        case .murekkep: return "yazınca damlar"
-        case .kum: return "rüzgâr izi"
-        case .yildiz: return "koyu temada"
-        case .samanyolu: return "arasıra parlar"
-        case .cini: return "geometrik"
-        case .yagmur: return "pencere"
-        case .atesbocegi: return "yaz gecesi"
-        case .kar: return "kış"
-        case .mum: return "sıcak"
-        case .kuzey: return "üst kenarda"
+        case .bulut: return L("en sakin")
+        case .dalga: return L("yazdıkça kabarır")
+        case .ebru: return L("geleneksel")
+        case .su: return L("her tuşta")
+        case .ipek: return L("ışık oyunu")
+        case .yaprak: return L("ağaç altı")
+        case .murekkep: return L("yazınca damlar")
+        case .kum: return L("rüzgâr izi")
+        case .yildiz: return L("koyu temada")
+        case .samanyolu: return L("arasıra parlar")
+        case .cini: return L("geometrik")
+        case .yagmur: return L("pencere")
+        case .atesbocegi: return L("yaz gecesi")
+        case .kar: return L("kış")
+        case .mum: return L("sıcak")
+        case .kuzey: return L("üst kenarda")
         }
     }
 
     var note: String {
         switch self {
-        case .bulut: return "Büyük, yumuşak kenarlı pastel lekeler çok yavaş sürüklenip birbirine karışır. Sabah sisi gibi; yazarken fark edilmez, durunca hissedilir."
-        case .dalga: return "Sayfanın altında üç katman yumuşak dalga nefes alır. Yazdıkça hafifçe kabarır, durunca yavaşça durulur."
-        case .ebru: return "Su üstünde kıvrılan boya damarları gibi, çok yavaş akan renk çizgileri. Türk ebru sanatına bir selam."
-        case .su: return "Her tuşa basışta sayfada neredeyse görünmez bir halka açılıp söner. Ara ara kendiliğinden bir damla düşer."
-        case .ipek: return "Zemin ince bir kumaş gibi çok hafif dalgalanır; ışık kıvrımların üstünde yavaşça kayar."
-        case .yaprak: return "Yaprakların arasından süzülen ışık gibi; sayfada hafifçe sallanan, soluk ışık benekleri."
-        case .murekkep: return "Suya düşmüş hat mürekkebi gibi ara ara açılıp yavaşça dağılan lekeler. Yazdıkça bir damla daha düşer."
-        case .kum: return "Rüzgârın kumda bıraktığı ince, kıvrımlı çizgiler; çok yavaş kayarak yer değiştirir."
-        case .yildiz: return "Çok soluk, yavaşça göz kırpan yıldız tozu. En güzel koyu temalarda durur; açıkta kurşun kalem noktaları gibi."
-        case .samanyolu: return "Sayfayı çapraz kesen sütlü, puslu bir yıldız kuşağı. Kuşak boyunca yıldız tozu yoğunlaşır, arasıra bir yıldız yumuşakça parlayıp söner."
-        case .cini: return "Sekiz köşeli yıldızlardan oluşan ince bir çini deseni. Üstünden yavaşça bir ışık dalgası geçer."
-        case .yagmur: return "Pencere camında duran damlalar; arada biri ince bir iz bırakarak aşağı kayar."
-        case .atesbocegi: return "Sayfada başıboş dolaşan, yavaşça yanıp sönen birkaç küçük ışık."
-        case .kar: return "Çok yavaş, sallanarak düşen yumuşak kar taneleri. Yakındakiler biraz daha büyük ve bulanık."
-        case .mum: return "Alt köşeden sayfaya vuran, hafifçe titreyen sıcak bir ışık. Gece yazıları için."
-        case .kuzey: return "Sayfanın üst kısmında perde perde süzülen soluk adaçayı ve lavanta ışıkları."
+        case .bulut: return L("Büyük, yumuşak kenarlı pastel lekeler çok yavaş sürüklenip birbirine karışır. Sabah sisi gibi; yazarken fark edilmez, durunca hissedilir.")
+        case .dalga: return L("Sayfanın altında üç katman yumuşak dalga nefes alır. Yazdıkça hafifçe kabarır, durunca yavaşça durulur.")
+        case .ebru: return L("Su üstünde kıvrılan boya damarları gibi, çok yavaş akan renk çizgileri. Türk ebru sanatına bir selam.")
+        case .su: return L("Her tuşa basışta sayfada neredeyse görünmez bir halka açılıp söner. Ara ara kendiliğinden bir damla düşer.")
+        case .ipek: return L("Zemin ince bir kumaş gibi çok hafif dalgalanır; ışık kıvrımların üstünde yavaşça kayar.")
+        case .yaprak: return L("Yaprakların arasından süzülen ışık gibi; sayfada hafifçe sallanan, soluk ışık benekleri.")
+        case .murekkep: return L("Suya düşmüş hat mürekkebi gibi ara ara açılıp yavaşça dağılan lekeler. Yazdıkça bir damla daha düşer.")
+        case .kum: return L("Rüzgârın kumda bıraktığı ince, kıvrımlı çizgiler; çok yavaş kayarak yer değiştirir.")
+        case .yildiz: return L("Çok soluk, yavaşça göz kırpan yıldız tozu. En güzel koyu temalarda durur; açıkta kurşun kalem noktaları gibi.")
+        case .samanyolu: return L("Sayfayı çapraz kesen sütlü, puslu bir yıldız kuşağı. Kuşak boyunca yıldız tozu yoğunlaşır, arasıra bir yıldız yumuşakça parlayıp söner.")
+        case .cini: return L("Sekiz köşeli yıldızlardan oluşan ince bir çini deseni. Üstünden yavaşça bir ışık dalgası geçer.")
+        case .yagmur: return L("Pencere camında duran damlalar; arada biri ince bir iz bırakarak aşağı kayar.")
+        case .atesbocegi: return L("Sayfada başıboş dolaşan, yavaşça yanıp sönen birkaç küçük ışık.")
+        case .kar: return L("Çok yavaş, sallanarak düşen yumuşak kar taneleri. Yakındakiler biraz daha büyük ve bulanık.")
+        case .mum: return L("Alt köşeden sayfaya vuran, hafifçe titreyen sıcak bir ışık. Gece yazıları için.")
+        case .kuzey: return L("Sayfanın üst kısmında perde perde süzülen soluk adaçayı ve lavanta ışıkları.")
         }
     }
 }

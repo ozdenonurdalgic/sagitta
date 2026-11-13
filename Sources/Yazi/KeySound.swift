@@ -12,6 +12,15 @@ final class KeySound {
         case mekanik = "Mekanik"
         case daktilo = "Daktilo"
         case yumusak = "Yumuşak"
+
+        /// Arayüz dilinde görünen ad (rawValue Türkçe anahtardır).
+        var ad: String {
+            switch self {
+            case .mekanik: return L("Mekanik")
+            case .daktilo: return L("Daktilo")
+            case .yumusak: return L("Yumuşak")
+            }
+        }
     }
 
     struct Pack {
@@ -21,23 +30,50 @@ final class KeySound {
     }
     // Kimlikler UserDefaults'ta saklanır ve Sounds/ altındaki klasör adlarıdır.
     static let packs: [Pack] = [
-        Pack(id: "eg-oreo", title: "EG Oreo — tok, derin (thock)"),
-        Pack(id: "topre-purple-hybrid-pbt", title: "Topre — kremsi, yumuşak"),
-        Pack(id: "cherrymx-brown-pbt", title: "Cherry MX Brown — hafif tıkırtı"),
-        Pack(id: "cherrymx-brown-abs", title: "Cherry MX Brown (ABS) — daha parlak tıkırtı"),
-        Pack(id: "cherrymx-black-abs", title: "Cherry MX Black — ağır, lineer"),
-        Pack(id: "cherrymx-black-pbt", title: "Cherry MX Black (PBT) — ağır, daha tok"),
-        Pack(id: "cherrymx-red-abs", title: "Cherry MX Red — hafif, lineer"),
-        Pack(id: "eg-crystal-purple", title: "EG Crystal Purple — parlak"),
-        Pack(id: "cherrymx-blue-pbt", title: "Cherry MX Blue — tıklamalı, belirgin"),
-        Pack(id: "cherrymx-blue-abs", title: "Cherry MX Blue (ABS) — tıklamalı, keskin"),
-        Pack(id: "daktilo-sentez", title: "Eski daktilo — çekiç kâğıda", category: .daktilo),
-        Pack(id: "yumusak-kece", title: "Keçe — alçak, boğuk", category: .yumusak),
-        Pack(id: "damla", title: "Damla — neredeyse sessiz", category: .yumusak),
+        Pack(id: "eg-oreo", title: L("EG Oreo — tok, derin (thock)")),
+        Pack(id: "topre-purple-hybrid-pbt", title: L("Topre — kremsi, yumuşak")),
+        Pack(id: "cherrymx-brown-pbt", title: L("Cherry MX Brown — hafif tıkırtı")),
+        Pack(id: "cherrymx-brown-abs", title: L("Cherry MX Brown (ABS) — daha parlak tıkırtı")),
+        Pack(id: "cherrymx-black-abs", title: L("Cherry MX Black — ağır, lineer")),
+        Pack(id: "cherrymx-black-pbt", title: L("Cherry MX Black (PBT) — ağır, daha tok")),
+        Pack(id: "cherrymx-red-abs", title: L("Cherry MX Red — hafif, lineer")),
+        Pack(id: "eg-crystal-purple", title: L("EG Crystal Purple — parlak")),
+        Pack(id: "cherrymx-blue-pbt", title: L("Cherry MX Blue — tıklamalı, belirgin")),
+        Pack(id: "cherrymx-blue-abs", title: L("Cherry MX Blue (ABS) — tıklamalı, keskin")),
+        Pack(id: "daktilo-sentez", title: L("Eski daktilo — çekiç kâğıda"), category: .daktilo),
+        Pack(id: "yumusak-kece", title: L("Keçe — alçak, boğuk"), category: .yumusak),
+        Pack(id: "damla", title: L("Damla — neredeyse sessiz"), category: .yumusak),
     ]
     static func packs(in c: Category) -> [Pack] { packs.filter { $0.category == c } }
+
+    /// Müzik ruh hâllerinin arayüz dilindeki adları. Muzik*.swift sınamalarda tek başına derlendiği
+    /// için (scripts/test/muzik_*.swift) çeviri orada değil burada; `Duygu.baslik` Türkçe kalır.
+    static func duyguAdi(_ d: Duygu) -> String {
+        switch d {
+        case .sakin: return L("Sakin")
+        case .huzunlu: return L("Hüzünlü")
+        case .umutlu: return L("Umutlu")
+        case .coskulu: return L("Coşkulu")
+        case .gergin: return L("Derin, gergin")
+        }
+    }
+    /// Çalan Kod penceresinin başlığı (MuzikKodPenceresi.baslik'a verilir).
+    static var calanKodBasligi: String { L("Çalan Kod") }
     static let off = "kapali"
+    // Düzey adları UserDefaults'ta saklanır (Türkçe anahtar); gösterirken `duzeyAdi(_:)`.
     static let volumes: [(String, Float)] = [("Fısıltı", 0.18), ("Kısık", 0.35), ("Orta", 0.6), ("Yüksek", 0.9)]
+
+    /// Saklanan düzey adının (tuş sesi ve müzik ortak) arayüz dilindeki karşılığı.
+    static func duzeyAdi(_ ad: String) -> String {
+        switch ad {
+        case "Fısıltı": return L("Fısıltı")
+        case "Kısık": return L("Kısık")
+        case "Orta": return L("Orta")
+        case "Yüksek": return L("Yüksek")
+        case "Kapalı": return L("Kapalı")
+        default: return ad
+        }
+    }
 
     var packID: String {
         get { UserDefaults.standard.string(forKey: "tusSesi") ?? "eg-oreo" }

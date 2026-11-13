@@ -9,33 +9,48 @@ enum Takvim {
     static let hicriAylar = ["Muharrem", "Safer", "Rebiülevvel", "Rebiülahir", "Cemaziyelevvel", "Cemaziyelahir",
                              "Recep", "Şaban", "Ramazan", "Şevval", "Zilkade", "Zilhicce"]
 
-    /// "12 Kasım 2026"
-    static func miladi(_ d: Date, tz: TimeZone = .current) -> String {
+    /// "12 Kasım 2026"; `ayOnce` ile "November 12, 2026".
+    static func miladi(_ d: Date, tz: TimeZone = .current, aylar ay: [String] = aylar, ayOnce: Bool = false) -> String {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = tz
         let c = cal.dateComponents([.day, .month, .year], from: d)
-        return "\(c.day!) \(aylar[c.month! - 1]) \(c.year!)"
+        let adi = ay.count == 12 ? ay[c.month! - 1] : aylar[c.month! - 1]
+        return ayOnce ? "\(adi) \(c.day!), \(c.year!)" : "\(c.day!) \(adi) \(c.year!)"
     }
 
     /// "21 Cemaziyelevvel 1448"
-    static func hicri(_ d: Date, tz: TimeZone = .current) -> String {
+    static func hicri(_ d: Date, tz: TimeZone = .current, aylar ay: [String] = hicriAylar) -> String {
         var cal = Calendar(identifier: .islamicUmmAlQura)
         cal.timeZone = tz
         let c = cal.dateComponents([.day, .month, .year], from: d)
         guard let day = c.day, let m = c.month, let y = c.year, (1...12).contains(m) else { return "" }
-        return "\(day) \(hicriAylar[m - 1]) \(y)"
+        return "\(day) \((ay.count == 12 ? ay : hicriAylar)[m - 1]) \(y)"
     }
 
-    /// 1234 → "1.234"
-    static func sayi(_ n: Int) -> String {
+    /// 1234 → "1.234" (`ayrac` ile "1,234").
+    static func sayi(_ n: Int, ayrac: String = ".") -> String {
         let s = String(n)
         var out = ""
         for (i, ch) in s.reversed().enumerated() {
-            if i > 0 && i % 3 == 0 { out.append(".") }
+            if i > 0 && i % 3 == 0 { out.append(ayrac) }
             out.append(ch)
         }
         return String(out.reversed())
     }
+}
+
+/// Bitiş satırındaki tarih ve sayının dil biçimi. Varsayılanlar Türkçedir; bu dosya ayrı derlenip
+/// sınandığı için çeviri burada yapılmaz, çağıran (Ritual.swift) arayüz diline göre doldurur.
+struct TarihBicimi {
+    var aylar = Takvim.aylar
+    var hicriAylar = Takvim.hicriAylar
+    /// true: "November 12, 2026"
+    var ayOnce = false
+    /// Sayıdan sonra gelen kelime: "1.234 kelime".
+    var kelime = "kelime"
+    /// Tek kelimede (varsa) tekil biçim: "1 word".
+    var kelimeTekil: String? = nil
+    var binlik = "."
 }
 
 /// Temmet (bitiş) satırı.
@@ -45,11 +60,14 @@ enum TemmetSatiri {
     static let plainPrefix = "Son · "
     static let prefixes = [prefix, plainPrefix]
 
-    static func make(date: Date, words: Int, tz: TimeZone = .current, dini: Bool = true) -> String {
-        var parts = [Takvim.miladi(date, tz: tz)]
-        let h = dini ? Takvim.hicri(date, tz: tz) : ""
+    /// Önekler ("Temmet · ", "Son · ") belgede saklanır ve satırı tanıtır: hiçbir dilde çevrilmez.
+    static func make(date: Date, words: Int, tz: TimeZone = .current, dini: Bool = true,
+                     bicim b: TarihBicimi = TarihBicimi()) -> String {
+        var parts = [Takvim.miladi(date, tz: tz, aylar: b.aylar, ayOnce: b.ayOnce)]
+        let h = dini ? Takvim.hicri(date, tz: tz, aylar: b.hicriAylar) : ""
         if !h.isEmpty { parts.append(h) }
-        parts.append("\(Takvim.sayi(words)) kelime")
+        let kelime = words == 1 ? (b.kelimeTekil ?? b.kelime) : b.kelime
+        parts.append("\(Takvim.sayi(words, ayrac: b.binlik)) \(kelime)")
         return (dini ? prefix : plainPrefix) + parts.joined(separator: " · ")
     }
 

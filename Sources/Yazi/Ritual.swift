@@ -176,7 +176,7 @@ final class Ritual {
                                      forCharacterRange: fresh)
         })
 
-        leafLabel.stringValue = "\(page). yaprak"
+        leafLabel.stringValue = L("%d. yaprak", page)
         Tween.fade(leafLabel, to: 1, duration: 1.2) { [weak self] in
             Tween.after(2.4) { if let l = self?.leafLabel { Tween.fade(l, to: 0, duration: 1.8) } }
         }
@@ -390,6 +390,34 @@ final class Ritual {
 }
 
 /// Eşik ritüelinin anlık durumu.
+extension Ritual {
+    /// Bitiş satırının tarih/sayı biçimi, arayüz diline göre. Önekler ("Temmet · ", "Son · ")
+    /// belgede saklanan işaretlerdir, çevrilmez.
+    static var temmetBicimi: TarihBicimi {
+        var b = TarihBicimi()
+        switch Dil.arayuz {
+        case .tr:
+            break
+        case .en:
+            b.aylar = ["January", "February", "March", "April", "May", "June",
+                       "July", "August", "September", "October", "November", "December"]
+            b.hicriAylar = ["Muharram", "Safar", "Rabi al-Awwal", "Rabi al-Thani", "Jumada al-Ula", "Jumada al-Akhirah",
+                            "Rajab", "Shaban", "Ramadan", "Shawwal", "Dhu al-Qadah", "Dhu al-Hijjah"]
+            b.ayOnce = true
+            b.kelime = "words"
+            b.kelimeTekil = "word"
+            b.binlik = ","
+        case .az:
+            b.aylar = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "İyun",
+                       "İyul", "Avqust", "Sentyabr", "Oktyabr", "Noyabr", "Dekabr"]
+            b.hicriAylar = ["Məhərrəm", "Səfər", "Rəbiüləvvəl", "Rəbiülaxır", "Cəmadiyələvvəl", "Cəmadiyəlaxır",
+                            "Rəcəb", "Şaban", "Ramazan", "Şəvval", "Zilqədə", "Zilhiccə"]
+            b.kelime = "söz"
+        }
+        return b
+    }
+}
+
 final class EsikState {
     var monitor: Any?
     var label: NSTextField?
@@ -398,7 +426,7 @@ final class EsikState {
 
 /// Kapanışta tek satır: "Yarın nereden devam edeceksin?"
 final class TomorrowPrompt: NSView, NSTextFieldDelegate {
-    let question = NSTextField(labelWithString: "Yarın nereden devam edeceksin?")
+    let question = NSTextField(labelWithString: L("Yarın nereden devam edeceksin?"))
     let field = NSTextField()
     var onDone: ((String) -> Void)?
     private var finished = false
@@ -619,10 +647,10 @@ extension EditorController {
 
         if let old = TemmetSatiri.range(in: ns) {
             let a = NSAlert()
-            a.messageText = "Bu yazının zaten bir temmet satırı var."
-            a.informativeText = "Bugünün tarihi ve güncel kelime sayısıyla yenilensin mi?"
-            a.addButton(withTitle: "Yenile")
-            a.addButton(withTitle: "Vazgeç")
+            a.messageText = L("Bu yazının zaten bir temmet satırı var.")
+            a.informativeText = L("Bugünün tarihi ve güncel kelime sayısıyla yenilensin mi?")
+            a.addButton(withTitle: L("Yenile"))
+            a.addButton(withTitle: L("Vazgeç"))
             guard a.runModal() == .alertFirstButtonReturn else { return }
             guard textView.shouldChangeText(in: old, replacementString: "") else { return }
             let before = s.storage.string
@@ -633,7 +661,7 @@ extension EditorController {
         }
 
         let words = Metin.wordCount(s.storage.string)
-        let line = TemmetSatiri.make(date: Date(), words: words, dini: Paket.dini.isOn)
+        let line = TemmetSatiri.make(date: Date(), words: words, dini: Paket.dini.isOn, bicim: Ritual.temmetBicimi)
         let lead = ns.length == 0 || ns.character(at: ns.length - 1) == 10 ? "" : "\n"
         let insert = lead + line + "\n"
         let at = NSRange(location: ns.length, length: 0)
@@ -665,6 +693,6 @@ extension EditorController {
         Store.shared.commit("temmet")
         Ritual.markFinished(s.url)
         sidebar.reload(selecting: s.url)
-        status.show("temmet", for: 3)
+        status.show(L("temmet"), for: 3)
     }
 }

@@ -21,11 +21,11 @@ final class TanitimTuru: NSObject {
         let baslik: String
         let metin: String
         /// Beklerken gösterilen soluk satır; duruma göre değişebilir.
-        var ipucu: (TanitimTuru) -> String = { _ in "bekliyorum…" }
+        var ipucu: (TanitimTuru) -> String = { _ in L("bekliyorum…") }
         /// Tamamlandı mı? (0,3 sn'de bir yoklanır.) nil: kendiliğinden tamamlanmaz.
         var kosul: ((TanitimTuru) -> Bool)?
         /// Tamamlanınca gösterilen satır.
-        var tamam: (TanitimTuru) -> String = { _ in "güzel" }
+        var tamam: (TanitimTuru) -> String = { _ in L("güzel") }
         /// Tamamlandıktan sonra bir sonraki adıma geçmeden önce bekleme.
         var bekle: Double = 2.2
         /// İsteğe bağlı eylem düğmesi.
@@ -48,16 +48,39 @@ final class TanitimTuru: NSObject {
     private var izleyici: Any?
     private let kart = TurKarti()
 
-    static let denemeBasligi = "Sagitta'ya Hoş Geldin"
-    static let tohum = """
-    \(denemeBasligi)
+    static var denemeBasligi: String { L("Sagitta'ya Hoş Geldin") }
+    static var tohum: String {
+        denemeBasligi + "\n\n"
+            + L("Bu sayfa tanıtım turu için açıldı. Burada ne yazarsan yaz, gerçek yazılarına dokunmaz.") + "\n\n"
+            + L("Burada geriye bakmak yok; yazı yalnızca ileri akar. Sagitta senin yerine yazmaz: sen yürürken arkanı toparlar, istersen bir soru sorar, sonra kenara çekilir.")
+            + "\n\n"
+    }
 
-    Bu sayfa tanıtım turu için açıldı. Burada ne yazarsan yaz, gerçek yazılarına dokunmaz.
+    /// İkinci adımın bilerek hatalı yazılmış cümlesi. Arayüz değil yazı dilindedir: Claude onu
+    /// yazı dilinin kurallarıyla düzeltir. Özel harf içermez ki her klavyeden yazılabilsin.
+    static var hataliCumle: String {
+        switch Dil.yazi {
+        case .tr: return "Bugun cok guzel bir gun."
+        case .en: return "Teh weathr is beutiful todya."
+        case .az: return "Bu gun cox gozel bir gundur."
+        }
+    }
 
-    Burada geriye bakmak yok; yazı yalnızca ileri akar. Sagitta senin yerine yazmaz: sen yürürken arkanı toparlar, istersen bir soru sorar, sonra kenara çekilir.
+    /// Yazar hatalı cümleyi yazdı mı? (Büyük/küçük harf ve aksan fark etmez.)
+    static func hataliYazildi(_ metin: String) -> Bool {
+        let hedef = EditorController.fold(String(hataliCumle.dropLast()))
+        return EditorController.fold(metin).contains(hedef)
+    }
 
-
-    """
+    /// Düzeltmeden sonra cümlenin doğru hâli metinde mi?
+    static func duzeldi(_ metin: String) -> Bool {
+        let m = metin.lowercased()
+        switch Dil.yazi {
+        case .tr: return m.contains("güzel")
+        case .en: return m.contains("weather") || m.contains("beautiful")
+        case .az: return m.contains("gözəl")
+        }
+    }
 
     // MARK: Başlat / bitir
 
@@ -147,7 +170,7 @@ final class TanitimTuru: NSObject {
                 .appendingPathComponent(u.deletingPathExtension().lastPathComponent + ".txt"))
             ed.sidebar.reload(selecting: ed.current?.url)
             Store.shared.commit()
-            ed.status.show("deneme yazısı silindi")
+            ed.status.show(L("deneme yazısı silindi"))
         }
         url = nil
     }
@@ -166,28 +189,28 @@ final class TanitimTuru: NSObject {
     private static func adimlarKur() -> [Adim] {
         var a: [Adim] = []
         a.append(Adim(
-            baslik: "Tanıtım turu",
-            metin: "Burada geriye bakmak yok. Sagitta, hayat gibi, yalnızca ileri akar: hatalar o an değil, sonra düzelir; sen akışta kalırsın, arkanı sessizce toparlayan biri var. Turu senin için açtığım deneme yazısında yapacağız: “\(denemeBasligi)”. Gerçek yazılarına dokunmaz. Atla ile geçebilir, Esc ile bitirebilirsin.",
-            ipucu: { _ in "hazır olunca" },
-            eylem: ("Başlayalım", { $0.sonraki() })))
+            baslik: L("Tanıtım turu"),
+            metin: L("Burada geriye bakmak yok. Sagitta, hayat gibi, yalnızca ileri akar: hatalar o an değil, sonra düzelir; sen akışta kalırsın, arkanı sessizce toparlayan biri var. Turu senin için açtığım deneme yazısında yapacağız: “%@”. Gerçek yazılarına dokunmaz. Atla ile geçebilir, Esc ile bitirebilirsin.", denemeBasligi),
+            ipucu: { _ in L("hazır olunca") },
+            eylem: (L("Başlayalım"), { $0.sonraki() })))
 
         a.append(Adim(
-            baslik: "Geriye bakma",
-            metin: "İleri moddasın: imleç hep sonda, silmek yok. Hatalarından korkma, durup düzeltme. Şu cümleyi hatalarıyla, olduğu gibi yaz:\n\nBugun cok guzel bir gun.",
-            ipucu: { _ in "yazmanı bekliyorum…" },
-            kosul: { t in EditorController.fold(t.metin).contains("bugun cok guzel bir gun") },
-            tamam: { _ in "akışta kaldın. Hatalar arkada kaldı; onlar senin işin değil." },
+            baslik: L("Geriye bakma"),
+            metin: L("İleri moddasın: imleç hep sonda, silmek yok. Hatalarından korkma, durup düzeltme. Şu cümleyi hatalarıyla, olduğu gibi yaz:\n\n%@", hataliCumle),
+            ipucu: { _ in L("yazmanı bekliyorum…") },
+            kosul: { t in hataliYazildi(t.metin) },
+            tamam: { _ in L("akışta kaldın. Hatalar arkada kaldı; onlar senin işin değil.") },
             bekle: 1.4))
 
         a.append(Adim(
-            baslik: "Arkanı toparlayan biri",
-            metin: "Sen ileri yazarken Claude arkanda yürür: birkaç dakikada bir yeni yazdığına bakar, yanlış harfler söner, doğrusu adaçayı renginde belirip mürekkebe döner. Beklemek istemezsen fn tuşunu basılı tut ve S'ye bas.",
+            baslik: L("Arkanı toparlayan biri"),
+            metin: L("Sen ileri yazarken Claude arkanda yürür: birkaç dakikada bir yeni yazdığına bakar, yanlış harfler söner, doğrusu adaçayı renginde belirip mürekkebe döner. Beklemek istemezsen fn tuşunu basılı tut ve S'ye bas."),
             ipucu: { t in
-                guard t.basildi(.fnS) != nil else { return "fn S bekleniyor…" }
+                guard t.basildi(.fnS) != nil else { return L("fn S bekleniyor…") }
                 if let s = t.oturum, s.busy, let d = t.basildi(.fnS), Date().timeIntervalSince(d) > 60 {
-                    return "yanıt gecikiyor; Atla ile geçebilirsin"
+                    return L("yanıt gecikiyor; Atla ile geçebilirsin")
                 }
-                return "düzeltiliyor… izle"
+                return L("düzeltiliyor… izle")
             },
             kosul: { t in
                 guard let d = t.basildi(.fnS) else { return false }
@@ -196,110 +219,110 @@ final class TanitimTuru: NSObject {
                 return !s.busy && s.baseline == s.storage.string
             },
             tamam: { t in
-                if Claude.executable == nil { return "Claude Code bağlı değil; düzeltme şimdilik çalışmıyor. Kurulum Sihirbazı'ndan bağlayabilirsin." }
-                return t.metin.contains("güzel") ? "işte: harfler yerine geldi." : "bu kez değişiklik olmadı; Claude'a ulaşılamamış olabilir."
+                if Claude.executable == nil { return L("Claude Code bağlı değil; düzeltme şimdilik çalışmıyor. Kurulum Sihirbazı'ndan bağlayabilirsin.") }
+                return duzeldi(t.metin) ? L("işte: harfler yerine geldi.") : L("bu kez değişiklik olmadı; Claude'a ulaşılamamış olabilir.")
             },
             bekle: 3.6))
 
         a.append(Adim(
-            baslik: "fn Z · geri al",
-            metin: "Bir düzeltmeyi beğenmezsen fn Z, Claude'un son düzeltmesini geri alır (⌘Z'ye dokunmaz). Sagitta bunu öğrenir ve aynı düzeltmeyi bir daha yapmaz. Dene: fn Z.",
-            ipucu: { t in t.basildi(.fnZ) == nil ? "fn Z bekleniyor…" : "geri alınıyor…" },
+            baslik: L("fn Z · geri al"),
+            metin: L("Bir düzeltmeyi beğenmezsen fn Z, Claude'un son düzeltmesini geri alır (⌘Z'ye dokunmaz). Sagitta bunu öğrenir ve aynı düzeltmeyi bir daha yapmaz. Dene: fn Z."),
+            ipucu: { t in t.basildi(.fnZ) == nil ? L("fn Z bekleniyor…") : L("geri alınıyor…") },
             kosul: { t in t.basildi(.fnZ).map { Date().timeIntervalSince($0) > 1.4 } ?? false },
-            tamam: { _ in "geri alındı. Turdaki bu deneme sözlüğüne yazılmaz." },
+            tamam: { _ in L("geri alındı. Turdaki bu deneme sözlüğüne yazılmaz.") },
             bekle: 2.6))
 
         a.append(Adim(
-            baslik: "⌫ geri götürmez",
-            metin: "Bir şeyi değiştirmek istersen geri dönmezsin: ⌫ bir not açar, not da ileride işlenir. Bir kelime daha yaz, sonra ⌫, içine x yaz, yine ⌫. ⟦x⟧ son kelimeyi siler; ⟦xx⟧ son cümleyi, ⟦p⟧ paragrafı. “mavi yerine lacivert” gibi notları Claude anlar.",
+            baslik: L("⌫ geri götürmez"),
+            metin: L("Bir şeyi değiştirmek istersen geri dönmezsin: ⌫ bir not açar, not da ileride işlenir. Bir kelime daha yaz, sonra ⌫, içine x yaz, yine ⌫. ⟦x⟧ son kelimeyi siler; ⟦xx⟧ son cümleyi, ⟦p⟧ paragrafı. “mavi yerine lacivert” gibi notları Claude anlar."),
             ipucu: { t in
-                Notes.scan(t.metin as NSString).open != nil ? "notu yaz, ⌫ ile kapat" : "⌫ ile bir not aç"
+                Notes.scan(t.metin as NSString).open != nil ? L("notu yaz, ⌫ ile kapat") : L("⌫ ile bir not aç")
             },
             kosul: { t in t.editor?.typewriter == true && !Notes.scan(t.metin as NSString).closed.isEmpty },
-            tamam: { _ in "not bıraktın ve yoluna devam ettin." },
+            tamam: { _ in L("not bıraktın ve yoluna devam ettin.") },
             bekle: 1.4))
 
         a.append(Adim(
-            baslik: "Not da arkada hallolur",
-            metin: "Notlar da düzeltmelerle birlikte, sen yazmaya devam ederken işlenir. Şimdi görmek için fn S. Bir not “kural: …” diye başlarsa kalıcı bir kural olur.",
-            ipucu: { t in t.basildi(.fnS) == nil ? "fn S bekleniyor…" : "işleniyor…" },
+            baslik: L("Not da arkada hallolur"),
+            metin: L("Notlar da düzeltmelerle birlikte, sen yazmaya devam ederken işlenir. Şimdi görmek için fn S. Bir not “kural: …” diye başlarsa kalıcı bir kural olur."),
+            ipucu: { t in t.basildi(.fnS) == nil ? L("fn S bekleniyor…") : L("işleniyor…") },
             kosul: { t in
                 guard t.basildi(.fnS) != nil, let s = t.oturum, !s.busy else { return false }
                 return Notes.scan(t.metin as NSString).closed.isEmpty
             },
-            tamam: { _ in "not yerini buldu. ⟦?⟧ yazarsan “buraya dön” işareti olarak kalır." },
+            tamam: { _ in L("not yerini buldu. ⟦?⟧ yazarsan “buraya dön” işareti olarak kalır.") },
             bekle: 2.6))
 
         a.append(Adim(
-            baslik: "fn D · serbest mod",
-            metin: "Bazen gerçekten geri dönmek gerekir: fn D serbest moda geçer; imleç, silme, ⌘Z gelir. Dene: fn D.",
-            ipucu: { _ in "fn D bekleniyor…" },
+            baslik: L("fn D · serbest mod"),
+            metin: L("Bazen gerçekten geri dönmek gerekir: fn D serbest moda geçer; imleç, silme, ⌘Z gelir. Dene: fn D."),
+            ipucu: { _ in L("fn D bekleniyor…") },
             kosul: { t in t.editor?.typewriter == false },
-            tamam: { _ in "serbest moddasın." },
+            tamam: { _ in L("serbest moddasın.") },
             bekle: 1.6))
 
         a.append(Adim(
-            baslik: "Akışa dön",
-            metin: "İşin bitince yine fn D: İleri moda, akışa dönersin. Sagitta hep İleri modda açılır.",
-            ipucu: { _ in "fn D bekleniyor…" },
+            baslik: L("Akışa dön"),
+            metin: L("İşin bitince yine fn D: İleri moda, akışa dönersin. Sagitta hep İleri modda açılır."),
+            ipucu: { _ in L("fn D bekleniyor…") },
             kosul: { t in t.editor?.typewriter == true },
-            tamam: { _ in "yine ileri." },
+            tamam: { _ in L("yine ileri.") },
             bekle: 1.6))
 
         a.append(Adim(
-            baslik: "fn I · ilham",
-            metin: "Takıldığında fn I: Claude metnini okur ve kısa bir ilham verir; bir gözlem, birkaç soru. Asla senin yerine yazmaz. Kart Esc ya da tıklamayla kapanır.",
-            ipucu: { t in t.basildi(.fnI) == nil ? "fn I bekleniyor…" : "ilham geliyor…" },
+            baslik: L("fn I · ilham"),
+            metin: L("Takıldığında fn I: Claude metnini okur ve kısa bir ilham verir; bir gözlem, birkaç soru. Asla senin yerine yazmaz. Kart Esc ya da tıklamayla kapanır."),
+            ipucu: { t in t.basildi(.fnI) == nil ? L("fn I bekleniyor…") : L("ilham geliyor…") },
             kosul: { t in
                 guard t.basildi(.fnI) != nil else { return false }
                 if Claude.executable == nil { return true }
                 guard let c = t.editor?.card else { return false }
                 return c.isShown && !c.isThinking
             },
-            tamam: { _ in Claude.executable == nil ? "Claude Code bağlı değil; ilham şimdilik gelmez." : "kartı okuyunca Esc ile kapatabilirsin." },
+            tamam: { _ in Claude.executable == nil ? L("Claude Code bağlı değil; ilham şimdilik gelmez.") : L("kartı okuyunca Esc ile kapatabilirsin.") },
             bekle: 4.5))
 
         if Feature.iskelet.isOn { a.append(Adim(
-            baslik: "fn O · iskelet",
-            metin: "fn O yazının iskeletini gösterir: her paragrafın ilk cümlesi ve uzunluğu. Bir satıra tıklarsan oraya yumuşakça kayar. fn O ya da Esc kapatır.",
-            ipucu: { _ in Feature.iskelet.isOn ? "fn O bekleniyor…" : "İskelet Özellikler'de kapalı; Atla ile geç" },
+            baslik: L("fn O · iskelet"),
+            metin: L("fn O yazının iskeletini gösterir: her paragrafın ilk cümlesi ve uzunluğu. Bir satıra tıklarsan oraya yumuşakça kayar. fn O ya da Esc kapatır."),
+            ipucu: { _ in Feature.iskelet.isOn ? L("fn O bekleniyor…") : L("İskelet Özellikler'de kapalı; Atla ile geç") },
             kosul: { _ in ReadingState.shared.listKind == .outline },
-            tamam: { _ in "yazının kemikleri. Kapatmak için Esc." },
+            tamam: { _ in L("yazının kemikleri. Kapatmak için Esc.") },
             bekle: 3.0)) }
 
         a.append(Adim(
-            baslik: "fn R · Okur Gözü",
-            metin: "fn R metni salt okunur yapar ve başka bir yazı tipiyle gösterir: yazdığını okur gibi okursun. Bir yere tıklayıp ⌫ ile not bırakabilirsin; burada fn I, editörün sorusunu getirir. Çıkmak için yine fn R.",
-            ipucu: { _ in Feature.okurGozu.isOn ? "fn R bekleniyor…" : "Okur Gözü Özellikler'de kapalı; Atla ile geç" },
+            baslik: L("fn R · Okur Gözü"),
+            metin: L("fn R metni salt okunur yapar ve başka bir yazı tipiyle gösterir: yazdığını okur gibi okursun. Bir yere tıklayıp ⌫ ile not bırakabilirsin; burada fn I, editörün sorusunu getirir. Çıkmak için yine fn R."),
+            ipucu: { _ in Feature.okurGozu.isOn ? L("fn R bekleniyor…") : L("Okur Gözü Özellikler'de kapalı; Atla ile geç") },
             kosul: { t in t.editor?.readerActive == true },
-            tamam: { _ in "okur gözündesin. fn R ile dönersin." },
+            tamam: { _ in L("okur gözündesin. fn R ile dönersin.") },
             bekle: 3.0))
 
         if Feature.sesliOkuma.isOn { a.append(Adim(
-            baslik: "fn B · sesli okuma",
-            metin: "fn B yazını Türkçe bir sesle okur; okunan cümle hafifçe belirir. Boşluk duraklatır, fn B ya da Esc durdurur.",
+            baslik: L("fn B · sesli okuma"),
+            metin: L("fn B yazını yazı dilindeki bir sesle okur; okunan cümle hafifçe belirir. Boşluk duraklatır, fn B ya da Esc durdurur."),
             ipucu: { _ in
-                if !Feature.sesliOkuma.isOn { return "Sesli okuma Özellikler'de kapalı; Atla ile geç" }
-                return ReadingState.turkishVoice() == nil ? "Türkçe ses yüklü değil; Atla ile geç" : "fn B bekleniyor…"
+                if !Feature.sesliOkuma.isOn { return L("Sesli okuma Özellikler'de kapalı; Atla ile geç") }
+                return ReadingState.yaziSesi() == nil ? L("Yazı dilinde ses yüklü değil; Atla ile geç") : L("fn B bekleniyor…")
             },
             kosul: { _ in ReadingState.shared.speaking },
-            tamam: { _ in "dinle. Durdurmak için fn B." },
+            tamam: { _ in L("dinle. Durdurmak için fn B.") },
             bekle: 3.5)) }
 
         a.append(Adim(
-            baslik: "⌘, · Ayarlar",
-            metin: "Tema, yazı tipi, tuş sesi ve bütün özellikler Ayarlar'da. ⌘ ile virgüle bas ya da düğmeyi kullan.",
-            ipucu: { _ in "⌘, bekleniyor…" },
+            baslik: L("⌘, · Ayarlar"),
+            metin: L("Tema, yazı tipi, tuş sesi ve bütün özellikler Ayarlar'da. ⌘ ile virgüle bas ya da düğmeyi kullan."),
+            ipucu: { _ in L("⌘, bekleniyor…") },
             kosul: { t in t.ayarlarGoruldu || TanitimTuru.ayarlarAcik(t.editor) },
-            tamam: { _ in "her şey burada; istediğin zaman." },
+            tamam: { _ in L("her şey burada; istediğin zaman.") },
             bekle: 2.4,
-            eylem: ("Ayarları aç", { t in t.ayarlarGoruldu = true; SettingsWindow.shared.show() })))
+            eylem: (L("Ayarları aç"), { t in t.ayarlarGoruldu = true; SettingsWindow.shared.show() })))
 
         a.append(Adim(
-            baslik: "Tur bitti",
-            metin: "Gerisi Yardım → Sagitta Kılavuzu'nda (⌘?); kısayol kartı da orada. Bu deneme yazısı silinsin mi?",
+            baslik: L("Tur bitti"),
+            metin: L("Gerisi Yardım → Sagitta Kılavuzu'nda (⌘?); kısayol kartı da orada. Bu deneme yazısı silinsin mi?"),
             ipucu: { _ in "" },
-            eylem: ("Deneme yazısını sil", { $0.kapat(sil: true) })))
+            eylem: (L("Deneme yazısını sil"), { $0.kapat(sil: true) })))
         return a
     }
 
@@ -307,7 +330,7 @@ final class TanitimTuru: NSObject {
     private static func ayarlarAcik(_ ed: EditorController?) -> Bool {
         guard let w = NSApp.keyWindow, w !== ed?.window, !(w is PastelPencere), !(w is SessizPanel) else { return false }
         let ad = (w.title + " " + (w.identifier?.rawValue ?? "") + " " + String(describing: type(of: w))).lowercased()
-        return ad.contains("ayar") || ad.contains("settings") || ad.contains("tercih")
+        return ad.contains("ayar") || ad.contains("settings") || ad.contains("tercih") || ad.contains("parametr")
     }
 
     // MARK: Akış
@@ -323,7 +346,7 @@ final class TanitimTuru: NSObject {
         kart.goster(sayac: sayac, baslik: a.baslik, metin: a.metin, ipucu: a.ipucu(self),
                     eylem: a.eylem.map { e in (e.0, { [weak self] in if let self { e.1(self) } }) },
                     atla: !sonAdimda && sira != 0,
-                    bitirBasligi: sonAdimda ? "Kalsın" : "Turu bitir")
+                    bitirBasligi: sonAdimda ? L("Kalsın") : L("Turu bitir"))
         if sonAdimda { kart.onBitir = { [weak self] in self?.kapat(sil: false) } }
         else { kart.onBitir = { [weak self] in self?.sonaGit() } }
     }
@@ -346,7 +369,7 @@ final class TanitimTuru: NSObject {
         guard aktif, adimlar.indices.contains(sira), !bitti else { return }
         let a = adimlar[sira]
         guard url == nil || denemede else {
-            kart.ipucuYaz("deneme yazısı açık değil · kenar çubuğundan “\(Self.denemeBasligi)”i seç")
+            kart.ipucuYaz(L("deneme yazısı açık değil · kenar çubuğundan “%@” yazısını seç", Self.denemeBasligi))
             return
         }
         guard let k = a.kosul, k(self) else { kart.ipucuYaz(a.ipucu(self)); return }
@@ -384,8 +407,8 @@ final class TurKarti: NSView {
     private let govde = NSStackView()
     private let dugmeler = NSStackView()
     private var eylemDugme: PastelDugme?
-    private lazy var atlaDugme = PastelDugme("Atla", tur: .sessiz) { [weak self] in self?.onAtla?() }
-    private lazy var bitirDugme = PastelDugme("Turu bitir", tur: .sessiz) { [weak self] in self?.onBitir?() }
+    private lazy var atlaDugme = PastelDugme(L("Atla"), tur: .sessiz) { [weak self] in self?.onAtla?() }
+    private lazy var bitirDugme = PastelDugme(L("Turu bitir"), tur: .sessiz) { [weak self] in self?.onBitir?() }
     var onAtla: (() -> Void)?
     var onBitir: (() -> Void)?
     private var gosteriliyor = false

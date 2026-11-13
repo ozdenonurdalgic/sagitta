@@ -4,13 +4,16 @@ import QuartzCore
 /// Uygulama içi kılavuz ve kısayol listesi.
 enum Help {
     /// "Sagitta Kılavuzu" penceresi; `section` verilirse o bölüme yumuşakça kayar.
-    static func showGuide(section: String? = nil) { KilavuzPenceresi.shared.goster(bolum: section) }
+    /// Bölüm adı Türkçe başlık olarak verilebilir (`"Klavye kısayolları"`): arayüz dilindeki
+    /// karşılığına L() ile çevrilir; çevrilmiş ya da belgede geçen başlık da olduğu gibi çalışır.
+    static func showGuide(section: String? = nil) { KilavuzPenceresi.shared.goster(bolum: section.map { L($0) }) }
 
     /// Küçük, yumuşakça belirip sönen kısayol kartı (Esc kapatır).
     static func showShortcuts() { KisayolPaneli.shared.goster() }
 
     /// Kılavuz dışındaki belgeler: LISANS, GIZLILIK, UCUNCU_TARAF, SURUM_NOTLARI.
-    static func showDocument(_ ad: String, baslik: String) { BelgePenceresi.goster(ad, baslik: baslik) }
+    /// `baslik` Türkçe verilebilir; arayüz diline L() ile çevrilir.
+    static func showDocument(_ ad: String, baslik: String) { BelgePenceresi.goster(ad, baslik: L(baslik)) }
 
     /// Belgelerdeki bağlantılar: yazi:GIZLILIK, yazi:kilavuz#Bölüm, yazi:kisayollar ya da web adresi.
     static func open(_ url: URL) {
@@ -20,10 +23,10 @@ enum Help {
         switch parca.first?.uppercased() ?? "" {
         case "KILAVUZ": showGuide(section: parca.count > 1 ? parca[1] : nil)
         case "KISAYOLLAR": showShortcuts()
-        case "LISANS": showDocument("LISANS", baslik: "Lisans Sözleşmesi")
-        case "GIZLILIK": showDocument("GIZLILIK", baslik: "Gizlilik")
-        case "UCUNCU_TARAF": showDocument("UCUNCU_TARAF", baslik: "Üçüncü Taraf Bileşenleri")
-        case "SURUM_NOTLARI": showDocument("SURUM_NOTLARI", baslik: "Sürüm Notları")
+        case "LISANS": showDocument("LISANS", baslik: L("Lisans Sözleşmesi"))
+        case "GIZLILIK": showDocument("GIZLILIK", baslik: L("Gizlilik"))
+        case "UCUNCU_TARAF": showDocument("UCUNCU_TARAF", baslik: L("Üçüncü Taraf Bileşenleri"))
+        case "SURUM_NOTLARI": showDocument("SURUM_NOTLARI", baslik: L("Sürüm Notları"))
         case "KURULUM": Onboarding.showSetup()
         case "TUR": Onboarding.showTutorial()
         default: break
@@ -36,27 +39,29 @@ enum Help {
 struct Kisayol {
     let tus: String
     let ne: String
+    /// Kurulumdaki fn listesinde gösterilsin mi (Okur Gözü'ne özgü ikinci anlamlar gösterilmez).
+    var kurulumda = true
 }
 
 enum Kisayollar {
     static let sol: [(String, [Kisayol])] = [
-        ("Yazarken", [
-            Kisayol(tus: "fn S", ne: "Şimdi düzelt"),
-            Kisayol(tus: "fn I", ne: "İlham ver"),
-            Kisayol(tus: "fn Z", ne: "Claude'un son düzeltmesini geri al"),
-            Kisayol(tus: "fn T", ne: "Tam ekran ve Rahatsız Etme"),
-            Kisayol(tus: "Esc", ne: "Kartı kapat"),
+        (L("Yazarken"), [
+            Kisayol(tus: "fn S", ne: L("Şimdi düzelt")),
+            Kisayol(tus: "fn I", ne: L("İlham ver")),
+            Kisayol(tus: "fn Z", ne: L("Claude'un son düzeltmesini geri al")),
+            Kisayol(tus: "fn T", ne: L("Tam ekran ve Rahatsız Etme")),
+            Kisayol(tus: "Esc", ne: L("Kartı kapat")),
         ]),
-        ("İleri mod ve notlar", [
-            Kisayol(tus: "fn D", ne: "İleri mod / serbest mod"),
-            Kisayol(tus: "fn M", ne: "Müzik çal, yine fn M ile kapat"),
-            Kisayol(tus: "⌫", ne: "İleri modda not aç, yine ⌫ ile kapat"),
-            Kisayol(tus: "⟦x⟧", ne: "Son kelimeyi sil"),
-            Kisayol(tus: "⟦xx⟧", ne: "Son cümleyi sil"),
-            Kisayol(tus: "⟦p⟧", ne: "Burada yeni paragraf"),
-            Kisayol(tus: "⟦?⟧", ne: "“Buraya dön” işareti"),
+        (L("İleri mod ve notlar"), [
+            Kisayol(tus: "fn D", ne: L("İleri mod / serbest mod")),
+            Kisayol(tus: "fn M", ne: L("Müzik çal, yine fn M ile kapat")),
+            Kisayol(tus: "⌫", ne: L("İleri modda not aç, yine ⌫ ile kapat")),
+            Kisayol(tus: "⟦x⟧", ne: L("Son kelimeyi sil")),
+            Kisayol(tus: "⟦xx⟧", ne: L("Son cümleyi sil")),
+            Kisayol(tus: "⟦p⟧", ne: L("Burada yeni paragraf")),
+            Kisayol(tus: "⟦?⟧", ne: L("“Buraya dön” işareti")),
         ]),
-        ("Hazır kısaltmalar", [
+        (L("Hazır kısaltmalar"), [
             Kisayol(tus: "/sav", ne: "sallallahu aleyhi ve sellem"),
             Kisayol(tus: "/ra", ne: "radıyallahu anh"),
             Kisayol(tus: "/cc", ne: "celle celâlühû"),
@@ -65,28 +70,28 @@ enum Kisayollar {
     ]
 
     static let sag: [(String, [Kisayol])] = [
-        ("Okurken", [
-            Kisayol(tus: "fn O", ne: "İskelet: paragrafların ilk cümleleri"),
-            Kisayol(tus: "fn R", ne: "Okur Gözü (salt okunur)"),
-            Kisayol(tus: "⌫", ne: "Okur Gözü'nde tıkladığın yere not"),
-            Kisayol(tus: "fn I", ne: "Okur Gözü'nde editörün sorusu"),
-            Kisayol(tus: "fn B", ne: "Sesli oku, yine fn B ile durdur"),
-            Kisayol(tus: "Boşluk", ne: "Sesli okumayı duraklat"),
+        (L("Okurken"), [
+            Kisayol(tus: "fn O", ne: L("İskelet: paragrafların ilk cümleleri")),
+            Kisayol(tus: "fn R", ne: L("Okur Gözü (salt okunur)")),
+            Kisayol(tus: "⌫", ne: L("Okur Gözü'nde tıkladığın yere not"), kurulumda: false),
+            Kisayol(tus: "fn I", ne: L("Okur Gözü'nde editörün sorusu"), kurulumda: false),
+            Kisayol(tus: "fn B", ne: L("Sesli oku, yine fn B ile durdur")),
+            Kisayol(tus: L("Boşluk"), ne: L("Sesli okumayı duraklat")),
         ]),
-        ("Uygulama", [
-            Kisayol(tus: "⌘ N", ne: "Yeni yazı"),
-            Kisayol(tus: "⌘ ,", ne: "Ayarlar"),
-            Kisayol(tus: "⌘ +  ⌘ −", ne: "Yazıyı büyüt, küçült"),
-            Kisayol(tus: "⌘ 0", ne: "Gerçek boyut"),
-            Kisayol(tus: "⌃ ⌘ S", ne: "Kenar çubuğu"),
-            Kisayol(tus: "⌘ F", ne: "Bul"),
-            Kisayol(tus: "⌘ ?", ne: "Sagitta Kılavuzu"),
+        (L("Uygulama"), [
+            Kisayol(tus: "⌘ N", ne: L("Yeni yazı")),
+            Kisayol(tus: "⌘ ,", ne: L("Ayarlar")),
+            Kisayol(tus: "⌘ +  ⌘ −", ne: L("Yazıyı büyüt, küçült")),
+            Kisayol(tus: "⌘ 0", ne: L("Gerçek boyut")),
+            Kisayol(tus: "⌃ ⌘ S", ne: L("Kenar çubuğu")),
+            Kisayol(tus: "⌘ F", ne: L("Bul")),
+            Kisayol(tus: "⌘ ?", ne: L("Sagitta Kılavuzu")),
         ]),
     ]
 
     /// fn kısayolları (kurulumdaki klavye adımı için).
     static var fn: [Kisayol] {
-        (sol + sag).flatMap(\.1).filter { $0.tus.hasPrefix("fn") && !$0.ne.contains("Okur Gözü'nde") }
+        (sol + sag).flatMap(\.1).filter { $0.tus.hasPrefix("fn") && $0.kurulumda }
     }
 }
 
@@ -234,14 +239,14 @@ final class KilavuzPenceresi: NSObject, NSTableViewDataSource, NSTableViewDelega
     }
 
     private func kur() {
-        let w = PastelPencere(boyut: NSSize(width: 940, height: 700), baslik: "Sagitta Kılavuzu", boyutlanir: true)
+        let w = PastelPencere(boyut: NSSize(width: 940, height: 700), baslik: L("Sagitta Kılavuzu"), boyutlanir: true)
         w.minSize = NSSize(width: 680, height: 460)
         w.setFrameAutosaveName("YaziKilavuz")
         let kok = PaperView(color: Theme.paper)
         let yan = PaperView(color: Theme.sidebar)
         yan.translatesAutoresizingMaskIntoConstraints = false
 
-        arama.placeholderString = "Kılavuzda ara"
+        arama.placeholderString = L("Kılavuzda ara")
         arama.font = Pastel.ui(13)
         arama.delegate = self
         arama.focusRingType = .none
@@ -264,8 +269,8 @@ final class KilavuzPenceresi: NSObject, NSTableViewDataSource, NSTableViewDelega
         tabloKaydir.scrollerStyle = .overlay
         tabloKaydir.translatesAutoresizingMaskIntoConstraints = false
 
-        let kisayol = PastelDugme("Kısayol kartı", tur: .sessiz) { Help.showShortcuts() }
-        let tur = PastelDugme("Tanıtım turu", tur: .sessiz) { Onboarding.showTutorial() }
+        let kisayol = PastelDugme(L("Kısayol kartı"), tur: .sessiz) { Help.showShortcuts() }
+        let tur = PastelDugme(L("Tanıtım turu"), tur: .sessiz) { Onboarding.showTutorial() }
 
         yan.addSubview(arama)
         yan.addSubview(tabloKaydir)
@@ -303,7 +308,7 @@ final class KilavuzPenceresi: NSObject, NSTableViewDataSource, NSTableViewDelega
     }
 
     private func yukle() {
-        let kaynak = Belgeler.oku("KILAVUZ") ?? "# Sagitta Kılavuzu\n\nKılavuz dosyası bulunamadı. Uygulamayı yeniden kurmayı dene."
+        let kaynak = Belgeler.oku("KILAVUZ") ?? "# " + L("Sagitta Kılavuzu") + "\n\n" + L("Kılavuz dosyası bulunamadı. Uygulamayı yeniden kurmayı dene.")
         let (metin, b) = MarkdownCizer.ciz(kaynak, govde: 15)
         belge.yukle(metin)
         bolumler = b
@@ -335,7 +340,7 @@ final class KilavuzPenceresi: NSObject, NSTableViewDataSource, NSTableViewDelega
         var from = 0
         while from < ns.length, vurgular.count < 400 {
             let r = ns.range(of: q, options: [.caseInsensitive, .diacriticInsensitive],
-                             range: NSRange(location: from, length: ns.length - from), locale: Locale(identifier: "tr_TR"))
+                             range: NSRange(location: from, length: ns.length - from), locale: Dil.arayuz.locale)
             guard r.location != NSNotFound, r.length > 0 else { break }
             vurgular.append(r)
             lm.addTemporaryAttribute(.backgroundColor, value: lav, forCharacterRange: r)
@@ -366,13 +371,10 @@ final class KilavuzPenceresi: NSObject, NSTableViewDataSource, NSTableViewDelega
     }
 
     /// Bir bölüme git (başlık adıyla; büyük/küçük harf ve Türkçe harf farkı gözetilmez).
+    /// `ad` arayüz dilindeki başlıktır (Help.showGuide L() ile çevirir); bulunamazsa
+    /// Türkçe anahtar sayılıp çevirisi de denenir.
     func git(_ ad: String) {
-        let s = Pastel.sade(ad)
-        guard !s.isEmpty else { return }
-        let b = bolumler.first { Pastel.sade($0.baslik) == s }
-            ?? bolumler.first { Pastel.sade($0.baslik).contains(s) }
-            ?? bolumler.first { s.contains(Pastel.sade($0.baslik)) }
-        guard let b else { return }
+        guard let b = bul(ad) ?? bul(L(ad)) else { return }
         if !gorunen.contains(where: { $0.konum == b.konum }) { arama.stringValue = ""; filtrele() }
         if let i = gorunen.firstIndex(where: { $0.konum == b.konum }) {
             programla = true
@@ -381,6 +383,14 @@ final class KilavuzPenceresi: NSObject, NSTableViewDataSource, NSTableViewDelega
             programla = false
         }
         belge.kaydir(to: b.konum, vurgu: NSRange(location: b.konum, length: (b.baslik as NSString).length))
+    }
+
+    private func bul(_ ad: String) -> BelgeBolumu? {
+        let s = Pastel.sade(ad)
+        guard !s.isEmpty else { return nil }
+        return bolumler.first { Pastel.sade($0.baslik) == s }
+            ?? bolumler.first { Pastel.sade($0.baslik).contains(s) }
+            ?? bolumler.first { s.contains(Pastel.sade($0.baslik)) }
     }
 
     /// Metin kaydıkça kenar çubuğunda o anki bölüm seçili olsun.
@@ -453,7 +463,7 @@ enum BelgePenceresi {
             belge.bottomAnchor.constraint(equalTo: kok.bottomAnchor),
         ])
         w.contentView = kok
-        let kaynak = Belgeler.oku(ad) ?? "# \(baslik)\n\nBu belge bulunamadı. Uygulamayı yeniden kurmayı dene."
+        let kaynak = Belgeler.oku(ad) ?? "# \(baslik)\n\n" + L("Bu belge bulunamadı. Uygulamayı yeniden kurmayı dene.")
         belge.yukle(MarkdownCizer.ciz(kaynak, govde: 14.5).0)
         acik[ad] = w
         w.belir()
@@ -535,8 +545,8 @@ final class KisayolPaneli: NSObject, NSWindowDelegate {
     func windowDidResignKey(_ n: Notification) { kapat() }
 
     private func icerikYap() -> NSView {
-        let baslik = Pastel.etiket("Klavye kısayolları", font: Pastel.font(21))
-        let alt = Pastel.etiket("fn tuşunu basılı tut, harfe bas. Notlar İleri modda ⌫ ile açılıp kapanır.",
+        let baslik = Pastel.etiket(L("Klavye kısayolları"), font: Pastel.font(21))
+        let alt = Pastel.etiket(L("fn tuşunu basılı tut, harfe bas. Notlar İleri modda ⌫ ile açılıp kapanır."),
                                 font: Pastel.ui(12), color: Theme.faint)
         let sol = Pastel.yigin(Kisayollar.sol.map(grup), spacing: 18)
         let sag = Pastel.yigin(Kisayollar.sag.map(grup), spacing: 18)
@@ -545,10 +555,10 @@ final class KisayolPaneli: NSObject, NSWindowDelegate {
         sutunlar.alignment = .top
         sutunlar.spacing = 40
         sutunlar.translatesAutoresizingMaskIntoConstraints = false
-        let esc = Pastel.etiket("Esc ile kapanır", font: Pastel.ui(11.5), color: Theme.faint)
-        let kilavuz = PastelDugme("Kılavuzu aç", tur: .sessiz) { [weak self] in
+        let esc = Pastel.etiket(L("Esc ile kapanır"), font: Pastel.ui(11.5), color: Theme.faint)
+        let kilavuz = PastelDugme(L("Kılavuzu aç"), tur: .sessiz) { [weak self] in
             self?.kapat()
-            Help.showGuide(section: "Klavye kısayolları")
+            Help.showGuide(section: L("Klavye kısayolları"))
         }
         let bosluk = NSView()
         bosluk.setContentHuggingPriority(.init(1), for: .horizontal)
@@ -561,7 +571,7 @@ final class KisayolPaneli: NSObject, NSWindowDelegate {
     }
 
     private func grup(_ g: (String, [Kisayol])) -> NSView {
-        let h = Pastel.etiket(g.0.uppercased(with: Locale(identifier: "tr_TR")), font: Pastel.ui(10.5, medium: true), color: Theme.faint)
+        let h = Pastel.etiket(g.0.uppercased(with: Dil.arayuz.locale), font: Pastel.ui(10.5, medium: true), color: Theme.faint)
         h.attributedStringValue = NSAttributedString(string: h.stringValue, attributes: [
             .font: Pastel.ui(10.5, medium: true), .foregroundColor: Theme.faint, .kern: 1.2])
         var satirlar: [NSView] = [h]

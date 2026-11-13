@@ -72,7 +72,7 @@ enum Zemin: String, CaseIterable {
         case .kar: return L("Çok yavaş, sallanarak düşen yumuşak kar taneleri. Yakındakiler biraz daha büyük ve bulanık.")
         case .mum: return L("Alt köşeden sayfaya vuran, hafifçe titreyen sıcak bir ışık. Gece yazıları için.")
         case .kuzey: return L("Sayfanın üst kısmında perde perde süzülen soluk adaçayı ve lavanta ışıkları.")
-        case .derinlik: return L("Yan yana iki pencerede yavaş süzülen ışıklar. Gözlerini hafifçe şaşılaştırıp üstteki iki noktayı üç noktaya indirince ortada derinlik belirir. Gözü yorabilir; kısa molalar için.")
+        case .derinlik: return L("Yan yana iki pencerede yavaş süzülen ışıklar. Yarım dakika yazmayınca yazı çekilir, pencereler öne çıkar: gözlerini hafifçe şaşılaştırıp üstteki iki noktayı üçe indirince ortada derinlik belirir. Bir tuşa basınca yazı geri gelir.")
         }
     }
 }
@@ -168,6 +168,8 @@ final class ZeminCizici {
     private struct Tane { var x, y, z, p: Double }
     private var taneler: [Tane] = []
     private var derin: [Tane] = []
+    /// Derinlik: bakış anı (0 = yazı önde, 1 = yazı çekildi, pencereler öne çıktı).
+    var odak = 0.0
     private var adet = 0.0
 
     /// Her tuş vuruşunda: dalga kabarır, su halkası açılır, ara ara mürekkep damlar.
@@ -688,13 +690,16 @@ final class ZeminCizici {
             let top = h * 0.5 - P / 2
             let xs = [w / 2 - gap / 2 - P, w / 2 + gap / 2]
             let tint = c.paper.mix(c.card, c.dark ? 0.5 : 0.6)
+            // Yazarken soluk; bakış anında (odak) tam görünür.
+            let kk = k + (1 - k) * odak
             for x0 in xs {
                 let r = CGRect(x: x0, y: top, width: P, height: P)
-                g.setFillColor(tint.cg(0.85 * min(1, k + 0.2)))
+                g.setFillColor(tint.cg(0.85 * min(1, kk + 0.2)))
                 g.addPath(CGPath(roundedRect: r, cornerWidth: P * 0.06, cornerHeight: P * 0.06, transform: nil)); g.fillPath()
                 // Hizalama noktası: iki nokta üçe inince bakış oturmuştur.
-                g.setFillColor(c.accent.cg(0.6))
-                g.fillEllipse(in: CGRect(x: x0 + P / 2 - 3.5, y: top - 18, width: 7, height: 7))
+                let nr = 3.5 + 2.5 * odak
+                g.setFillColor(c.accent.cg(0.45 + 0.5 * odak))
+                g.fillEllipse(in: CGRect(x: x0 + P / 2 - nr, y: top - 22 - nr, width: 2 * nr, height: 2 * nr))
             }
             if derin.isEmpty {
                 derin = (0..<Int(46 * min(1.6, m))).map { _ in Tane(x: rnd(), y: rnd(), z: rnd(), p: rnd() * 6.3) }
@@ -720,7 +725,7 @@ final class ZeminCizici {
                     let x = x0 + P * (0.06 + f.x * 0.88) + off
                     let y = top + P * f.y
                     let R = P * (0.012 + f.z * 0.03)
-                    let a = (0.25 + 0.55 * f.z) * k * (c.dark ? 1 : 0.85)
+                    let a = (0.25 + 0.55 * f.z) * kk * (c.dark ? 1 : 0.85)
                     stamp(g, f.p > 3.15 ? imgA : imgF, x, y, R, a)
                 }
                 g.restoreGState()

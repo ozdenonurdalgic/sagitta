@@ -66,6 +66,12 @@ final class ZeminView: NSView {
     private var k = Zemin.yogunluk, hiz = Zemin.hiz
     private var reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     private var paperRGB: RGB?
+    /// Derinlik zemininde bakış anı: yazar bir süre dokunmayınca yazı çekilir, pencereler öne çıkar.
+    private var sonEtkinlik = CACurrentMediaTime()
+    private var odak = 0.0
+    private var etkinlikIzi: Any?
+    private let ipucu = NSTextField(labelWithString: "")
+    static let bakisBekleme: Double = 30
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -97,6 +103,17 @@ final class ZeminView: NSView {
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(motionChanged),
             name: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil)
         apply(animated: false)
+        // Her dokunuş bakış anını bitirir (olay yutulmaz).
+        etkinlikIzi = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .leftMouseDown, .rightMouseDown, .scrollWheel]) { [weak self] e in
+            self?.sonEtkinlik = CACurrentMediaTime()
+            return e
+        }
+        ipucu.alignment = .center
+        ipucu.font = Theme.uiFont
+        ipucu.textColor = Theme.faint
+        ipucu.alphaValue = 0
+        ipucu.stringValue = L("iki nokta üç olana dek şaşı bak · bir tuşa bas, yazıya dön")
+        addSubview(ipucu)
     }
 
     // MARK: Seçim ve geçiş
@@ -116,6 +133,8 @@ final class ZeminView: NSView {
     private func apply(animated: Bool) {
         let want = Zemin.secili
         guard want != cizici?.tur else { return }
+        // Bakış anı sürüyorsa bitir: yazı hemen geri gelsin.
+        if odak > 0 { odak = 0; editor?.scroll.alphaValue = 1; ipucu.alphaValue = 0 }
         token += 1
         let my = token
         let old = katman
@@ -235,6 +254,25 @@ final class ZeminView: NSView {
         drawFrame(real: real)
     }
 
+    /// Derinlik: 30 sn dokunulmazsa yazı yavaşça (~3 sn) çekilir, pencereler belirginleşir;
+    /// ilk dokunuşta yazı hızla (~0,4 sn) geri gelir.
+    private func bakisAni(_ z: ZeminCizici, real: Double) {
+        guard let e = editor else { return }
+        let aktif = z.tur == .derinlik && !e.readerActive && e.window?.isKeyWindow == true
+            && CACurrentMediaTime() - sonEtkinlik > Self.bakisBekleme
+        let hedef = aktif ? 1.0 : 0.0
+        let once = odak
+        let hiz = hedef > odak ? 0.35 : 2.5
+        odak += (hedef - odak) * (real > 0 ? min(1, real * hiz) : 0)
+        if abs(hedef - odak) < 0.003 { odak = hedef }
+        z.odak = odak
+        guard odak != once else { return }
+        e.scroll.alphaValue = CGFloat(1 - 0.94 * odak)
+        ipucu.alphaValue = CGFloat(max(0, odak - 0.5) * 2 * 0.9)
+        let P = max(80, min(bounds.width * 0.44, bounds.height * 0.72, 300))
+        ipucu.frame = NSRect(x: 0, y: bounds.height / 2 - P / 2 - 44, width: bounds.width, height: 20)
+    }
+
     private func drawFrame(real: Double) {
         guard let z = cizici, let lay = katman, bounds.width > 1, bounds.height > 1 else { return }
         let speed = hiz * (reduceMotion ? 0.125 : 1)
@@ -244,6 +282,7 @@ final class ZeminView: NSView {
         // Okur Gözü'nde zemin yarı yarıya soluklaşır (yaklaşık bir saniyede).
         let target = (editor?.readerActive ?? false) ? 1.0 : 0.0
         readerMix += (target - readerMix) * (real > 0 ? min(1, real * 2.5) : 0)
+        bakisAni(z, real: real)
         z.render(size: bounds.size, t: clock, k: k, dt: dt, realDt: real, c: renk)
         CATransaction.begin()
         CATransaction.setDisableActions(true)

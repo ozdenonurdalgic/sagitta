@@ -70,6 +70,8 @@ Hepsi tokensiz, Yazı → Özellikler'den tek tek kapanır. Kod: Ritual.swift (+
       solda sola, sağda sağa kayar; üstte hizalama noktaları; metin düz. (2) Görünüm → Mola: Derinlik Kartı…
       (MolaKarti.swift + Otostereogram.swift): Sagitta oku derinlik haritası, pastel 2×2 benek deseni, paralel/şaşı
       seçimi ("molaSasi"), Yeni desen; 84 pt desen aralığı. Çeviriler parts/D.*.json. Kılavuz ×3 güncellendi.
+      DÜZELTME (kullanıcı anlamadı: pencereler yazının arkasında kalıyordu): 30 sn dokunulmazsa yazı %94 söner,
+      pencereler+noktalar öne çıkar, ipucu satırı; ilk tuş/tık/kaydırmada geri (Zemin.swift bakisAni). KURULMADI.
       Seçimden sonra: kaybedeni kaldır ya da ikisini de tut (kullanıcıya sor).
 - WINDOWS SÜRÜMÜ (kullanıcı istedi, 12 Kasım): mac 1.0 bitip denendikten sonra ayrı proje. Öneri: Tauri + CodeMirror 6
   (küçük, CSS ile yumuşak geçişler, ileride mac/Linux da). Taşınacak: düzeltme hattı, notlar/kurallar, diff, claude -p.

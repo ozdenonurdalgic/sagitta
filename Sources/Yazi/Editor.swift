@@ -205,12 +205,12 @@ final class SidebarController: NSViewController, NSTableViewDataSource, NSTableV
             if t.isEmpty || t.hasPrefix("بِسْمِ") { continue }
             return String(t.prefix(40))
         }
-        return "Yeni yazı"
+        return L("Yeni yazı")
     }
 
     static func date(of url: URL) -> String {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "tr_TR")
+        f.locale = Dil.arayuz.locale
         f.dateFormat = "d MMMM, HH.mm"
         return f.string(from: Store.shared.modified(url))
     }
@@ -312,7 +312,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
         tv.delegate = self
         tv.typewriter = typewriter
         tv.onBackspace = { [weak self] in self?.toggleNote() }
-        tv.onBlocked = { [weak self] in self?.status.show("İleri modda yapıştırma yok, elle yaz · fn D serbest") }
+        tv.onBlocked = { [weak self] in self?.status.show(L("İleri modda yapıştırma yok, elle yaz · fn D serbest")) }
         textView = tv
 
         scroll.documentView = tv
@@ -548,10 +548,10 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
         textView.typewriter = typewriter
         if typewriter {
             placeCursorAtEnd()
-            status.show("İleri mod: yalnızca ileri · ⌫ not açar, ⌫ kapatır", for: 4)
+            status.show(L("İleri mod: yalnızca ileri · ⌫ not açar, ⌫ kapatır"), for: 4)
         } else {
             if let s = current, Notes.scan(s.storage.string as NSString).open != nil { appendMarker(Notes.close, to: s) }
-            status.show("serbest mod · fn D ile akışa dön")
+            status.show(L("serbest mod · fn D ile akışa dön"))
         }
     }
 
@@ -617,7 +617,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
         guard let s = current else { return }
         flushSave(s)
         if s.storage.string == s.baseline && !QuickNotes.blocking(s.storage.string, quick: Feature.hizliNot.isOn) {
-            status.show("her şey yerli yerinde")
+            status.show(L("her şey yerli yerinde"))
             Store.shared.commit()
             return
         }
@@ -664,7 +664,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
         var tail = foundTail
         if reg.length == 0 {
             if tail == nil { s.baseline = text }
-            if manual { status.show("her şey yerli yerinde") }
+            if manual { status.show(L("her şey yerli yerinde")) }
             done?(); return
         }
         // Çok uzun bölge bir cümle sonunda kesilir; kalanı sonraki tura bekler.
@@ -728,7 +728,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
                 }
             }
             if forward.isEmpty {
-                if s === self.current { self.status.show(manual ? "her şey yerli yerinde" : "", for: 1.5) }
+                if s === self.current { self.status.show(manual ? L("her şey yerli yerinde") : "", for: 1.5) }
                 Store.shared.commit()
                 done?(); return
             }
@@ -746,7 +746,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
         if sendText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { finish(sendText, false); return }
 
         s.busy = true
-        if s === current { status.show("düzeltiliyor", for: nil) }
+        if s === current { status.show(L("düzeltiliyor"), for: nil) }
 
         Claude.run(model: "sonnet", system: system, input: input, effort: "low") { [weak self] result in
             guard let self else { return }
@@ -755,7 +755,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
             case .failure(let e):
                 NSLog("Sagitta: düzeltme başarısız: \(e)")
                 if s === self.current {
-                    self.status.show(Claude.executable == nil ? "claude bulunamadı" : "Claude'a ulaşılamadı, sonra denerim", for: 4)
+                    self.status.show(Claude.executable == nil ? L("claude bulunamadı") : L("Claude'a ulaşılamadı, sonra denerim"), for: 4)
                 }
                 done?()
             case .success(let r):
@@ -783,14 +783,14 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
         let sent = closed.map { ns.substring(with: $0) }
 
         s.busy = true
-        if s === current { status.show("notlar işleniyor", for: nil) }
+        if s === current { status.show(L("notlar işleniyor"), for: nil) }
         Claude.run(model: "sonnet", system: Claude.notesPrompt(), input: "METİN:\n\(window)", effort: "low") { [weak self] result in
             guard let self else { return }
             s.busy = false
             switch result {
             case .failure(let e):
                 NSLog("Sagitta: notlar işlenemedi: \(e)")
-                if s === self.current { self.status.show("Claude'a ulaşılamadı, notlar bekliyor", for: 4) }
+                if s === self.current { self.status.show(L("Claude'a ulaşılamadı, notlar bekliyor"), for: 4) }
                 then(false)
             case .success(let r):
                 Claude.logUsage(kind: "notlar", r)
@@ -810,8 +810,8 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
                     self.flushSave(s)
                     Store.shared.commit()
                     if s === self.current {
-                        if let k = added.first { self.status.show("kural eklendi: " + k.title, for: 4) }
-                        else if edits.isEmpty { self.status.show("notu anlayamadım", for: 3) }
+                        if let k = added.first { self.status.show(L("kural eklendi: %@", k.title), for: 4) }
+                        else if edits.isEmpty { self.status.show(L("notu anlayamadım"), for: 3) }
                     }
                     then(true)
                 }
@@ -894,7 +894,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
                 done.append((r, c))
             }
             textView.undoManager?.endUndoGrouping()
-            textView.undoManager?.setActionName("Claude düzeltmesi")
+            textView.undoManager?.setActionName(L("Claude düzeltmesi"))
             textView.setSelectedRange(sel)
             internalEdit = false
 
@@ -934,7 +934,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
     @objc func undoClaude(_ sender: Any? = nil) {
         TanitimTuru.bildir(.fnZ)   // tanıtım turu
         guard let s = current else { return }
-        guard !s.lastBatch.isEmpty else { status.show("geri alınacak düzeltme yok"); return }
+        guard !s.lastBatch.isEmpty else { status.show(L("geri alınacak düzeltme yok")); return }
         let batch = s.lastBatch
         let kind = s.lastBatchKind
         s.lastBatch = []
@@ -947,7 +947,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
             s.baseline = Diff.apply(applied, to: s.baseline)
             self.flushSave(s)
             Store.shared.commit()
-            self.status.show(applied.isEmpty ? "metin değişmiş, geri alınamadı" : "Claude'un son düzeltmesi geri alındı")
+            self.status.show(applied.isEmpty ? L("metin değişmiş, geri alınamadı") : L("Claude'un son düzeltmesi geri alındı"))
         }
     }
 
@@ -974,7 +974,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
             : "YAZI (imlecin olduğu yer ‸ ile işaretli):\n\(before)‸\(after)"
 
         if let old = cachedInspiration(s, kind: "ilham", context: before + "‸" + after) {
-            card.show(old); status.show("metin pek değişmedi, son ilham"); return
+            card.show(old); status.show(L("metin pek değişmedi, son ilham")); return
         }
         card.showThinking()
         Claude.run(model: "opus", system: Claude.inspirationPrompt(), input: input) { [weak self] result in
@@ -988,7 +988,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
                 self.card.show(text)
             case .failure(let e):
                 NSLog("Sagitta: ilham başarısız: \(e)")
-                self.card.show("Şu an periye ulaşamadım. Bir nefes al, birazdan yeniden dene.")
+                self.card.show(L("Şu an periye ulaşamadım. Bir nefes al, birazdan yeniden dene."))
             }
         }
     }
@@ -1063,7 +1063,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
         if !sidebarItem.isCollapsed { toggleSidebarAnimated(nil) }
         Focus.set(true) { [weak self] ok in
             if !ok {
-                self?.status.show("Rahatsız Etme için Kestirmeler'de “\(Focus.onName)” kestirmesini oluştur", for: 6)
+                self?.status.show(L("Rahatsız Etme için Kestirmeler'de “%@” kestirmesini oluştur", Focus.onName), for: 6)
             }
         }
     }

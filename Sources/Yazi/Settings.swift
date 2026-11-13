@@ -7,12 +7,12 @@ enum SettingsTab: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .genel: return "Genel"
-        case .gorunum: return "Görünüm"
-        case .claude: return "Yazım & Claude"
-        case .sesler: return "Sesler"
-        case .ozellikler: return "Özellikler"
-        case .kisayollar: return "Kısayollar"
+        case .genel: return L("Genel")
+        case .gorunum: return L("Görünüm")
+        case .claude: return L("Yazım & Claude")
+        case .sesler: return L("Sesler")
+        case .ozellikler: return L("Özellikler")
+        case .kisayollar: return L("Kısayollar")
         }
     }
 
@@ -525,34 +525,34 @@ final class AyarGenelSekme: SettingsPane {
     private var langRestart: NSButton!
 
     override func build() {
-        section("Dil")
+        section(L("Dil"))
         for (p, sel) in [(uiLang, #selector(uiLangChanged)), (writeLang, #selector(writeLangChanged))] {
             p.removeAllItems(); p.addItems(withTitles: Dil.allCases.map(\.ad)); p.target = self; p.action = sel
         }
-        langRestart = AyarUI.button("Şimdi Yeniden Başlat", self, #selector(restartNow))
-        add(AyarKutu([AyarUI.row([AyarUI.text("Arayüz dili"), uiLang], spacing: 12),
-                       AyarUI.row([AyarUI.text("Yazı dili"), writeLang], spacing: 12),
-                       AyarUI.note("Arayüz dili menüleri, ayarları ve kılavuzu değiştirir; Sagitta yeniden açılınca geçerli olur. Yazı dili, Claude'un hangi dilin kurallarıyla düzelttiğini belirler ve hemen geçerlidir."),
+        langRestart = AyarUI.button(L("Şimdi Yeniden Başlat"), self, #selector(restartNow))
+        add(AyarKutu([AyarUI.row([AyarUI.text(L("Arayüz dili")), uiLang], spacing: 12),
+                       AyarUI.row([AyarUI.text(L("Yazı dili")), writeLang], spacing: 12),
+                       AyarUI.note(L("Arayüz dili menüleri, ayarları ve kılavuzu değiştirir; Sagitta yeniden açılınca geçerli olur. Yazı dili, Claude'un hangi dilin kurallarıyla düzelttiğini belirler ve hemen geçerlidir.")),
                        langNote, langRestart]))
 
-        section("Yazılar klasörü")
+        section(L("Yazılar klasörü"))
         folderLabel.font = .monospacedSystemFont(ofSize: 12, weight: .regular)
         folderLabel.textColor = Theme.ink
         folderLabel.lineBreakMode = .byTruncatingMiddle
         folderLabel.widthAnchor.constraint(lessThanOrEqualToConstant: Self.boxWidth).isActive = true
-        resetButton = AyarUI.button("Varsayılana Dön", self, #selector(resetFolder))
-        restartButton = AyarUI.button("Şimdi Yeniden Başlat", self, #selector(restartNow))
-        let buttons = AyarUI.row([AyarUI.button("Değiştir…", self, #selector(chooseFolder)),
-                              AyarUI.button("Finder'da Göster", self, #selector(reveal)), resetButton])
+        resetButton = AyarUI.button(L("Varsayılana Dön"), self, #selector(resetFolder))
+        restartButton = AyarUI.button(L("Şimdi Yeniden Başlat"), self, #selector(restartNow))
+        let buttons = AyarUI.row([AyarUI.button(L("Değiştir…"), self, #selector(chooseFolder)),
+                              AyarUI.button(L("Finder'da Göster"), self, #selector(reveal)), resetButton])
         add(AyarKutu([folderLabel, buttons,
-                       AyarUI.note("Her yazı bu klasörde düz bir .txt dosyasıdır; klasör aynı zamanda sessiz bir git deposudur. Klasörü değiştirince Sagitta yeniden başlar; eski yazılar oldukları yerde kalır, taşınmaz."),
+                       AyarUI.note(L("Her yazı bu klasörde düz bir .txt dosyasıdır; klasör aynı zamanda sessiz bir git deposudur. Klasörü değiştirince Sagitta yeniden başlar; eski yazılar oldukları yerde kalır, taşınmaz.")),
                        pendingNote, restartButton]))
 
-        section("Kaydetme")
-        add(AyarKutu([AyarUI.text("Yazdıkların, yazmayı bıraktıktan bir iki saniye sonra kendiliğinden kaydedilir. Düzeltme turlarında, başka yazıya geçince ve çıkışta klasöre bir git kaydı (commit) düşülür; böylece her yazının eski hâllerine dönülebilir."),
-                       AyarUI.note("Kaydet düğmesi yok, gerek de yok.")]))
+        section(L("Kaydetme"))
+        add(AyarKutu([AyarUI.text(L("Yazdıkların, yazmayı bıraktıktan bir iki saniye sonra kendiliğinden kaydedilir. Düzeltme turlarında, başka yazıya geçince ve çıkışta klasöre bir git kaydı (commit) düşülür; böylece her yazının eski hâllerine dönülebilir.")),
+                       AyarUI.note(L("Kaydet düğmesi yok, gerek de yok."))]))
 
-        section("Açılış ve kapanış")
+        section(L("Açılış ve kapanış"))
         let box = AyarKutu(spacing: 12)
         for f in [Feature.esik, .yarinSatiri] {
             let info = AyarOzellikSekme.info(f)
@@ -563,14 +563,14 @@ final class AyarGenelSekme: SettingsPane {
         }
         add(box)
 
-        section("Odak: tam ekran ve Rahatsız Etme")
+        section(L("Odak: tam ekran ve Rahatsız Etme"))
         focusLabel.font = .systemFont(ofSize: 13)
         focusLabel.textColor = Theme.ink
         add(AyarKutu([AyarUI.row([focusDot, focusLabel]),
-                       AyarUI.note("fn T ya da ⌃⌘F ile tam ekrana geçince Rahatsız Etme, Kestirmeler'deki “\(Focus.onName)” ve “\(Focus.offName)” ile açılıp kapanır. macOS'ta bunun başka yolu yok; iki küçük kestirme yeter."),
-                       AyarUI.row([AyarUI.button("Kestirmeleri Aç", self, #selector(openShortcutsApp)),
-                               AyarUI.button("Yeniden Denetle", self, #selector(checkFocus)),
-                               AyarUI.button("Kurulum Sihirbazı…", self, #selector(openSetup))])]))
+                       AyarUI.note(L("fn T ya da ⌃⌘F ile tam ekrana geçince Rahatsız Etme, Kestirmeler'deki “%@” ve “%@” ile açılıp kapanır. macOS'ta bunun başka yolu yok; iki küçük kestirme yeter.", Focus.onName, Focus.offName)),
+                       AyarUI.row([AyarUI.button(L("Kestirmeleri Aç"), self, #selector(openShortcutsApp)),
+                               AyarUI.button(L("Yeniden Denetle"), self, #selector(checkFocus)),
+                               AyarUI.button(L("Kurulum Sihirbazı…"), self, #selector(openSetup))])]))
         checkFocus()
     }
 
@@ -579,7 +579,7 @@ final class AyarGenelSekme: SettingsPane {
         folderLabel.stringValue = (configured.path as NSString).abbreviatingWithTildeInPath
         resetButton.isHidden = configured.standardizedFileURL == Store.defaultRoot.standardizedFileURL
         let pending = configured.standardizedFileURL != Store.shared.root.standardizedFileURL
-        pendingNote.stringValue = pending ? "Yeni klasör Sagitta yeniden açılınca kullanılacak. Şu an açık olan: \((Store.shared.root.path as NSString).abbreviatingWithTildeInPath)" : ""
+        pendingNote.stringValue = pending ? L("Yeni klasör Sagitta yeniden açılınca kullanılacak. Şu an açık olan: %@", (Store.shared.root.path as NSString).abbreviatingWithTildeInPath) : ""
         pendingNote.isHidden = !pending
         restartButton.isHidden = !pending
         for (f, sw) in switches { sw.state = f.isOn ? .on : .off }
@@ -613,8 +613,8 @@ final class AyarGenelSekme: SettingsPane {
         p.canChooseFiles = false
         p.canCreateDirectories = true
         p.allowsMultipleSelection = false
-        p.prompt = "Bu Klasörü Kullan"
-        p.message = "Yazıların duracağı klasörü seç."
+        p.prompt = L("Bu Klasörü Kullan")
+        p.message = L("Yazıların duracağı klasörü seç.")
         p.directoryURL = Store.configuredRoot.deletingLastPathComponent()
         p.beginSheetModal(for: w) { [weak self] r in
             guard r == .OK, let url = p.url else { return }
@@ -636,11 +636,11 @@ final class AyarGenelSekme: SettingsPane {
         refresh()
         guard url.standardizedFileURL != Store.shared.root.standardizedFileURL else { return }
         let a = NSAlert()
-        a.messageText = "Sagitta yeniden başlatılsın mı?"
-        a.informativeText = "Yazılar bundan sonra “\((url.path as NSString).abbreviatingWithTildeInPath)” klasöründen açılacak. Şimdiki yazıların kaydedilir ve eski klasörde kalır."
-        a.addButton(withTitle: "Yeniden Başlat")
-        a.addButton(withTitle: "Sonra")
-        a.addButton(withTitle: "Vazgeç")
+        a.messageText = L("Sagitta yeniden başlatılsın mı?")
+        a.informativeText = L("Yazılar bundan sonra “%@” klasöründen açılacak. Şimdiki yazıların kaydedilir ve eski klasörde kalır.", (url.path as NSString).abbreviatingWithTildeInPath)
+        a.addButton(withTitle: L("Yeniden Başlat"))
+        a.addButton(withTitle: L("Sonra"))
+        a.addButton(withTitle: L("Vazgeç"))
         guard let w = view.window else { return }
         a.beginSheetModal(for: w) { [weak self] r in
             switch r {
@@ -679,7 +679,7 @@ final class AyarGenelSekme: SettingsPane {
     /// `shortcuts list` ile iki kestirmenin varlığına bakar (arka planda).
     @objc private func checkFocus() {
         focusDot.color = AyarUI.wait
-        focusLabel.stringValue = "Kestirmelere bakılıyor…"
+        focusLabel.stringValue = L("Kestirmelere bakılıyor…")
         DispatchQueue.global(qos: .utility).async { [weak self] in
             let p = Process()
             p.executableURL = URL(fileURLWithPath: "/usr/bin/shortcuts")
@@ -703,19 +703,19 @@ final class AyarGenelSekme: SettingsPane {
                 switch (ran, on, off) {
                 case (false, _, _):
                     self.focusDot.color = AyarUI.wait
-                    self.focusLabel.stringValue = "Kestirmeler denetlenemedi"
+                    self.focusLabel.stringValue = L("Kestirmeler denetlenemedi")
                 case (true, true, true):
                     self.focusDot.color = AyarUI.good
-                    self.focusLabel.stringValue = "Kestirmeler hazır: tam ekranda Rahatsız Etme kendiliğinden açılır"
+                    self.focusLabel.stringValue = L("Kestirmeler hazır: tam ekranda Rahatsız Etme kendiliğinden açılır")
                 case (true, true, false):
                     self.focusDot.color = AyarUI.bad
-                    self.focusLabel.stringValue = "“\(Focus.offName)” kestirmesi eksik"
+                    self.focusLabel.stringValue = L("“%@” kestirmesi eksik", Focus.offName)
                 case (true, false, true):
                     self.focusDot.color = AyarUI.bad
-                    self.focusLabel.stringValue = "“\(Focus.onName)” kestirmesi eksik"
+                    self.focusLabel.stringValue = L("“%@” kestirmesi eksik", Focus.onName)
                 default:
                     self.focusDot.color = AyarUI.bad
-                    self.focusLabel.stringValue = "Kestirmeler henüz kurulmamış"
+                    self.focusLabel.stringValue = L("Kestirmeler henüz kurulmamış")
                 }
             }
         }
@@ -734,7 +734,7 @@ final class AyarTemaKarosu: AyarSecim {
         self.palette = palette
         self.second = second
         super.init(frame: .zero)
-        setAccessibilityLabel(name)
+        setAccessibilityLabel(L(name))
         translatesAutoresizingMaskIntoConstraints = false
         widthAnchor.constraint(equalToConstant: 126).isActive = true
         heightAnchor.constraint(equalToConstant: 96).isActive = true
@@ -783,7 +783,7 @@ final class AyarTemaKarosu: AyarSecim {
             .font: NSFont.systemFont(ofSize: 11.5, weight: isSelected ? .semibold : .regular),
             .foregroundColor: isSelected ? Theme.ink : Theme.ink.withAlphaComponent(0.8), .paragraphStyle: p,
         ]
-        (name as NSString).draw(in: NSRect(x: 0, y: 3, width: bounds.width, height: 16), withAttributes: attrs)
+        (L(name) as NSString).draw(in: NSRect(x: 0, y: 3, width: bounds.width, height: 16), withAttributes: attrs)
     }
 }
 
@@ -810,7 +810,7 @@ final class AyarFontKarosu: AyarSecim {
         let s = NSAttributedString(string: choice.title, attributes: [.font: font, .foregroundColor: Theme.ink])
         let sz = s.size()
         s.draw(at: NSPoint(x: 16, y: (bounds.height - sz.height) / 2))
-        let sample = NSAttributedString(string: "Ağaç, gölge", attributes: [
+        let sample = NSAttributedString(string: L("Ağaç, gölge"), attributes: [
             .font: choice.make(13) ?? .systemFont(ofSize: 12), .foregroundColor: Theme.faint])
         let ss = sample.size()
         sample.draw(at: NSPoint(x: bounds.width - ss.width - 16, y: (bounds.height - ss.height) / 2))
@@ -819,7 +819,7 @@ final class AyarFontKarosu: AyarSecim {
 
 /// Canlı önizleme: seçili tema, yazı tipi ve boyutla küçük bir sayfa.
 final class AyarOnizleme: NSView {
-    static let sample = "Sabahın ilk ışığında masaya oturdum. Çayın buğusu cama vurdu; kalem, söyleyeceklerini benden önce biliyor gibiydi. Yazmak, biraz da beklemeyi öğrenmekmiş."
+    static let sample = L("Sabahın ilk ışığında masaya oturdum. Çayın buğusu cama vurdu; kalem, söyleyeceklerini benden önce biliyor gibiydi. Yazmak, biraz da beklemeyi öğrenmekmiş.")
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -946,9 +946,18 @@ final class AyarGorunumSekme: SettingsPane {
 
     private func popup(_ p: NSPopUpButton, _ titles: [String], _ action: Selector) {
         p.removeAllItems()
-        p.addItems(withTitles: titles)
+        // Başlık arayüz dilinde; saklanan ad (anahtar) representedObject'te.
+        for t in titles {
+            p.addItem(withTitle: L(t))
+            p.lastItem?.representedObject = t
+        }
         p.target = self
         p.action = action
+    }
+
+    private func select(_ p: NSPopUpButton, _ key: String) {
+        let i = p.indexOfItem(withRepresentedObject: key)
+        if i >= 0 { p.selectItem(at: i) }
     }
 
     private func label(_ s: String, width: CGFloat) -> NSTextField {
@@ -960,16 +969,16 @@ final class AyarGorunumSekme: SettingsPane {
     }
 
     override func build() {
-        section("Tema")
+        section(L("Tema"))
         let light = Theme.palette(named: Theme.autoLightName) ?? Theme.lightPalettes[0]
         let dark = Theme.palette(named: Theme.autoDarkName) ?? Theme.darkPalettes[0]
         let auto = AyarTemaKarosu(name: Theme.automatic, palette: light, second: dark)
         popup(autoLight, Theme.lightPalettes.map(\.name), #selector(autoLightChanged))
         popup(autoDark, Theme.darkPalettes.map(\.name), #selector(autoDarkChanged))
         let pickers = NSStackView(views: [
-            AyarUI.note("Otomatik, sistemin açık/koyu görünümüne uyar. Hangi iki temanın kullanılacağını seç:", width: 380),
-            AyarUI.row([label("Açıkken", width: 64), autoLight], spacing: 8),
-            AyarUI.row([label("Koyuken", width: 64), autoDark], spacing: 8),
+            AyarUI.note(L("Otomatik, sistemin açık/koyu görünümüne uyar. Hangi iki temanın kullanılacağını seç:"), width: 380),
+            AyarUI.row([label(L("Açıkken"), width: 64), autoLight], spacing: 8),
+            AyarUI.row([label(L("Koyuken"), width: 64), autoDark], spacing: 8),
         ])
         pickers.orientation = .vertical
         pickers.alignment = .leading
@@ -982,13 +991,13 @@ final class AyarGorunumSekme: SettingsPane {
             let name = t.name
             t.onClick = { [weak self] in self?.chooseTheme(name) }
         }
-        subhead("Açık", top: 16)
+        subhead(L("Açık"), top: 16)
         add(grid(lightTiles, columns: 4, spacing: 20))
-        subhead("Koyu", top: 16)
+        subhead(L("Koyu"), top: 16)
         add(grid(darkTiles, columns: 4, spacing: 20))
 
-        section("Zemin")
-        zeminTiles = [AyarZeminKarosu(id: Zemin.kapali, title: "Kapalı", note: "Düz kâğıt; hiçbir şey kıpırdamaz.")]
+        section(L("Zemin"))
+        zeminTiles = [AyarZeminKarosu(id: Zemin.kapali, title: L("Kapalı"), note: L("Düz kâğıt; hiçbir şey kıpırdamaz."))]
             + Zemin.allCases.map { AyarZeminKarosu(id: $0.rawValue, title: $0.title, note: $0.note) }
         for t in zeminTiles {
             let id = t.id
@@ -1004,14 +1013,14 @@ final class AyarGorunumSekme: SettingsPane {
             sl.action = act
             sl.widthAnchor.constraint(equalToConstant: 300).isActive = true
         }
-        add(AyarUI.row([label("Yoğunluk", width: 70), strength,
-                        AyarUI.button("Varsayılan", self, #selector(resetStrength))], spacing: 10))
-        add(AyarUI.row([label("Hız", width: 70), speed,
-                        AyarUI.button("Varsayılan", self, #selector(resetSpeed))], spacing: 10))
-        add(AyarUI.note("Zemin, pencere arka plandayken durur; “Hareketi azalt” açıksa neredeyse durağandır, Okur Gözü'nde solar. Görünüm → Zemin menüsünden de seçilir.",
+        add(AyarUI.row([label(L("Yoğunluk"), width: 70), strength,
+                        AyarUI.button(L("Varsayılan"), self, #selector(resetStrength))], spacing: 10))
+        add(AyarUI.row([label(L("Hız"), width: 70), speed,
+                        AyarUI.button(L("Varsayılan"), self, #selector(resetSpeed))], spacing: 10))
+        add(AyarUI.note(L("Zemin, pencere arka plandayken durur; “Hareketi azalt” açıksa neredeyse durağandır, Okur Gözü'nde solar. Görünüm → Zemin menüsünden de seçilir."),
                         width: Self.contentWidth))
 
-        section("Yazı tipi")
+        section(L("Yazı tipi"))
         let w = (Self.contentWidth - 12) / 2
         fontTiles = Theme.fonts.map { AyarFontKarosu($0, width: w) }
         for t in fontTiles {
@@ -1025,17 +1034,17 @@ final class AyarGorunumSekme: SettingsPane {
             for kind in FontKind.allCases {
                 let tiles = fontTiles.filter { $0.choice.group == g && $0.choice.kind == kind }
                 guard !tiles.isEmpty else { continue }
-                subhead("\(g) · \(kind.rawValue)", top: first ? 4 : 14)
+                subhead("\(L(g)) · \(L(kind.rawValue))", top: first ? 4 : 14)
                 first = false
                 add(grid(tiles, columns: 2, spacing: 12, rowSpacing: 6))
             }
         }
 
-        section("Bismillah yazı tipi · Dinî paket")
+        section(L("Bismillah yazı tipi · Dinî paket"))
         popup(arabic, Theme.arabicFonts.map(\.title), #selector(arabicChanged))
         add(AyarUI.row([arabic, arabicNote], spacing: 12))
 
-        section("Boyut")
+        section(L("Boyut"))
         slider.minValue = 14
         slider.maxValue = 30
         slider.numberOfTickMarks = 17
@@ -1051,10 +1060,10 @@ final class AyarGorunumSekme: SettingsPane {
         small.font = .systemFont(ofSize: 11); small.textColor = Theme.faint
         let big = NSTextField(labelWithString: "A")
         big.font = .systemFont(ofSize: 17); big.textColor = Theme.faint
-        add(AyarUI.row([small, slider, big, sizeLabel, AyarUI.button("Varsayılan", self, #selector(resetSize))], spacing: 10))
-        add(AyarUI.note("Menüden de değişir: ⌘+ büyüt, ⌘- küçült, ⌘0 gerçek boyut.", width: Self.contentWidth))
+        add(AyarUI.row([small, slider, big, sizeLabel, AyarUI.button(L("Varsayılan"), self, #selector(resetSize))], spacing: 10))
+        add(AyarUI.note(L("Menüden de değişir: ⌘+ büyüt, ⌘- küçült, ⌘0 gerçek boyut."), width: Self.contentWidth))
 
-        section("Önizleme")
+        section(L("Önizleme"))
         add(preview)
     }
 
@@ -1079,14 +1088,14 @@ final class AyarGorunumSekme: SettingsPane {
             auto.palette = Theme.palette(named: Theme.autoLightName) ?? Theme.lightPalettes[0]
             auto.second = Theme.palette(named: Theme.autoDarkName) ?? Theme.darkPalettes[0]
         }
-        autoLight.selectItem(withTitle: Theme.autoLightName)
-        autoDark.selectItem(withTitle: Theme.autoDarkName)
-        arabic.selectItem(withTitle: Theme.arabicFontTitle)
+        select(autoLight, Theme.autoLightName)
+        select(autoDark, Theme.autoDarkName)
+        select(arabic, Theme.arabicFontTitle)
         arabic.isEnabled = Paket.dini.isOn
-        arabicNote.stringValue = (Theme.arabicFonts.first { $0.title == Theme.arabicFontTitle } ?? Theme.arabicFonts[0]).note
+        arabicNote.stringValue = L((Theme.arabicFonts.first { $0.title == Theme.arabicFontTitle } ?? Theme.arabicFonts[0]).note)
         let zid = Zemin.seciliID
         for t in zeminTiles { t.isSelected = t.id == zid }
-        zeminNote.stringValue = Zemin.secili.map { "\($0.title): \($0.note)" } ?? "Zemin kapalı: düz kâğıt."
+        zeminNote.stringValue = Zemin.secili.map { "\($0.title): \($0.note)" } ?? L("Zemin kapalı: düz kâğıt.")
         strength.doubleValue = Zemin.yogunluk
         speed.doubleValue = Zemin.hiz
         strength.isEnabled = Zemin.secili != nil
@@ -1112,19 +1121,19 @@ final class AyarGorunumSekme: SettingsPane {
     }
 
     @objc private func autoLightChanged() {
-        guard let t = autoLight.titleOfSelectedItem, t != Theme.autoLightName else { return }
+        guard let t = autoLight.selectedItem?.representedObject as? String, t != Theme.autoLightName else { return }
         Theme.autoLightName = t
         owner.appearanceChanged()
     }
 
     @objc private func autoDarkChanged() {
-        guard let t = autoDark.titleOfSelectedItem, t != Theme.autoDarkName else { return }
+        guard let t = autoDark.selectedItem?.representedObject as? String, t != Theme.autoDarkName else { return }
         Theme.autoDarkName = t
         owner.appearanceChanged()
     }
 
     @objc private func arabicChanged() {
-        guard let t = arabic.titleOfSelectedItem, t != Theme.arabicFontTitle else { return }
+        guard let t = arabic.selectedItem?.representedObject as? String, t != Theme.arabicFontTitle else { return }
         Theme.arabicFontTitle = t
         owner.appearanceChanged()
     }
@@ -1221,7 +1230,7 @@ enum KullanimOzeti {
 
     static func number(_ n: Int) -> String {
         let f = NumberFormatter()
-        f.locale = Locale(identifier: "tr_TR")
+        f.locale = Dil.arayuz.locale
         f.numberStyle = .decimal
         return f.string(from: NSNumber(value: n)) ?? "\(n)"
     }
@@ -1280,12 +1289,12 @@ final class AyarSilinirListe: NSView {
             l.lineBreakMode = .byTruncatingTail
             l.toolTip = t
             l.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-            let b = NSButton(image: NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: "Sil")!,
+            let b = NSButton(image: NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: L("Sil"))!,
                              target: self, action: #selector(del(_:)))
             b.isBordered = false
             b.contentTintColor = Theme.faint
             b.tag = i
-            b.toolTip = "Sil"
+            b.toolTip = L("Sil")
             let spacer = NSView()
             spacer.setContentHuggingPriority(.init(1), for: .horizontal)
             let r = NSStackView(views: [l, spacer, b])
@@ -1321,7 +1330,7 @@ final class AyarClaudeSekme: SettingsPane {
     private let usageNote = AyarUI.note("")
     private let rules = AyarSilinirListe(width: SettingsPane.boxWidth)
     private let touches = AyarSilinirListe(width: SettingsPane.boxWidth)
-    private let touchOffNote = AyarUI.note("Dokunma sözlüğü şu an kapalı: liste saklanıyor ama uygulanmıyor (Özellikler).")
+    private let touchOffNote = AyarUI.note(L("Dokunma sözlüğü şu an kapalı: liste saklanıyor ama uygulanmıyor (Özellikler)."))
     private let phrasesNote = AyarUI.note("")
 
     override func build() {
@@ -1331,71 +1340,73 @@ final class AyarClaudeSekme: SettingsPane {
         pathLabel.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
         pathLabel.textColor = Theme.faint
         pathLabel.lineBreakMode = .byTruncatingMiddle
-        setupButton = AyarUI.button("Kurulum Sihirbazı…", self, #selector(openSetup))
+        setupButton = AyarUI.button(L("Kurulum Sihirbazı…"), self, #selector(openSetup))
         add(AyarKutu([AyarUI.row([statusDot, statusLabel]), pathLabel,
-                       AyarUI.note("Sagitta, düzeltme ve ilham için bilgisayarındaki Claude Code'u kendi oturumunla çağırır; ayrı bir API anahtarı gerekmez."),
+                       AyarUI.note(L("Sagitta, düzeltme ve ilham için bilgisayarındaki Claude Code'u kendi oturumunla çağırır; ayrı bir API anahtarı gerekmez.")),
                        setupButton]))
 
-        section("Nasıl çalışır")
+        section(L("Nasıl çalışır"))
         let freq = NSStackView(views: [])
         freq.alignment = .firstBaseline
-        let k = NSTextField(labelWithString: "Sıklık")
+        let k = NSTextField(labelWithString: L("Sıklık"))
         k.font = .systemFont(ofSize: 12); k.textColor = Theme.faint; k.alignment = .right
         k.widthAnchor.constraint(equalToConstant: 132).isActive = true
         freq.addArrangedSubview(k); freq.addArrangedSubview(freqLabel)
         freq.spacing = 14
         add(AyarKutu([
-            AyarUI.pair("Düzeltme", "Sonnet, düşük çaba: yalnızca yeni yazılan kısım"),
-            AyarUI.pair("Notlar ve kurallar", "Sonnet, düşük çaba: ⟦…⟧ notlarını uygular"),
-            AyarUI.pair("İlham  fn I", "Opus: imlecin çevresine bakıp kısa bir ilham"),
-            AyarUI.pair("Editörün sorusu", "Opus: Okur Gözü'nde fn I"),
+            AyarUI.pair(L("Düzeltme"), L("Sonnet, düşük çaba: yalnızca yeni yazılan kısım")),
+            AyarUI.pair(L("Notlar ve kurallar"), L("Sonnet, düşük çaba: ⟦…⟧ notlarını uygular")),
+            AyarUI.pair(L("İlham  fn I"), L("Opus: imlecin çevresine bakıp kısa bir ilham")),
+            AyarUI.pair(L("Editörün sorusu"), L("Opus: Okur Gözü'nde fn I")),
             freq,
         ], spacing: 8))
 
-        section("Kullanım")
+        section(L("Kullanım"))
         usageGrid = NSGridView(numberOfColumns: 5, rows: 0)
         usageGrid.columnSpacing = 22
         usageGrid.rowSpacing = 7
         add(AyarKutu([usageGrid, usageNote]))
 
-        section("Kurallar")
-        rules.onDelete = { [weak self] i in guard let self else { return }; self.confirmDelete(self.rules, i, "Bu kural silinsin mi?", (Rules.all.indices.contains(i) ? Rules.all[i].title : nil)) { Rules.remove(at: i) } }
+        section(L("Kurallar"))
+        rules.onDelete = { [weak self] i in guard let self else { return }; self.confirmDelete(self.rules, i, L("Bu kural silinsin mi?"), (Rules.all.indices.contains(i) ? Rules.all[i].title : nil)) { Rules.remove(at: i) } }
         add(AyarKutu([rules, phrasesNote,
-                       AyarUI.note("Yeni kural: İleri modda ⌫ ile bir not aç ve “kural: /sy yazınca Saygılarımla” yaz.")]))
+                       AyarUI.note(L("Yeni kural: İleri modda ⌫ ile bir not aç ve “kural: /sy yazınca Saygılarımla” yaz."))]))
 
-        section("Dokunma sözlüğü")
-        touches.onDelete = { [weak self] i in guard let self else { return }; self.confirmDelete(self.touches, i, "Sözlükten silinsin mi?", (Touch.all.indices.contains(i) ? Touch.all[i].title : nil)) { Touch.remove(at: i) } }
+        section(L("Dokunma sözlüğü"))
+        touches.onDelete = { [weak self] i in guard let self else { return }; self.confirmDelete(self.touches, i, L("Sözlükten silinsin mi?"), (Touch.all.indices.contains(i) ? Touch.all[i].title : nil)) { Touch.remove(at: i) } }
         add(AyarKutu([touches, touchOffNote,
-                       AyarUI.note("fn Z ile geri aldığın düzeltmeler buraya yazılır; Claude onları bir daha yapmaz. Silersen yine düzeltebilir.")]))
+                       AyarUI.note(L("fn Z ile geri aldığın düzeltmeler buraya yazılır; Claude onları bir daha yapmaz. Silersen yine düzeltebilir."))]))
 
-        section("Gizlilik")
+        section(L("Gizlilik"))
         add(AyarKutu([
-            AyarUI.text("Yazıların yalnızca senin bilgisayarında, seçtiğin klasörde durur. Düzeltme için yalnızca son turdan beri yeni yazılan kısım, onu anlamaya yetecek kısa bir bağlamla, senin kendi Claude Code oturumun üzerinden Claude'a gider. İlham isteyince imlecin çevresi, Okur Gözü'nde editörün sorusunu isteyince yazının tamamı gönderilir."),
-            AyarUI.note("Sagitta'nın kendine ait bir sunucusu yoktur; hiçbir şey toplamaz, saymaz, göndermez. Claude Code'un kendi kullanım koşulları geçerlidir."),
+            AyarUI.text(L("Yazıların yalnızca senin bilgisayarında, seçtiğin klasörde durur. Düzeltme için yalnızca son turdan beri yeni yazılan kısım, onu anlamaya yetecek kısa bir bağlamla, senin kendi Claude Code oturumun üzerinden Claude'a gider. İlham isteyince imlecin çevresi, Okur Gözü'nde editörün sorusunu isteyince yazının tamamı gönderilir.")),
+            AyarUI.note(L("Sagitta'nın kendine ait bir sunucusu yoktur; hiçbir şey toplamaz, saymaz, göndermez. Claude Code'un kendi kullanım koşulları geçerlidir.")),
         ]))
     }
 
     override func refresh() {
         if let exe = Claude.executable {
             statusDot.color = AyarUI.good
-            statusLabel.stringValue = "Claude Code bulundu"
+            statusLabel.stringValue = L("Claude Code bulundu")
             pathLabel.stringValue = (exe as NSString).abbreviatingWithTildeInPath
             setupButton.isHidden = true
         } else {
             statusDot.color = AyarUI.bad
-            statusLabel.stringValue = "Claude Code bulunamadı"
-            pathLabel.stringValue = "Kurulu olmalı ve oturum açılmış olmalı (claude komutu)."
+            statusLabel.stringValue = L("Claude Code bulunamadı")
+            pathLabel.stringValue = L("Kurulu olmalı ve oturum açılmış olmalı (claude komutu).")
             setupButton.isHidden = false
         }
 
         let mins = Int(EditorController.interval / 60)
         freqLabel.stringValue = Feature.turEsigi.isOn
-            ? "Yazarken \(mins) dakikada bir, yeterince yeni metin biriktiyse (yaklaşık 400 harf ya da bir paragraf sonu). fn S ile hemen; yazı değiştirirken ve çıkışta da."
-            : "Yazarken \(mins) dakikada bir, yeni metin varsa. fn S ile hemen; yazı değiştirirken ve çıkışta da."
+            ? L("Yazarken %d dakikada bir, yeterince yeni metin biriktiyse (yaklaşık 400 harf ya da bir paragraf sonu). fn S ile hemen; yazı değiştirirken ve çıkışta da.", mins)
+            : L("Yazarken %d dakikada bir, yeni metin varsa. fn S ile hemen; yazı değiştirirken ve çıkışta da.", mins)
 
-        rules.set(Rules.all.map(\.title), empty: "Henüz kural yok.")
-        phrasesNote.stringValue = "Hazır kalıplar (\(Phrases.items.count) tane) Dinî paketle gelir, silinmez; Paketler'den " + (Paket.dini.isOn ? "kapatılabilir." : "açılabilir (şu an kapalı).")
-        touches.set(Touch.all.map(\.title), empty: "Henüz boş.")
+        rules.set(Rules.all.map(\.title), empty: L("Henüz kural yok."))
+        phrasesNote.stringValue = Paket.dini.isOn
+            ? L("Hazır kalıplar (%d tane) Dinî paketle gelir, silinmez; Paketler'den kapatılabilir.", Phrases.items.count)
+            : L("Hazır kalıplar (%d tane) Dinî paketle gelir, silinmez; Paketler'den açılabilir (şu an kapalı).", Phrases.items.count)
+        touches.set(Touch.all.map(\.title), empty: L("Henüz boş."))
         touchOffNote.isHidden = Feature.dokunma.isOn
 
         DispatchQueue.global(qos: .utility).async { [weak self] in
@@ -1412,16 +1423,16 @@ final class AyarClaudeSekme: SettingsPane {
             l.textColor = head || faint ? Theme.faint : Theme.ink
             return l
         }
-        usageGrid.addRow(with: [cell("", head: true), cell("Düzeltme", head: true), cell("İlham", head: true),
-                                cell("Giden token", head: true), cell("Gelen token", head: true)])
-        for (name, p) in [("Bu hafta", w), ("Bu ay", m)] {
+        usageGrid.addRow(with: [cell("", head: true), cell(L("Düzeltme"), head: true), cell(L("İlham"), head: true),
+                                cell(L("Giden token"), head: true), cell(L("Gelen token"), head: true)])
+        for (name, p) in [(L("Bu hafta"), w), (L("Bu ay"), m)] {
             usageGrid.addRow(with: [cell(name, faint: true), cell(KullanimOzeti.number(p.corrections)),
                                     cell(KullanimOzeti.number(p.inspirations)), cell(KullanimOzeti.number(p.input)),
                                     cell(KullanimOzeti.number(p.output))])
         }
         for c in 1..<5 { usageGrid.column(at: c).xPlacement = .trailing }
-        let usd = String(format: "%.2f", m.usd).replacingOccurrences(of: ".", with: ",")
-        usageNote.stringValue = "Bilgisayarındaki kullanım kaydından hesaplanır; internete bağlanılmaz. Bu ayın API fiyatıyla karşılığı yaklaşık \(usd) $ (bilgi amaçlı; aboneliğinle kullanıyorsan ayrıca ödenmez)."
+        let usd = String(format: "%.2f", locale: Dil.arayuz.locale, m.usd)
+        usageNote.stringValue = L("Bilgisayarındaki kullanım kaydından hesaplanır; internete bağlanılmaz. Bu ayın API fiyatıyla karşılığı yaklaşık %@ $ (bilgi amaçlı; aboneliğinle kullanıyorsan ayrıca ödenmez).", usd)
         relayout()
     }
 
@@ -1432,8 +1443,8 @@ final class AyarClaudeSekme: SettingsPane {
         let a = NSAlert()
         a.messageText = q
         a.informativeText = title
-        a.addButton(withTitle: "Sil")
-        a.addButton(withTitle: "Vazgeç")
+        a.addButton(withTitle: L("Sil"))
+        a.addButton(withTitle: L("Vazgeç"))
         a.beginSheetModal(for: w) { [weak self] r in
             guard r == .alertFirstButtonReturn else { return }
             list.fadeRow(i) {
@@ -1492,7 +1503,7 @@ final class AyarSesSekme: SettingsPane {
     private var bell: NSSwitch!
 
     override func build() {
-        section("Tuş sesi")
+        section(L("Tuş sesi"))
         let box = AyarKutu(spacing: 2)
         func addRow(_ id: String, _ title: String) {
             let r = AyarSesSatiri(id: id, title: title, width: Self.boxWidth)
@@ -1500,13 +1511,13 @@ final class AyarSesSekme: SettingsPane {
             rows.append(r)
             box.add(r)
         }
-        addRow(KeySound.off, "Kapalı — sessiz yazış")
+        addRow(KeySound.off, L("Kapalı — sessiz yazış"))
         // Paketler türlerine göre: mekanik, daktilo, yumuşak.
         for c in KeySound.Category.allCases {
             let packs = KeySound.packs(in: c)
             guard !packs.isEmpty else { continue }
             if let last = box.stack.arrangedSubviews.last { box.stack.setCustomSpacing(12, after: last) }
-            let l = NSTextField(labelWithString: c.rawValue)
+            let l = NSTextField(labelWithString: L(c.rawValue))
             l.font = .systemFont(ofSize: 11, weight: .medium)
             l.textColor = Theme.faint
             box.add(l)
@@ -1515,24 +1526,24 @@ final class AyarSesSekme: SettingsPane {
         }
         add(box)
 
-        section("Ses düzeyi")
+        section(L("Ses düzeyi"))
         volume.segmentCount = KeySound.volumes.count
-        for (i, v) in KeySound.volumes.enumerated() { volume.setLabel(v.0, forSegment: i) }
+        for (i, v) in KeySound.volumes.enumerated() { volume.setLabel(L(v.0), forSegment: i) }
         volume.trackingMode = .selectOne
         volume.target = self
         volume.action = #selector(volumeChanged)
-        add(AyarUI.row([volume, AyarUI.button("Dinle", self, #selector(listen))], spacing: 14))
-        let (ur, usw) = AyarUI.switchRow("Her tuşta aynı ses", "Harf, boşluk, Enter ve silme aynı tek sesi çıkarır; bırakma sesi yoktur.",
+        add(AyarUI.row([volume, AyarUI.button(L("Dinle"), self, #selector(listen))], spacing: 14))
+        let (ur, usw) = AyarUI.switchRow(L("Her tuşta aynı ses"), L("Harf, boşluk, Enter ve silme aynı tek sesi çıkarır; bırakma sesi yoktur."),
                                          on: KeySound.shared.uniform, tag: 0, target: self, action: #selector(toggleUniform(_:)))
         uniformSwitch = usw
         add(AyarKutu([ur]))
 
-        section("İleri mod sesleri")
+        section(L("İleri mod sesleri"))
         let info = AyarOzellikSekme.info(.sayoZili)
         let (r, sw) = AyarUI.switchRow(info.0, info.1, on: Feature.sayoZili.isOn, tag: 0, target: self, action: #selector(toggleBell(_:)))
         bell = sw
-        add(AyarKutu([r, AyarUI.note("Zil yerelde üretilir ve tuş sesi düzeyine uyar; tuş sesi “Kapalı”yken o da susar.")]))
-        add(AyarUI.note("Tuş sesleri gerçek mekanik klavye kayıtlarıdır (Mechvibes, MIT lisansı).", width: Self.contentWidth))
+        add(AyarKutu([r, AyarUI.note(L("Zil yerelde üretilir ve tuş sesi düzeyine uyar; tuş sesi “Kapalı”yken o da susar."))]))
+        add(AyarUI.note(L("Tuş sesleri gerçek mekanik klavye kayıtlarıdır (Mechvibes, MIT lisansı)."), width: Self.contentWidth))
     }
 
     override func refresh() {
@@ -1578,29 +1589,29 @@ final class AyarOzellikSekme: SettingsPane {
     /// Ayarlarda görünen kısa ad ve tek satırlık açıklama.
     static func info(_ f: Feature) -> (String, String) {
         switch f {
-        case .dokunma: return ("Dokunma sözlüğü", "fn Z ile geri aldığın bir düzeltmeyi Claude bir daha yapmaz.")
-        case .hizliNot: return ("Hızlı notlar", "⟦x⟧ son kelimeyi, ⟦xx⟧ son cümleyi, ⟦p⟧ paragrafı siler; ⟦?⟧ “buraya dön” işareti bırakır.")
-        case .turEsigi: return ("Akıllı tur", "Yeterince yeni metin birikmeden düzeltme turu başlamaz; daha az token gider.")
-        case .ilhamOnbellek: return ("İlham önbelleği", "Metin pek değişmediyse aynı ilhamı yeniden istemek yerine hatırlar.")
-        case .iskelet: return ("İskelet", "fn O: paragrafların ilk cümleleri ve uzunlukları, ters bir taslak gibi.")
-        case .okurGozu: return ("Okur Gözü", "fn R: yazıyı salt okunur, başka bir yazı tipiyle okursun; not bırakabilirsin.")
-        case .sesliOkuma: return ("Sesli okuma", "fn B: yazıyı Türkçe bir sesle okur; okunan cümle hafifçe belirir.")
-        case .yanki: return ("Yankı haritası", "Okur Gözü'nde yakın aralıkta tekrar eden kelimelerin altı soluk çizilir.")
-        case .kesikler: return ("Kesikler defteri", "Uzun silmeler kaybolmaz; Kesikler Defteri'nden geri alırsın.")
-        case .yarinSatiri: return ("Yarın satırı", "Kapanırken “Yarın nereden devam edeceksin?” diye tek satır sorar.")
-        case .esik: return ("Eşik", "Açılışta metinden önce bismillah ve dünkü satır belirir, sonra sessizce çekilir.")
-        case .temmet: return ("Temmet", "Yazıyı Bitir, sona tarihli ve kelime sayılı sakin bir bitiş satırı ekler.")
-        case .sayoZili: return ("Satır sonu zili", "İleri modda satır sonu zili ve şaryo sesi.")
-        case .yaprak: return ("Yaprak", "İleri modda her 250 kelimede kâğıt kayar; sayfa hissi verir.")
-        case .vakitIsigi: return ("Vakit ışığı", "Kâğıdın rengi gün boyu seherden yatsıya çok hafifçe kayar.")
-        case .murekkepIzi: return ("Mürekkep izi", "Kenar çubuğunda son üç haftanın suluboya lekeleri; sayı ve seri yok.")
+        case .dokunma: return (L("Dokunma sözlüğü"), L("fn Z ile geri aldığın bir düzeltmeyi Claude bir daha yapmaz."))
+        case .hizliNot: return (L("Hızlı notlar"), L("⟦x⟧ son kelimeyi, ⟦xx⟧ son cümleyi, ⟦p⟧ paragrafı siler; ⟦?⟧ “buraya dön” işareti bırakır."))
+        case .turEsigi: return (L("Akıllı tur"), L("Yeterince yeni metin birikmeden düzeltme turu başlamaz; daha az token gider."))
+        case .ilhamOnbellek: return (L("İlham önbelleği"), L("Metin pek değişmediyse aynı ilhamı yeniden istemek yerine hatırlar."))
+        case .iskelet: return (L("İskelet"), L("fn O: paragrafların ilk cümleleri ve uzunlukları, ters bir taslak gibi."))
+        case .okurGozu: return (L("Okur Gözü"), L("fn R: yazıyı salt okunur, başka bir yazı tipiyle okursun; not bırakabilirsin."))
+        case .sesliOkuma: return (L("Sesli okuma"), L("fn B: yazıyı Türkçe bir sesle okur; okunan cümle hafifçe belirir."))
+        case .yanki: return (L("Yankı haritası"), L("Okur Gözü'nde yakın aralıkta tekrar eden kelimelerin altı soluk çizilir."))
+        case .kesikler: return (L("Kesikler defteri"), L("Uzun silmeler kaybolmaz; Kesikler Defteri'nden geri alırsın."))
+        case .yarinSatiri: return (L("Yarın satırı"), L("Kapanırken “Yarın nereden devam edeceksin?” diye tek satır sorar."))
+        case .esik: return (L("Eşik"), L("Açılışta metinden önce bismillah ve dünkü satır belirir, sonra sessizce çekilir."))
+        case .temmet: return (L("Temmet"), L("Yazıyı Bitir, sona tarihli ve kelime sayılı sakin bir bitiş satırı ekler."))
+        case .sayoZili: return (L("Satır sonu zili"), L("İleri modda satır sonu zili ve şaryo sesi."))
+        case .yaprak: return (L("Yaprak"), L("İleri modda her 250 kelimede kâğıt kayar; sayfa hissi verir."))
+        case .vakitIsigi: return (L("Vakit ışığı"), L("Kâğıdın rengi gün boyu seherden yatsıya çok hafifçe kayar."))
+        case .murekkepIzi: return (L("Mürekkep izi"), L("Kenar çubuğunda son üç haftanın suluboya lekeleri; sayı ve seri yok."))
         @unknown default: return (f.title, "")
         }
     }
 
     override func build() {
-        section("Paketler")
-        add(AyarUI.note("Kişisel tercihe bağlı öğe grupları; hiçbiri zorunlu değil.", width: Self.contentWidth))
+        section(L("Paketler"))
+        add(AyarUI.note(L("Kişisel tercihe bağlı öğe grupları; hiçbiri zorunlu değil."), width: Self.contentWidth))
         let pbox = AyarKutu(spacing: 12)
         for p in Paket.allCases {
             let (r, sw) = AyarUI.switchRow(p.title, p.detail, on: p.isOn, tag: Paket.allCases.firstIndex(of: p) ?? 0,
@@ -1609,7 +1620,7 @@ final class AyarOzellikSekme: SettingsPane {
             pbox.add(r)
         }
         add(pbox)
-        add(AyarUI.note("Kapattığın özellik sessizce geri çekilir.", width: Self.contentWidth))
+        add(AyarUI.note(L("Kapattığın özellik sessizce geri çekilir."), width: Self.contentWidth))
         for (g, list) in Feature.groups {
             section(g)
             let box = AyarKutu(spacing: 12)
@@ -1671,39 +1682,39 @@ final class AyarTus: NSView {
 final class AyarKisayolSekme: SettingsPane {
     /// Tuşlar boşlukla ayrılır ("fn S", "⌘ ⇧ G"); "·" iki ayrı kısayolu ayırır.
     static let groups: [(String, [(String, String)])] = [
-        ("Yazarken (fn)", [
-            ("fn S", "Şimdi düzelt: yeni yazılanı Claude'a gönder ve kaydet"),
-            ("fn I", "İlham ver (Okur Gözü'nde: editörün sorusu)"),
-            ("fn Z", "Claude'un son düzeltmesini geri al"),
-            ("fn D", "İleri mod / serbest mod"),
-            ("fn R", "Okur Gözü"),
-            ("fn T", "Odak: tam ekran ve Rahatsız Etme"),
-            ("fn O", "İskelet"),
-            ("fn B", "Sesli oku (boşluk duraklatır)"),
-            ("esc", "Kartı kapat, sesli okumayı durdur"),
+        (L("Yazarken (fn)"), [
+            ("fn S", L("Şimdi düzelt: yeni yazılanı Claude'a gönder ve kaydet")),
+            ("fn I", L("İlham ver (Okur Gözü'nde: editörün sorusu)")),
+            ("fn Z", L("Claude'un son düzeltmesini geri al")),
+            ("fn D", L("İleri mod / serbest mod")),
+            ("fn R", L("Okur Gözü")),
+            ("fn T", L("Odak: tam ekran ve Rahatsız Etme")),
+            ("fn O", L("İskelet")),
+            ("fn B", L("Sesli oku (boşluk duraklatır)")),
+            ("esc", L("Kartı kapat, sesli okumayı durdur")),
         ]),
-        ("İleri mod ve notlar", [
-            ("⌫", "İleri modda: ⟦ not aç; bir daha ⌫: notu kapat ⟧"),
-            ("⟦x⟧ · ⟦xx⟧", "Son kelimeyi · son cümleyi sil"),
-            ("⟦p⟧", "Son paragrafı sil"),
-            ("⟦?⟧", "“Buraya dön” işareti (Claude'a gitmez)"),
+        (L("İleri mod ve notlar"), [
+            ("⌫", L("İleri modda: ⟦ not aç; bir daha ⌫: notu kapat ⟧")),
+            ("⟦x⟧ · ⟦xx⟧", L("Son kelimeyi · son cümleyi sil")),
+            ("⟦p⟧", L("Son paragrafı sil")),
+            ("⟦?⟧", L("“Buraya dön” işareti (Claude'a gitmez)")),
         ]),
-        ("Dosya ve düzen", [
-            ("⌘ N", "Yeni yazı"),
-            ("⇧ ⌘ E", "Dışa aktar (txt, md, PDF)"),
-            ("⌘ P", "Yazdır"),
-            ("⌘ W", "Pencereyi kapat"),
-            ("⌘ F", "Bul"),
-            ("⌘ G · ⇧ ⌘ G", "Sonrakini · öncekini bul"),
-            ("⌘ E", "Seçimi bulmak için kullan"),
+        (L("Dosya ve düzen"), [
+            ("⌘ N", L("Yeni yazı")),
+            ("⇧ ⌘ E", L("Dışa aktar (txt, md, PDF)")),
+            ("⌘ P", L("Yazdır")),
+            ("⌘ W", L("Pencereyi kapat")),
+            ("⌘ F", L("Bul")),
+            ("⌘ G · ⇧ ⌘ G", L("Sonrakini · öncekini bul")),
+            ("⌘ E", L("Seçimi bulmak için kullan")),
         ]),
-        ("Görünüm ve uygulama", [
-            ("⌘ + · ⌘ - · ⌘ 0", "Büyüt · küçült · gerçek boyut"),
-            ("⌃ ⌘ S", "Kenar çubuğu"),
-            ("⌃ ⌘ F", "Tam ekran"),
-            ("⌘ ,", "Ayarlar"),
-            ("⌘ ?", "Sagitta Kılavuzu"),
-            ("⌘ Q", "Çık (yazılar kaydedilir, son düzeltme yapılır)"),
+        (L("Görünüm ve uygulama"), [
+            ("⌘ + · ⌘ - · ⌘ 0", L("Büyüt · küçült · gerçek boyut")),
+            ("⌃ ⌘ S", L("Kenar çubuğu")),
+            ("⌃ ⌘ F", L("Tam ekran")),
+            ("⌘ ,", L("Ayarlar")),
+            ("⌘ ?", L("Sagitta Kılavuzu")),
+            ("⌘ Q", L("Çık (yazılar kaydedilir, son düzeltme yapılır)")),
         ]),
     ]
 
@@ -1740,11 +1751,11 @@ final class AyarKisayolSekme: SettingsPane {
             add(AyarKutu([grid]))
         }
 
-        section("🌐 fn tuşu")
+        section(L("🌐 fn tuşu"))
         add(AyarKutu([
-            AyarUI.text("fn kısayollarının rahat çalışması için Sistem Ayarları → Klavye'de “🌐 tuşuna basınca” seçeneğini “Hiçbir şey yapma” yap. Yoksa fn'ye her basışta emoji paneli ya da dikte açılabilir."),
-            AyarUI.row([AyarUI.button("Klavye Ayarlarını Aç", self, #selector(openKeyboard))]),
-            AyarUI.note("Kısayollar bu sürümde değiştirilemez."),
+            AyarUI.text(L("fn kısayollarının rahat çalışması için Sistem Ayarları → Klavye'de “🌐 tuşuna basınca” seçeneğini “Hiçbir şey yapma” yap. Yoksa fn'ye her basışta emoji paneli ya da dikte açılabilir.")),
+            AyarUI.row([AyarUI.button(L("Klavye Ayarlarını Aç"), self, #selector(openKeyboard))]),
+            AyarUI.note(L("Kısayollar bu sürümde değiştirilemez.")),
         ]))
     }
 

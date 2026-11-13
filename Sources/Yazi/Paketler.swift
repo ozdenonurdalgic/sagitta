@@ -9,13 +9,13 @@ enum Paket: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .dini: return "Dinî paket"
+        case .dini: return L("Dinî paket")
         }
     }
 
     var detail: String {
         switch self {
-        case .dini: return "Yeni yazılar bismillah ile açılır; inşallah, selamün aleyküm gibi kalıplar doğru yazılır, /sav, /ra gibi kısaltmalar açılır; bitiş satırında hicri tarih yer alır."
+        case .dini: return L("Yeni yazılar bismillah ile açılır; inşallah, selamün aleyküm gibi kalıplar doğru yazılır, /sav, /ra gibi kısaltmalar açılır; bitiş satırında hicri tarih yer alır.")
         }
     }
 

@@ -8,7 +8,7 @@ enum Export {
         case txt, md, pdf
         var title: String {
             switch self {
-            case .txt: return "Düz metin (.txt)"
+            case .txt: return L("Düz metin (.txt)")
             case .md: return "Markdown (.md)"
             case .pdf: return "PDF"
             }
@@ -113,12 +113,12 @@ enum Export {
 private final class ExportAccessory: NSObject {
     let view: NSView
     let popup = NSPopUpButton()
-    let strip = NSButton(checkboxWithTitle: "Notları ve ⟦?⟧ işaretlerini çıkar", target: nil, action: nil)
+    let strip = NSButton(checkboxWithTitle: L("Notları ve ⟦?⟧ işaretlerini çıkar"), target: nil, action: nil)
     weak var panel: NSSavePanel?
 
     init(panel: NSSavePanel) {
         self.panel = panel
-        let label = NSTextField(labelWithString: "Biçim:")
+        let label = NSTextField(labelWithString: L("Biçim:"))
         for f in Export.Format.allCases { popup.addItem(withTitle: f.title) }
         popup.selectItem(at: Export.lastFormat.rawValue)
         strip.state = Export.stripNotes ? .on : .off
@@ -151,9 +151,9 @@ extension EditorController {
         guard let s = current, let w = window else { return }
         flushSave(s)
         let panel = NSSavePanel()
-        panel.title = "Dışa Aktar"
-        panel.prompt = "Dışa Aktar"
-        panel.message = "Yazının bir kopyası kaydedilir; asıl yazı yerinde kalır."
+        panel.title = L("Dışa Aktar")
+        panel.prompt = L("Dışa Aktar")
+        panel.message = L("Yazının bir kopyası kaydedilir; asıl yazı yerinde kalır.")
         panel.canCreateDirectories = true
         panel.isExtensionHidden = false
         let name = SidebarController.title(of: s.url)
@@ -189,12 +189,12 @@ extension EditorController {
                 op.jobTitle = SidebarController.title(of: s.url)
                 guard op.run() else { throw CocoaError(.fileWriteUnknown) }
             }
-            status.show("dışa aktarıldı: \(url.lastPathComponent)", for: 3)
+            status.show(L("dışa aktarıldı: %@", url.lastPathComponent), for: 3)
         } catch {
             let a = NSAlert()
-            a.messageText = "Dışa aktarılamadı"
+            a.messageText = L("Dışa aktarılamadı")
             a.informativeText = error.localizedDescription
-            a.addButton(withTitle: "Tamam")
+            a.addButton(withTitle: L("Tamam"))
             if let w = window { a.beginSheetModal(for: w) } else { a.runModal() }
         }
     }

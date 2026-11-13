@@ -5,6 +5,8 @@ let package = Package(
     name: "Yazi",
     platforms: [.macOS(.v14)],
     targets: [
-        .executableTarget(name: "Yazi", path: "Sources/Yazi")
+        // FoundationModels macOS 26+; eski sürümlerde açılabilsin diye zayıf bağlanır.
+        .executableTarget(name: "Yazi", path: "Sources/Yazi",
+                          linkerSettings: [.unsafeFlags(["-Xlinker", "-weak_framework", "-Xlinker", "FoundationModels"])])
     ]
 )

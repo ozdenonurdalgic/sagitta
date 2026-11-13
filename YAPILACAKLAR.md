@@ -63,6 +63,11 @@ Hepsi tokensiz, Yazı → Özellikler'den tek tek kapanır. Kod: Ritual.swift (+
   "tekrarlanan aramalara izin ver" kapalı olsun.
 
 ## Sonra (kenarda duranlar)
+- STEREOGRAM (kullanıcı, 13 Kasım — "aklımızda tutalım"): "Derinlik" adlı yeni zemin: şaşı bakışla (cross-eye, yan yana
+  iki kopya) derinleşen yavaş parçacıklar (yıldız/ateşböceği/kar); ZeminCizim.swift'te her parçacığa derinlik, iki kopyada
+  yatay kaydırma. Varsayılan kapalı, yoğunluk ayarlı; metin hep düz kalır (okunurluk, İleri mod akışı). İsteğe bağlı
+  "mola kartı": otostereogram (Magic Eye) içinden Sagitta oku yükselir. Uyarılar: göz yorgunluğu (sürekli açık olmasın),
+  herkes göremez (süs olarak kalır). Çeviri turundan sonra.
 - WINDOWS SÜRÜMÜ (kullanıcı istedi, 12 Kasım): mac 1.0 bitip denendikten sonra ayrı proje. Öneri: Tauri + CodeMirror 6
   (küçük, CSS ile yumuşak geçişler, ileride mac/Linux da). Taşınacak: düzeltme hattı, notlar/kurallar, diff, claude -p.
   Farklar: fn yok → Ctrl+Alt kısayolları; Odaklanma Yardımı. Açık soru: Windows makinesi mi, GitHub Actions mı?

@@ -1331,7 +1331,7 @@ final class AyarClaudeSekme: SettingsPane {
         section("Kurallar")
         rules.onDelete = { [weak self] i in guard let self else { return }; self.confirmDelete(self.rules, i, "Bu kural silinsin mi?", (Rules.all.indices.contains(i) ? Rules.all[i].title : nil)) { Rules.remove(at: i) } }
         add(AyarKutu([rules, phrasesNote,
-                       AyarUI.note("Yeni kural: daktiloda ⌫ ile bir not aç ve “kural: /sy yazınca Saygılarımla” yaz.")]))
+                       AyarUI.note("Yeni kural: İleri modda ⌫ ile bir not aç ve “kural: /sy yazınca Saygılarımla” yaz.")]))
 
         section("Dokunma sözlüğü")
         touches.onDelete = { [weak self] i in guard let self else { return }; self.confirmDelete(self.touches, i, "Sözlükten silinsin mi?", (Touch.all.indices.contains(i) ? Touch.all[i].title : nil)) { Touch.remove(at: i) } }
@@ -1497,7 +1497,7 @@ final class AyarSesSekme: SettingsPane {
         uniformSwitch = usw
         add(AyarKutu([ur]))
 
-        section("Daktilo sesleri")
+        section("İleri mod sesleri")
         let info = AyarOzellikSekme.info(.sayoZili)
         let (r, sw) = AyarUI.switchRow(info.0, info.1, on: Feature.sayoZili.isOn, tag: 0, target: self, action: #selector(toggleBell(_:)))
         bell = sw
@@ -1560,8 +1560,8 @@ final class AyarOzellikSekme: SettingsPane {
         case .yarinSatiri: return ("Yarın satırı", "Kapanırken “Yarın nereden devam edeceksin?” diye tek satır sorar.")
         case .esik: return ("Eşik", "Açılışta metinden önce bismillah ve dünkü satır belirir, sonra sessizce çekilir.")
         case .temmet: return ("Temmet", "Yazıyı Bitir, sona tarihli ve kelime sayılı sakin bir bitiş satırı ekler.")
-        case .sayoZili: return ("Daktilo zili", "Daktilo modunda satır sonu zili ve şaryo sesi.")
-        case .yaprak: return ("Yaprak", "Daktiloda her 250 kelimede kâğıt kayar; sayfa hissi verir.")
+        case .sayoZili: return ("Satır sonu zili", "İleri modda satır sonu zili ve şaryo sesi.")
+        case .yaprak: return ("Yaprak", "İleri modda her 250 kelimede kâğıt kayar; sayfa hissi verir.")
         case .vakitIsigi: return ("Vakit ışığı", "Kâğıdın rengi gün boyu seherden yatsıya çok hafifçe kayar.")
         case .murekkepIzi: return ("Mürekkep izi", "Kenar çubuğunda son üç haftanın suluboya lekeleri; sayı ve seri yok.")
         @unknown default: return (f.title, "")
@@ -1645,15 +1645,15 @@ final class AyarKisayolSekme: SettingsPane {
             ("fn S", "Şimdi düzelt: yeni yazılanı Claude'a gönder ve kaydet"),
             ("fn I", "İlham ver (Okur Gözü'nde: editörün sorusu)"),
             ("fn Z", "Claude'un son düzeltmesini geri al"),
-            ("fn D", "Daktilo modu: yalnızca ileri"),
+            ("fn D", "İleri mod / serbest mod"),
             ("fn R", "Okur Gözü"),
             ("fn T", "Odak: tam ekran ve Rahatsız Etme"),
             ("fn O", "İskelet"),
             ("fn B", "Sesli oku (boşluk duraklatır)"),
             ("esc", "Kartı kapat, sesli okumayı durdur"),
         ]),
-        ("Daktilo ve notlar", [
-            ("⌫", "Daktiloda: ⟦ not aç; bir daha ⌫: notu kapat ⟧"),
+        ("İleri mod ve notlar", [
+            ("⌫", "İleri modda: ⟦ not aç; bir daha ⌫: notu kapat ⟧"),
             ("⟦x⟧ · ⟦xx⟧", "Son kelimeyi · son cümleyi sil"),
             ("⟦p⟧", "Son paragrafı sil"),
             ("⟦?⟧", "“Buraya dön” işareti (Claude'a gitmez)"),

@@ -47,10 +47,10 @@ enum Kisayollar {
             Kisayol(tus: "fn T", ne: "Tam ekran ve Rahatsız Etme"),
             Kisayol(tus: "Esc", ne: "Kartı kapat"),
         ]),
-        ("Daktilo ve notlar", [
-            Kisayol(tus: "fn D", ne: "Daktilo modu (yalnızca ileri)"),
+        ("İleri mod ve notlar", [
+            Kisayol(tus: "fn D", ne: "İleri mod / serbest mod"),
             Kisayol(tus: "fn M", ne: "Müzik çal, yine fn M ile kapat"),
-            Kisayol(tus: "⌫", ne: "Daktiloda not aç, yine ⌫ ile kapat"),
+            Kisayol(tus: "⌫", ne: "İleri modda not aç, yine ⌫ ile kapat"),
             Kisayol(tus: "⟦x⟧", ne: "Son kelimeyi sil"),
             Kisayol(tus: "⟦xx⟧", ne: "Son cümleyi sil"),
             Kisayol(tus: "⟦p⟧", ne: "Burada yeni paragraf"),
@@ -536,7 +536,7 @@ final class KisayolPaneli: NSObject, NSWindowDelegate {
 
     private func icerikYap() -> NSView {
         let baslik = Pastel.etiket("Klavye kısayolları", font: Pastel.font(21))
-        let alt = Pastel.etiket("fn tuşunu basılı tut, harfe bas. Notlar daktiloda ⌫ ile açılıp kapanır.",
+        let alt = Pastel.etiket("fn tuşunu basılı tut, harfe bas. Notlar İleri modda ⌫ ile açılıp kapanır.",
                                 font: Pastel.ui(12), color: Theme.faint)
         let sol = Pastel.yigin(Kisayollar.sol.map(grup), spacing: 18)
         let sag = Pastel.yigin(Kisayollar.sag.map(grup), spacing: 18)

@@ -312,7 +312,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
         tv.delegate = self
         tv.typewriter = typewriter
         tv.onBackspace = { [weak self] in self?.toggleNote() }
-        tv.onBlocked = { [weak self] in self?.status.show("daktiloda yapıştırma yok, elle yaz") }
+        tv.onBlocked = { [weak self] in self?.status.show("İleri modda yapıştırma yok, elle yaz · fn D serbest") }
         textView = tv
 
         scroll.documentView = tv
@@ -548,10 +548,10 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
         textView.typewriter = typewriter
         if typewriter {
             placeCursorAtEnd()
-            status.show("daktilo: yalnızca ileri · ⌫ not açar, ⌫ kapatır", for: 4)
+            status.show("İleri mod: yalnızca ileri · ⌫ not açar, ⌫ kapatır", for: 4)
         } else {
             if let s = current, Notes.scan(s.storage.string as NSString).open != nil { appendMarker(Notes.close, to: s) }
-            status.show("daktilo kapandı")
+            status.show("serbest mod · fn D ile akışa dön")
         }
     }
 

@@ -70,7 +70,7 @@ final class TanitimTuru: NSObject {
         ed.card.hide()
         if ed.readerActive { ed.leaveReader() }
         daktiloOnce = ed.typewriter
-        if ed.typewriter { ed.toggleTypewriter() }
+        if !ed.typewriter { ed.toggleTypewriter() }   // tur İleri modda başlar
         editor = ed
         oncekiURL = ed.current?.url
         dokunmaOnce = Touch.all
@@ -167,21 +167,21 @@ final class TanitimTuru: NSObject {
         var a: [Adim] = []
         a.append(Adim(
             baslik: "Tanıtım turu",
-            metin: "Bu turu senin için açtığım deneme yazısında yapacağız: “\(denemeBasligi)”. Gerçek yazılarına dokunmaz. Her adımda söylediğimi yap; ben kendiliğimden ilerlerim. Atla ile geçebilir, Esc ile turu bitirebilirsin.",
+            metin: "Burada geriye bakmak yok. Yazı, hayat gibi, yalnızca ileri akar: hatalar o an değil, sonra düzelir; sen akışta kalırsın, arkanı sessizce toparlayan biri var. Turu senin için açtığım deneme yazısında yapacağız: “\(denemeBasligi)”. Gerçek yazılarına dokunmaz. Atla ile geçebilir, Esc ile bitirebilirsin.",
             ipucu: { _ in "hazır olunca" },
             eylem: ("Başlayalım", { $0.sonraki() })))
 
         a.append(Adim(
-            baslik: "Harfleri düşünmeden yaz",
-            metin: "Yazım hatalarına aldırmadan şu cümleyi olduğu gibi yaz:\n\nBugun cok guzel bir gun.",
+            baslik: "Geriye bakma",
+            metin: "İleri moddasın: imleç hep sonda, silmek yok. Hatalarından korkma, durup düzeltme. Şu cümleyi hatalarıyla, olduğu gibi yaz:\n\nBugun cok guzel bir gun.",
             ipucu: { _ in "yazmanı bekliyorum…" },
             kosul: { t in EditorController.fold(t.metin).contains("bugun cok guzel bir gun") },
-            tamam: { _ in "tamam. Şimdi düzeltelim." },
+            tamam: { _ in "akışta kaldın. Hatalar arkada kaldı; onlar senin işin değil." },
             bekle: 1.4))
 
         a.append(Adim(
-            baslik: "fn S · şimdi düzelt",
-            metin: "fn tuşunu basılı tut ve S'ye bas. Claude yalnızca yeni yazdığına bakar: yanlış harfler söner, doğrusu adaçayı renginde belirip yavaşça mürekkebe döner. Yazı bunu beş dakikada bir kendiliğinden de yapar.",
+            baslik: "Arkanı toparlayan biri",
+            metin: "Sen ileri yazarken Claude arkanda yürür: birkaç dakikada bir yeni yazdığına bakar, yanlış harfler söner, doğrusu adaçayı renginde belirip mürekkebe döner. Beklemek istemezsen fn tuşunu basılı tut ve S'ye bas.",
             ipucu: { t in
                 guard t.basildi(.fnS) != nil else { return "fn S bekleniyor…" }
                 if let s = t.oturum, s.busy, let d = t.basildi(.fnS), Date().timeIntervalSince(d) > 60 {
@@ -210,6 +210,43 @@ final class TanitimTuru: NSObject {
             bekle: 2.6))
 
         a.append(Adim(
+            baslik: "⌫ geri götürmez",
+            metin: "Bir şeyi değiştirmek istersen geri dönmezsin: ⌫ bir not açar, not da ileride işlenir. Bir kelime daha yaz, sonra ⌫, içine x yaz, yine ⌫. ⟦x⟧ son kelimeyi siler; ⟦xx⟧ son cümleyi, ⟦p⟧ paragrafı. “mavi yerine lacivert” gibi notları Claude anlar.",
+            ipucu: { t in
+                Notes.scan(t.metin as NSString).open != nil ? "notu yaz, ⌫ ile kapat" : "⌫ ile bir not aç"
+            },
+            kosul: { t in t.editor?.typewriter == true && !Notes.scan(t.metin as NSString).closed.isEmpty },
+            tamam: { _ in "not bıraktın ve yoluna devam ettin." },
+            bekle: 1.4))
+
+        a.append(Adim(
+            baslik: "Not da arkada hallolur",
+            metin: "Notlar da düzeltmelerle birlikte, sen yazmaya devam ederken işlenir. Şimdi görmek için fn S. Bir not “kural: …” diye başlarsa kalıcı bir kural olur.",
+            ipucu: { t in t.basildi(.fnS) == nil ? "fn S bekleniyor…" : "işleniyor…" },
+            kosul: { t in
+                guard t.basildi(.fnS) != nil, let s = t.oturum, !s.busy else { return false }
+                return Notes.scan(t.metin as NSString).closed.isEmpty
+            },
+            tamam: { _ in "not yerini buldu. ⟦?⟧ yazarsan “buraya dön” işareti olarak kalır." },
+            bekle: 2.6))
+
+        a.append(Adim(
+            baslik: "fn D · serbest mod",
+            metin: "Bazen gerçekten geri dönmek gerekir: fn D serbest moda geçer; imleç, silme, ⌘Z gelir. Dene: fn D.",
+            ipucu: { _ in "fn D bekleniyor…" },
+            kosul: { t in t.editor?.typewriter == false },
+            tamam: { _ in "serbest moddasın." },
+            bekle: 1.6))
+
+        a.append(Adim(
+            baslik: "Akışa dön",
+            metin: "İşin bitince yine fn D: İleri moda, akışa dönersin. Sagitta hep İleri modda açılır.",
+            ipucu: { _ in "fn D bekleniyor…" },
+            kosul: { t in t.editor?.typewriter == true },
+            tamam: { _ in "yine ileri." },
+            bekle: 1.6))
+
+        a.append(Adim(
             baslik: "fn I · ilham",
             metin: "Takıldığında fn I: Claude metnini okur ve kısa bir ilham verir; bir gözlem, birkaç soru. Asla senin yerine yazmaz. Kart Esc ya da tıklamayla kapanır.",
             ipucu: { t in t.basildi(.fnI) == nil ? "fn I bekleniyor…" : "ilham geliyor…" },
@@ -221,26 +258,6 @@ final class TanitimTuru: NSObject {
             },
             tamam: { _ in Claude.executable == nil ? "Claude Code bağlı değil; ilham şimdilik gelmez." : "kartı okuyunca Esc ile kapatabilirsin." },
             bekle: 4.5))
-
-        a.append(Adim(
-            baslik: "fn D · daktilo modu",
-            metin: "fn D daktiloyu açar: yalnızca ileri yazılır, silmek yok. Bir şeyi düzeltmek istersen ⌫ bir not açar. Dene: fn D, sonra ⌫, içine x yaz, yine ⌫. ⟦x⟧ son kelimeyi siler; ⟦xx⟧ son cümleyi, ⟦p⟧ paragraf açar.",
-            ipucu: { t in
-                guard t.editor?.typewriter == true else { return "fn D bekleniyor…" }
-                let n = Notes.scan(t.metin as NSString)
-                return n.open != nil ? "notu yaz, ⌫ ile kapat" : "⌫ ile bir not aç"
-            },
-            kosul: { t in t.editor?.typewriter == true && !Notes.scan(t.metin as NSString).closed.isEmpty },
-            tamam: { _ in "not hazır." },
-            bekle: 1.4))
-
-        a.append(Adim(
-            baslik: "Notu işle, daktilodan çık",
-            metin: "Notlar fn S ile işlenir: ⟦x⟧ ⟦xx⟧ ⟦p⟧ hemen burada, öbür notlar (“mavi yerine lacivert” gibi) Claude ile. Bir not “kural: …” diye başlarsa kalıcı bir kural olur. Şimdi fn S'ye bas, sonra fn D ile daktilodan çık.",
-            ipucu: { t in t.editor?.typewriter == true ? (t.basildi(.fnS) == nil ? "fn S, sonra fn D…" : "fn D ile çık") : "" },
-            kosul: { t in t.editor?.typewriter == false },
-            tamam: { _ in "daktilo kapandı. ⟦?⟧ yazarsan “buraya dön” işareti olarak kalır." },
-            bekle: 2.8))
 
         if Feature.iskelet.isOn { a.append(Adim(
             baslik: "fn O · iskelet",

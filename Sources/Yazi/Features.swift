@@ -23,8 +23,8 @@ enum Feature: String, CaseIterable {
         case .yarinSatiri: return "Yarın için tek satır (kapanışta)"
         case .esik: return "Eşik (açılış ritüeli)"
         case .temmet: return "Temmet (bitiş satırı)"
-        case .sayoZili: return "Daktilo zili ve şaryo sesi"
-        case .yaprak: return "Yaprak (daktiloda sayfa hissi)"
+        case .sayoZili: return "Satır sonu zili ve şaryo sesi"
+        case .yaprak: return "Yaprak (İleri modda sayfa hissi)"
         case .vakitIsigi: return "Vakit ışığı (tema gün boyu kayar)"
         case .murekkepIzi: return "Mürekkep izi (kenar çubuğunda günlük leke)"
         }

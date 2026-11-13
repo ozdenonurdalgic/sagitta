@@ -9,6 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         UserDefaults.standard.register(defaults: [
             "NSDisabledDictationMenuItem": true,
             "NSDisabledCharacterPaletteMenuItem": true,
+            "daktilo": true,   // İleri mod varsayılan açık (anahtar eski adıyla kalır)
         ])
     }
 
@@ -146,7 +147,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             it.toolTip = "Silmek için tıkla"
         }
         menu.addItem(.separator())
-        let hint = menu.addItem(withTitle: "Yeni kural: daktiloda ⌫ ile not aç → “kural: /bs yazınca …”", action: nil, keyEquivalent: "")
+        let hint = menu.addItem(withTitle: "Yeni kural: İleri modda ⌫ ile not aç → “kural: /sy yazınca …”", action: nil, keyEquivalent: "")
         hint.isEnabled = false
         // Hazır kalıplar: silinemez, Özellikler'den kapatılır.
         menu.addItem(.separator())
@@ -425,7 +426,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             m.addItem(hinted("Düzeltmeyi Geri Al", "fn Z", #selector(EditorController.undoClaude(_:))))
             m.addItem(.separator())
             m.addItem(.sectionHeader(title: "Modlar"))
-            m.addItem(hinted("Daktilo", "fn D", #selector(EditorController.toggleTypewriter(_:))))
+            m.addItem(hinted("İleri Mod", "fn D", #selector(EditorController.toggleTypewriter(_:))))
             m.addItem(hinted("Okur Gözü", "fn R", #selector(EditorController.toggleReader(_:))))
             m.addItem(hinted("Odak: Tam Ekran ve Rahatsız Etme", "fn T", #selector(EditorController.toggleFocusMode(_:))))
             m.addItem(.separator())

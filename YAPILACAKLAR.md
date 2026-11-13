@@ -211,7 +211,10 @@ Sağlık uyarıları: seri sayacı yok; fren/ritüeller hiç zorunlu olmasın; y
 - FELSEFE (kullanıcı, 13 Kasım — ürün bununla yayılacak): geriye bakmak yok, yalnızca ileri yönlü bir akış, hayat gibi.
   Hatalar o an değil, ileride düzeltilir; akışta (flow) çalışmaya uygun. Arkanı sürekli toparlayan biri var (Claude).
   Tanıtım turu bunu GÖSTERMELİ; hoş geldin, KILAVUZ, README, Hakkında da bu dille. Entropinin oku → Sagitta.
-- DURUM: 1 (Paketler) BİTTİ: Paketler.swift, Ayarlar→Özellikler'in başında + menü, sihirbazda 'paketler' adımı, newDocument/Tutorial/Phrases/Temmet ('Son · ', hicrisiz) bağlı, KILAVUZ. Sıradaki: 2 İleri mod.
+- DURUM: 1 (Paketler) BİTTİ: Paketler.swift, Ayarlar→Özellikler'in başında + menü, sihirbazda 'paketler' adımı, newDocument/Tutorial/Phrases/Temmet ('Son · ', hicrisiz) bağlı, KILAVUZ. 
+  2 (İleri mod) KOD BİTTİ: 'daktilo' varsayılan true, görünen adlar İleri mod/serbest mod, tur felsefeyle yeniden kuruldu
+  (Geriye bakma → Arkanı toparlayan biri → fn Z → ⌫ geri götürmez → Not da arkada hallolur → fn D serbest → Akışa dön → fn I …).
+  Belgelerdeki 'daktilo' 3. adımdaki belge yeniden yazımında. Sıradaki: 3 ad/logo + belgeler felsefe diliyle.
 
 ## MÜZİK — yeniden yapıldı (12 Kasım, ana oturum devraldı, Fable kullanılmadı)
 - main'de, derlendi, testler geçti; KURULDU (12 Kasım, kullanıcı kurdu), henüz dinlenmedi. Ayrıntı: Resources/Muzik/DURUM.md.

@@ -63,6 +63,8 @@ Hepsi tokensiz, Yazı → Özellikler'den tek tek kapanır. Kod: Ritual.swift (+
   "tekrarlanan aramalara izin ver" kapalı olsun.
 
 ## Sonra (kenarda duranlar)
+- YAZARLIK GELENEĞİ (kullanıcı, 13 Kasım — aklımızda): Docs/tasarim/yazarlik-gelenegi.md. Fikirler: koşu modu, "evet, ve" ilhamı,
+  diyalog modu, "önce yaz, sonra oku" anlatımı, tanıtımda Goldberg/TK/doğaçlama kökleri; dilde "geri dönmek sonra".
 - STEREOGRAM (kullanıcı, 13 Kasım — "aklımızda tutalım"): "Derinlik" adlı yeni zemin: şaşı bakışla (cross-eye, yan yana
   iki kopya) derinleşen yavaş parçacıklar (yıldız/ateşböceği/kar); ZeminCizim.swift'te her parçacığa derinlik, iki kopyada
   yatay kaydırma. Varsayılan kapalı, yoğunluk ayarlı; metin hep düz kalır (okunurluk, İleri mod akışı). İsteğe bağlı

@@ -235,7 +235,7 @@ Sağlık uyarıları: seri sayacı yok; fren/ritüeller hiç zorunlu olmasın; y
   B = Onboarding/Tutorial/Reading/Ritual/Takvim/Murekkep/Zemin*/Theme/KeySound/Muzik*/Pastel/Tween/Fonts/Zil/Rules/Touch/
   QuickNotes/Notes/ReadingLogic/Markdown; C = belgeler (Resources/Docs/en, az) + Help.swift + Claude AZ/EN promptları.
   Her ajan çevirilerini Resources/Lang/parts/<A|B|C>.<az|en>.json'a yazar; birleştirme ana oturumda.
-- AJANLAR BAŞLATILDI (13 Kasım). A BİRLEŞTİ (f5ab4d9, 306 metin). Yarıda kalırlarsa: `git worktree list`, her worktree'de `git status`/`git log`, bitmişse commit et.
+- AJANLAR BAŞLATILDI (13 Kasım). A BİRLEŞTİ (f5ab4d9, 306 metin). C BİRLEŞTİ (ff0de88: Docs/en, Docs/az, Help, AZ/EN promptlar). Yarıda kalırlarsa: `git worktree list`, her worktree'de `git status`/`git log`, bitmişse commit et.
 - Sonra: birleştir (parts → az.json/en.json), derle, lang_check, kullanıcıya kurulum.
 
 ## MÜZİK — yeniden yapıldı (12 Kasım, ana oturum devraldı, Fable kullanılmadı)

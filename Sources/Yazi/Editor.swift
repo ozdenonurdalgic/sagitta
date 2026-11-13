@@ -543,7 +543,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
     // MARK: - Daktilo modu (fn+D)
 
     @objc func toggleTypewriter(_ sender: Any? = nil) {
-        if !typewriter { leaveReader() }   // Okur Gözü ile daktilo bir arada olmaz
+        if !typewriter { reading.ileriOnce = false; leaveReader() }   // Okur Gözü ile İleri mod bir arada olmaz
         typewriter.toggle()
         textView.typewriter = typewriter
         if typewriter {

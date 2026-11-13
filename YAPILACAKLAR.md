@@ -214,7 +214,13 @@ Sağlık uyarıları: seri sayacı yok; fren/ritüeller hiç zorunlu olmasın; y
 - DURUM: 1 (Paketler) BİTTİ: Paketler.swift, Ayarlar→Özellikler'in başında + menü, sihirbazda 'paketler' adımı, newDocument/Tutorial/Phrases/Temmet ('Son · ', hicrisiz) bağlı, KILAVUZ. 
   2 (İleri mod) KOD BİTTİ: 'daktilo' varsayılan true, görünen adlar İleri mod/serbest mod, tur felsefeyle yeniden kuruldu
   (Geriye bakma → Arkanı toparlayan biri → fn Z → ⌫ geri götürmez → Not da arkada hallolur → fn D serbest → Akışa dön → fn I …).
-  Belgelerdeki 'daktilo' 3. adımdaki belge yeniden yazımında. Sıradaki: 3 ad/logo + belgeler felsefe diliyle.
+  Belgelerdeki 'daktilo' 3. adımdaki belge yeniden yazımında. 
+  3 (Sagitta) BİTTİ: com.kemal.sagitta, build/Sagitta.app, ikili 'Sagitta', ok logosu (Resources/icon.swift → Sagitta.icns),
+  eski ayarlar main.swift eskiAyarlariTasi() ile bir kez taşınır, eski 'Yazı Odak' kestirmeleri Focus.legacy ile çalışır.
+  Belgeler: KILAVUZ'a 'Felsefe: yalnızca ileri', README, SURUM_NOTLARI 1.1, Hakkında 'Yalnızca ileri.'.
+  Okur Gözü'nden çıkınca İleri moda dönülür (ReadingState.ileriOnce). KURULMADI, ekranda denenmedi.
+  Kaynak klasör ~/Yazi, hedef adı Yazi, Sources/Yazi, ~/Yazilar ve .yazi/ BİLEREK aynı kaldı.
+  SONRAKİ: çeviri turu (AZ/EN, arayüz dili ≠ yazı dili, ajanlarla).
 
 ## MÜZİK — yeniden yapıldı (12 Kasım, ana oturum devraldı, Fable kullanılmadı)
 - main'de, derlendi, testler geçti; KURULDU (12 Kasım, kullanıcı kurdu), henüz dinlenmedi. Ayrıntı: Resources/Muzik/DURUM.md.

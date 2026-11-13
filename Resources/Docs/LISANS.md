@@ -5,11 +5,11 @@ gözden geçirilmeli; [E-posta], [Şehir] yer tutucuları doldurulmalıdır.
 Tüketici mevzuatı (6502 sayılı Kanun), KVKK ve satış platformunun koşullarıyla uyum ayrıca kontrol edilmelidir.
 -->
 
-# Yazı · Son Kullanıcı Lisans Sözleşmesi
+# Sagitta · Son Kullanıcı Lisans Sözleşmesi
 
 Sürüm 1.0
 
-Bu Son Kullanıcı Lisans Sözleşmesi (“Sözleşme”), Yazı yazılımını (“Yazılım”) edinen ya da kullanan gerçek kişi (“Kullanıcı”) ile Yazılım'ın geliştiricisi Özden Onur Dalgıç (“Geliştirici”) arasındadır. Yazılım'ı kurarak, açarak ya da kullanarak bu Sözleşme'yi okuduğunu ve kabul ettiğini beyan edersin. Kabul etmiyorsan Yazılım'ı kullanma ve cihazından kaldır.
+Bu Son Kullanıcı Lisans Sözleşmesi (“Sözleşme”), Sagitta yazılımını (“Yazılım”) edinen ya da kullanan gerçek kişi (“Kullanıcı”) ile Yazılım'ın geliştiricisi Özden Onur Dalgıç (“Geliştirici”) arasındadır. Yazılım'ı kurarak, açarak ya da kullanarak bu Sözleşme'yi okuduğunu ve kabul ettiğini beyan edersin. Kabul etmiyorsan Yazılım'ı kullanma ve cihazından kaldır.
 
 ## 1. Lisansın kapsamı
 
@@ -79,11 +79,11 @@ Sorular için: Özden Onur Dalgıç · [E-posta]
 
 ---
 
-# Yazı · End User License Agreement (English translation)
+# Sagitta · End User License Agreement (English translation)
 
 Version 1.0. This translation is provided for convenience; in case of conflict the Turkish text prevails.
 
-This End User License Agreement (“Agreement”) is between the individual who obtains or uses the Yazı software (“Software”, “you”) and its developer, Özden Onur Dalgıç (“Developer”). By installing, opening or using the Software you confirm that you have read and accept this Agreement. If you do not accept it, do not use the Software and remove it from your device.
+This End User License Agreement (“Agreement”) is between the individual who obtains or uses the Sagitta software (“Software”, “you”) and its developer, Özden Onur Dalgıç (“Developer”). By installing, opening or using the Software you confirm that you have read and accept this Agreement. If you do not accept it, do not use the Software and remove it from your device.
 
 ## 1. Scope of license
 

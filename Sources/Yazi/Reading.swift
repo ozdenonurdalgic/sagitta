@@ -11,6 +11,8 @@ final class ReadingState: NSObject, AVSpeechSynthesizerDelegate {
 
     // Okur Gözü
     var reader = false
+    /// Okur Gözü'ne girerken İleri mod açıktı: çıkınca akışa geri dönülür.
+    var ileriOnce = false
     /// Okur Gözü'nde açık notun ⟦ yeri ve yazılan son karakterin sonrası.
     var noteStart: Int?
     var noteEnd = 0
@@ -176,6 +178,7 @@ extension EditorController {
         r.modeToken += 1
         textView.reader = false
         Theme.readerFontTitle = nil
+        if r.ileriOnce { r.ileriOnce = false; toggleTypewriter() }
         // Eski yazı sönerken biçimi değişmesin; söndükten sonra gövde yazı tipine dönsün.
         Tween.after(0.4) { [weak self] in
             guard let self, !self.readerActive else { return }
@@ -271,8 +274,9 @@ extension EditorController {
 
     func enterReader() {
         guard let s = current else { return }
-        if typewriter { toggleTypewriter() }   // daktilo ile bir arada olmaz
         let r = reading
+        r.ileriOnce = typewriter
+        if typewriter { toggleTypewriter() }   // İleri mod ile bir arada olmaz; çıkışta geri gelir
         r.reader = true
         r.noteStart = nil
         r.modeToken += 1
@@ -301,6 +305,7 @@ extension EditorController {
         textView.reader = false
         clearEchoes()
         status.show("okur gözü kapandı")
+        if r.ileriOnce { r.ileriOnce = false; toggleTypewriter() }   // akışa dön
         Tween.fade(scroll, to: 0, duration: 0.35) { [self] in
             guard reading.modeToken == my else { return }
             Theme.readerFontTitle = nil

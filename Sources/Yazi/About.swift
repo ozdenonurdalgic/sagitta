@@ -64,7 +64,7 @@ final class AboutWindow: NSObject, NSWindowDelegate {
         version.textColor = Theme.faint
         version.isSelectable = true
 
-        let tagline = NSTextField(wrappingLabelWithString: "Türkçe yazanlar için sakin bir defter:\nsen yazarsın, gerisi sessizce yerine oturur.")
+        let tagline = NSTextField(wrappingLabelWithString: "Yalnızca ileri.\nSen yazarsın; arkanı sessizce toparlayan biri var.")
         tagline.alignment = .center
         tagline.font = NSFont(name: "IowanOldStyle-Roman", size: 14) ?? .systemFont(ofSize: 13)
         tagline.textColor = Theme.ink

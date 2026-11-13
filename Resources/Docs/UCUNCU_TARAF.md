@@ -1,6 +1,6 @@
 # Üçüncü Taraf Bileşenleri
 
-Yazı, aşağıdaki bileşenleri kendi lisanslarıyla birlikte kullanır. Teşekkürler.
+Sagitta, aşağıdaki bileşenleri kendi lisanslarıyla birlikte kullanır. Teşekkürler.
 
 ## Tuş sesleri: Mechvibes
 
@@ -30,7 +30,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-Daktilo zili ve şaryo sesi bir kayıt değildir; Yazı'nın içinde, çalışırken sentezlenir.
+Satır sonu zili ve şaryo sesi bir kayıt değildir; Sagitta'nın içinde, çalışırken sentezlenir.
 
 ## Eklenen ses paketleri
 
@@ -60,10 +60,10 @@ eşitlendi. Resmî depodaki 10 klavye paketinin hepsi var.
 Yeniden üretmek: paketleri `config.json` + ses dosyasıyla indirip `oggdec -o full.wav <ses>.ogg`, sonra
 `python3 -I scripts/slice_sounds.py <indirilenler> Resources/Sounds [paket ...]`.
 
-### Daktilo ve Yumuşak — Yazı'nın kendi sentezi
+### Daktilo ve Yumuşak — Sagitta'nın kendi sentezi
 
 Kayıt kullanılmadı; `scripts/synth_sounds.py` saf Python ile (süzülmüş gürültü, perdesi düşen sinüs, hafif
-metal tını) üretir. Tohumlu rastgelelik: her çalıştırmada aynı dosyalar. Telif Yazı'ya aittir; üçüncü
+metal tını) üretir. Tohumlu rastgelelik: her çalıştırmada aynı dosyalar. Telif Sagitta'ya aittir; üçüncü
 taraf lisansı yoktur.
 
 | Kimlik | Tür | Ad | Not |
@@ -75,16 +75,16 @@ taraf lisansı yoktur.
 Düzey: harf basışlarının ortalama RMS'i hedefe getirilir (daktilo 800, keçe 520, damla 380; EG Oreo ≈ 650).
 
 Gerçek bir el daktilosu kaydı (ör. freesound.org CC0) eklenmedi: lisansı sayfadan doğrulanamadı.
-Daktilo modundaki zil ve şaryo sesi `Zil.swift`'te çalışma anında sentezlenir.
+İleri moddaki satır sonu zili ve şaryo sesi `Zil.swift`'te çalışma anında sentezlenir.
 
 Yeniden üretmek: `python3 -I scripts/synth_sounds.py Resources/Sounds`
 
-## Yazı tipleri
+## Sagitta tipleri
 
 Hepsi **SIL Open Font License 1.1** ile dağıtılır; her ailenin lisans metni kendi klasöründe `OFL.txt`
 dosyasındadır. Dosyalar değiştirilmeden (yeniden adlandırma, alt kümeleme, örnekleme yok) olduğu gibi
-paketlenmiştir; yalnızca Yazı sürecine kaydedilir (`Fonts.swift`, `CTFontManagerRegisterFontsForURL(.process)`),
-sisteme kurulmaz. Yazı tipleri ayrı olarak satılmaz.
+paketlenmiştir; yalnızca Sagitta sürecine kaydedilir (`Fonts.swift`, `CTFontManagerRegisterFontsForURL(.process)`),
+sisteme kurulmaz. Sagitta tipleri ayrı olarak satılmaz.
 
 Türkçe kapsama her dosya için denetlendi (fontTools + CoreText): ç ğ ı İ ö ş ü Ç Ğ Ö Ş Ü â î û Â Î Û
 ve “ ” ‘ ’ — – … « » — hepsi tam. Amiri için bismillah satırının bütün harf ve harekeleri (U+0670 dahil) tam.
@@ -116,11 +116,11 @@ Toplam ≈ 11 MB.
 Dosyaları resmi depolardan aynı yollarla indirip `Resources/Fonts/<Klasör>/` altına koyun, `OFL.txt`'yi
 yanında tutun ve kapsamayı yeniden denetleyin (ör. `fontTools` ile `getBestCmap()` içinde yukarıdaki harfler).
 
-Iowan Old Style, Charter, New York, Athelas, Palatino, Baskerville, Hoefler Text, Optima, Avenir Next, Seravek, American Typewriter, SF Mono ve Diwan Mishafi gibi macOS yazı tipleri Yazı'yla dağıtılmaz; macOS'un kendisinden kullanılır ve Apple'ın lisansına tabidir.
+Iowan Old Style, Charter, New York, Athelas, Palatino, Baskerville, Hoefler Text, Optima, Avenir Next, Seravek, American Typewriter, SF Mono ve Diwan Mishafi gibi macOS yazı tipleri Sagitta'yla dağıtılmaz; macOS'un kendisinden kullanılır ve Apple'ın lisansına tabidir.
 
 ## Claude Code
 
-Claude Code, Anthropic PBC'nin yazılımıdır; Yazı'yla dağıtılmaz. Kullanıcı kendisi kurar ve Anthropic'in koşullarıyla kullanır. Yazı'nın Anthropic'le bir bağı yoktur.
+Claude Code, Anthropic PBC'nin yazılımıdır; Sagitta'yla dağıtılmaz. Kullanıcı kendisi kurar ve Anthropic'in koşullarıyla kullanır. Sagitta'nın Anthropic'le bir bağı yoktur.
 
 ## Apple çerçeveleri
 

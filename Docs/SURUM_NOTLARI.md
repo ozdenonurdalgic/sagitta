@@ -1,8 +1,21 @@
 # Sürüm Notları
 
+## 1.1 · Sagitta
+
+Yazı'nın yeni adı **Sagitta**: Latincede “ok”, entropinin oku. Felsefesi tek kelime: **ileri**.
+
+- **İleri mod** (eski daktilo modu) artık varsayılan: geriye bakmak yok, hatalar o an değil sonra düzelir; arkanı Claude toparlar. fn D serbest moda geçer, yine fn D ile akışa dönersin. Okur Gözü'nden çıkınca akışa geri dönülür.
+- Tanıtım turu bu felsefeyi adım adım gösterir: geriye bakma, arkanı toparlayan biri, not bırak ve devam et, gerekirse serbest mod.
+- **Paketler:** bismillah, dinî kalıplar ve kısaltmalar, Temmet'te hicri tarih ve Arapça yazı tipi artık **Dinî paket**te; kurulumda sorulur, zorunlu değil. Paket kapalıyken bitiş satırı “Son · …” diye başlar.
+- Sadelik: ritüeller, görsel süsler ve iskelet, sesli okuma, yankı, kesikler varsayılan olarak kapalı; Özellikler'den açılır.
+- Vaat yenilendi: Sagitta yazım hatalarını, eksik harfler dahil, arkadan sessizce düzeltir.
+- Yeni simge: sağa-yukarı uçan, ucu kalem ucu olan bir ok.
+- Ayarların eski adından kendiliğinden taşınır; yazıların aynı klasörde kalır. Eski “Yazı Odak” kestirmeleri de çalışır.
+- Düzeltildi: UTF-8 olmayan bir .txt boş açılıp üstüne yazılabiliyordu; yalnızca bakılan yazı listede en üste çıkıyordu; aynı saniyede açılan iki yeni yazı çakışıyordu; Claude Code erken kapanınca uygulama düşebiliyordu; hızlı geçişte yanlış yazıda kalınabiliyordu.
+
 ## 1.0
 
-Yazı'nın ilk sürümü.
+İlk sürüm (adı o zaman Yazı'ydı).
 
 **Yazmak**
 

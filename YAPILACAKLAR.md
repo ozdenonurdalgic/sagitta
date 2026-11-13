@@ -184,3 +184,6 @@ Sağlık uyarıları: seri sayacı yok; fren/ritüeller hiç zorunlu olmasın; y
   1 müzik motoru (worktree): TidalCycles benzeri desen motoru, kaliteli lisanslı örnekler + zengin sentez, otomatik mod
   (yazma hızı + son dakikanın duygusu, yerel sözlükle; isteğe bağlı Claude haiku), fn+M, varsayılan kapalı.
 - Sonra: raporlara göre düzeltme + sadeleştirme ajanları, birleştir, kullanıcıya kurulum.
+- 12 Kasım: haftalık limit %95 → kullanıcı isteğiyle 2 hata avı + ürün incelemesi DURDURULDU (rapor yok). Yalnızca müzik
+  motoru sürüyor. Limit yenilenince: hata avı + sadeleştirme + "İngilizce klavye" ifadelerini kaldırma (Claude.swift
+  promptları, Docs/KILAVUZ, Onboarding, Tutorial, README, SURUM_NOTLARI) yeniden yapılacak.

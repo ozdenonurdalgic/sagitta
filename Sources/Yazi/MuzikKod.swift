@@ -6,6 +6,9 @@ final class MuzikKodPenceresi: NSObject, NSWindowDelegate {
     private var panel: NSPanel?
     private var metin: NSTextView?
     private var gozlemci: NSObjectProtocol?
+    /// Pencere başlığı. Bu dosya sınamada L() olmadan derlendiği için çeviriyi çağıran verir:
+    /// `MuzikKodPenceresi.shared.baslik = KeySound.calanKodBasligi`.
+    var baslik = "Çalan Kod" { didSet { panel?.title = baslik } }
 
     func goster() {
         if panel == nil { kur() }
@@ -16,7 +19,7 @@ final class MuzikKodPenceresi: NSObject, NSWindowDelegate {
     private func kur() {
         let p = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 640, height: 420),
                         styleMask: [.titled, .closable, .resizable, .utilityWindow], backing: .buffered, defer: false)
-        p.title = "Çalan Kod"
+        p.title = baslik
         p.isFloatingPanel = false
         p.hidesOnDeactivate = false
         p.delegate = self

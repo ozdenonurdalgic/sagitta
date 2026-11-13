@@ -49,6 +49,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let f = e.modifierFlags.intersection(.deviceIndependentFlagsMask)
             if !f.contains(.command) { KeySound.shared.handle(e) }
             guard e.type == .keyDown else { return e }
+            // Zemin yazıya tepki versin (dalga kabarır, su halkası, mürekkep damlası); oklar ve kısayollar sayılmaz.
+            if f.intersection([.command, .control, .function]).isEmpty, e.window === ed.window { ed.zemin.nudge() }
             if e.keyCode == 53, f.isEmpty, ed.dismissCard() { return nil }   // Esc: ilham kartını kapat
             if e.keyCode == 49, f.isEmpty, ed.pauseSpeech() { return nil }   // boşluk: sesli okumayı duraklat
             guard f.contains(.function), f.intersection([.command, .control, .option]).isEmpty else { return e }
@@ -70,6 +72,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard let id = sender.representedObject as? String else { return }
         KeySound.shared.packID = id
         KeySound.shared.preview()
+    }
+
+    @objc func chooseZemin(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? String else { return }
+        Zemin.secili = Zemin(rawValue: id)
     }
 
     @objc func chooseKeyVolume(_ sender: NSMenuItem) {
@@ -133,6 +140,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc func openSettingsRules(_ sender: Any?) { SettingsWindow.shared.show(tab: .claude) }
+    @objc func openSettingsAppearance(_ sender: Any?) { SettingsWindow.shared.show(tab: .gorunum) }
 
     @objc func removeTouch(_ sender: NSMenuItem) {
         guard Touch.all.indices.contains(sender.tag) else { return }
@@ -164,6 +172,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             item.state = (item.representedObject as? String).flatMap(Feature.init(rawValue:))?.isOn == true ? .on : .off
         } else if item.action == #selector(chooseKeySound(_:)) {
             item.state = (item.representedObject as? String) == KeySound.shared.packID ? .on : .off
+        } else if item.action == #selector(chooseZemin(_:)) {
+            item.state = (item.representedObject as? String) == Zemin.seciliID ? .on : .off
         } else if item.action == #selector(chooseKeyVolume(_:)) {
             item.state = (item.representedObject as? String) == KeySound.shared.volumeName ? .on : .off
         }
@@ -295,11 +305,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             submenu("Tema", in: m) { t in
                 let auto = t.addItem(withTitle: "Otomatik (açık/koyu sisteme uyar)", action: #selector(EditorController.chooseTheme(_:)), keyEquivalent: "")
                 auto.representedObject = Theme.automatic
-                t.addItem(.separator())
-                for p in Theme.palettes {
-                    let it = t.addItem(withTitle: p.name, action: #selector(EditorController.chooseTheme(_:)), keyEquivalent: "")
-                    it.representedObject = p.name
-                    it.image = Theme.swatch(p)
+                for (title, group) in [("Açık", Theme.lightPalettes), ("Koyu", Theme.darkPalettes)] {
+                    t.addItem(.separator())
+                    t.addItem(.sectionHeader(title: title))
+                    for p in group {
+                        let it = t.addItem(withTitle: p.name, action: #selector(EditorController.chooseTheme(_:)), keyEquivalent: "")
+                        it.representedObject = p.name
+                        it.image = Theme.swatch(p)
+                    }
                 }
             }
             submenu("Yazı Tipi", in: m) { fm in
@@ -308,6 +321,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     it.representedObject = f.title
                     if let font = f.make(14) { it.attributedTitle = NSAttributedString(string: f.title, attributes: [.font: font]) }
                 }
+            }
+            submenu("Zemin", in: m) { z in
+                let off = z.addItem(withTitle: "Kapalı", action: #selector(chooseZemin(_:)), keyEquivalent: "")
+                off.representedObject = Zemin.kapali
+                off.target = self
+                z.addItem(.separator())
+                for v in Zemin.allCases {
+                    let it = z.addItem(withTitle: v.title, action: #selector(chooseZemin(_:)), keyEquivalent: "")
+                    it.representedObject = v.rawValue
+                    it.target = self
+                    it.toolTip = v.note
+                }
+                z.addItem(.separator())
+                z.addItem(item("Zemin Ayarları…", #selector(openSettingsAppearance(_:)), target: self))
             }
             m.addItem(.separator())
             m.addItem(item("Büyüt", #selector(EditorController.biggerText(_:)), key: "+"))

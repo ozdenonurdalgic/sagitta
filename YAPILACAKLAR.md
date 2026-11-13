@@ -145,7 +145,10 @@ Sağlık uyarıları: seri sayacı yok; fren/ritüeller hiç zorunlu olmasın; y
 - Birleştirirken: [Geliştirici Adı] yer tutucularını doldur → Hakkında/teşekkür: "Claude ve Özden Onur Dalgıç";
   telif sahibi ve lisans veren (EULA, © satırı): "Özden Onur Dalgıç". Kullanıcı onayladı: Claude taraf değil, kredi için anılıyor.
   [E-posta] yer tutucusu kalsın (kullanıcı vermedi). build.sh'e Resources/Docs kopyalama satırı ekle.
-- SIRADA (ajanlar bitince): ZEMİN — kullanıcı istedi. Önizleme: https://claude.ai/artifact/RJbovZhBYRcxynicRFws61
+- ZEMİN UYGULANDI (dal worktree-agent-afcd25ea46b7b0b51, main'e birleştirilmeyi bekliyor): Zemin.swift (ZeminView, ayarlar),
+  ZeminCizim.swift (16 zeminin CoreGraphics çizimi, başsız ölçülebilir). Görünüm → Zemin menüsü; Ayarlar → Görünüm'de
+  önizlemeli seçim + Yoğunluk/Hız. Varsayılan Bulut. Ölçüm (1400×900): kare başı 0,1–2,5 ms. Uygulamada henüz görülmedi.
+- (eski not) ZEMİN — kullanıcı istedi. Önizleme: https://claude.ai/artifact/RJbovZhBYRcxynicRFws61
   (kaynak: scratchpad zemin/zemin.html). Görünüm → Zemin: Kapalı / Bulut (varsayılan) / Kabaran dalga (yazdıkça kabarır) /
   Ebru / Su yüzeyi (her tuşta halka) / İpek / Yaprak gölgesi / Mürekkep damlası (yazınca damlar) / Kum / Gece göğü /
   Kuzey ışığı / Samanyolu (çapraz sütlü kuşak, arasıra parlayan yıldız) / Çini (8 köşeli yıldız deseni, ışık dalgası) / Yağmurlu cam / Ateşböcekleri / Kar / Mum ışığı — 16 zemin, önizlemede hepsi; aynı anda tek zemin; Ayarlar Görünüm'de yoğunluk; pencere arka plandayken dur,

@@ -197,3 +197,9 @@ Sağlık uyarıları: seri sayacı yok; fren/ritüeller hiç zorunlu olmasın; y
 - fn M aç/kapat (varsayılan kapalı), Yazı → Müzik: Otomatik / 5 ruh hâli, ses düzeyi, yağmur, "Duyguyu Claude seçsin".
 - Örnekler yerine tam sentez seçildi (lisans/boyut yok). Kullanıcı gerçek piyano örneği isterse DURUM.md'deki yol.
 - Kurulum: kullanıcı `! cd ~/Yazi && ./build.sh --install`.
+- MÜZİK v2 SÜRÜYOR (13 Kasım): kullanıcı "Tidal gibi olacaktı" dedi + üretken olsun + yerel LLM serbest.
+  Yazıldı: MuzikDesen (öklid, @, _, |), MuzikTidal.swift (Tidal yorumlayıcı: every/sometimesBy/off/jux/ply/iter/
+  chunk/stack/cat, # |+ ~> . $; TidalProgram dN satırları, "-- enerji a-b"), MuzikUretici (motif/cümle/arpej +
+  Palet → bölüm başına Tidal programı yazan canlı kodlayıcı). Sıradaki: Muzik.swift şefini TidalProgram'a çevir
+  (paletler, bölüm 8/16 ölçü, oturum tohumu, tempo oynaması), MuzikBesteci (FoundationModels, macOS 27'de var,
+  ~3 sn/çağrı; Tidal satırı önerir, doğrula), Çalan Kod penceresi, kendi kodun modu (.yazi/muzik.tidal), testler.

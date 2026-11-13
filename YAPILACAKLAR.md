@@ -198,4 +198,4 @@ Sağlık uyarıları: seri sayacı yok; fren/ritüeller hiç zorunlu olmasın; y
 - Örnekler yerine tam sentez seçildi (lisans/boyut yok). Kullanıcı gerçek piyano örneği isterse DURUM.md'deki yol.
 - Kurulum: kullanıcı `! cd ~/Yazi && ./build.sh --install`.
 - MÜZİK v2 BİTTİ (13 Kasım): Tidal yorumlayıcı + canlı kodlayıcı + yerel model (FoundationModels) + Çalan Kod
-  penceresi + kendi kodun (.yazi/muzik.tidal). Derlendi, testler geçti; KURULMADI, dinlenmedi. Ayrıntı: Resources/Muzik/DURUM.md.
+  penceresi + kendi kodun (.yazi/muzik.tidal). Derlendi, testler geçti; KURULDU (13 Kasım, kullanıcı kurdu), henüz dinlenmedi. Ayrıntı: Resources/Muzik/DURUM.md.

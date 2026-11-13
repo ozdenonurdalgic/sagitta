@@ -175,3 +175,12 @@ Sağlık uyarıları: seri sayacı yok; fren/ritüeller hiç zorunlu olmasın; y
 - KURULDU (12 Kasım, kullanıcı kurdu). İlk açılışta kurulum sihirbazı çıkar (kurulumTamam yok).
 - Hiçbiri ekranda denenmedi → kullanıcı denemesinden gelecek geri bildirimleri bekle. Ayar noktaları: zemin boyutları
   ZeminCizici içindeki D/unit/countScale; açık temada gece göğü/ateşböceği çok soluk (bilinçli).
+
+## v1.1 turu (12 Kasım) — kullanıcı isteği
+- YÖN: sadelik ve yazı ön planda. "İngilizce klavye" vurgusu HİÇBİR YERDE olmasın (kullanıcının kendi kısıtıydı);
+  ürünün vaadi: yazarken yazım hatalarını sessizce düzelten uygulama (eksik Türkçe harfler de sıradan hata gibi).
+- Yapıldı: daktilo zili varsayılan kapalı; "Her tuşta aynı ses" (bırakma sesi yok, varsayılan açık). Kurulmadı.
+- Çalışıyor (Fable): 2 hata avı (düzeltme hattı / arayüz), 1 ürün incelemesi (sadelik + İngilizce klavye envanteri),
+  1 müzik motoru (worktree): TidalCycles benzeri desen motoru, kaliteli lisanslı örnekler + zengin sentez, otomatik mod
+  (yazma hızı + son dakikanın duygusu, yerel sözlükle; isteğe bağlı Claude haiku), fn+M, varsayılan kapalı.
+- Sonra: raporlara göre düzeltme + sadeleştirme ajanları, birleştir, kullanıcıya kurulum.

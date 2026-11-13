@@ -60,8 +60,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc func toggleMusic(_ sender: Any?) {
         let m = Muzik.shared
         m.degistir()
-        let ne = m.mod == "otomatik" ? "otomatik" : (Duygu(rawValue: m.mod)?.baslik.lowercased() ?? "")
-        editor?.status.show(m.acik ? "müzik: \(ne) · fn M kapatır" : "müzik kapandı", for: 3)
+        let ne = m.mod == "otomatik" ? L("otomatik") : (Duygu(rawValue: m.mod)?.baslik.lowercased(with: Dil.arayuz.locale) ?? "")
+        editor?.status.show(m.acik ? L("müzik: %@ · fn M kapatır", ne) : L("müzik kapandı"), for: 3)
     }
 
     @objc func chooseMusicMode(_ sender: NSMenuItem) {
@@ -149,49 +149,49 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.removeAllItems()
         if menu.identifier == Self.touchMenuID { buildTouchMenu(menu); return }
         if Rules.all.isEmpty {
-            let it = menu.addItem(withTitle: "Henüz kural yok", action: nil, keyEquivalent: "")
+            let it = menu.addItem(withTitle: L("Henüz kural yok"), action: nil, keyEquivalent: "")
             it.isEnabled = false
         }
         for (i, r) in Rules.all.enumerated() {
             let it = menu.addItem(withTitle: r.title, action: #selector(removeRule(_:)), keyEquivalent: "")
             it.tag = i
             it.target = self
-            it.toolTip = "Silmek için tıkla"
+            it.toolTip = L("Silmek için tıkla")
         }
         menu.addItem(.separator())
-        let hint = menu.addItem(withTitle: "Yeni kural: İleri modda ⌫ ile not aç → “kural: /sy yazınca …”", action: nil, keyEquivalent: "")
+        let hint = menu.addItem(withTitle: L("Yeni kural: İleri modda ⌫ ile not aç → “kural: /sy yazınca …”"), action: nil, keyEquivalent: "")
         hint.isEnabled = false
         // Hazır kalıplar: silinemez, Özellikler'den kapatılır.
         menu.addItem(.separator())
-        menu.addItem(.sectionHeader(title: Paket.dini.isOn ? "Hazır kalıplar (Dinî paket)" : "Hazır kalıplar (Dinî paket kapalı)"))
+        menu.addItem(.sectionHeader(title: Paket.dini.isOn ? L("Hazır kalıplar (Dinî paket)") : L("Hazır kalıplar (Dinî paket kapalı)")))
         for p in Phrases.items {
             let it = menu.addItem(withTitle: p.title, action: nil, keyEquivalent: "")
             it.indentationLevel = 1
             it.isEnabled = false
         }
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Ayarlarda Düzenle…", action: #selector(openSettingsRules(_:)), keyEquivalent: "").target = self
+        menu.addItem(withTitle: L("Ayarlarda Düzenle…"), action: #selector(openSettingsRules(_:)), keyEquivalent: "").target = self
     }
 
     /// Dokunma sözlüğü: fn+Z ile geri alınan düzeltmeler; tıklayınca silinir.
     private func buildTouchMenu(_ menu: NSMenu) {
         if Touch.all.isEmpty {
-            let it = menu.addItem(withTitle: "Henüz yok (fn Z ile geri alınanlar buraya yazılır)", action: nil, keyEquivalent: "")
+            let it = menu.addItem(withTitle: L("Henüz yok (fn Z ile geri alınanlar buraya yazılır)"), action: nil, keyEquivalent: "")
             it.isEnabled = false
         }
         for (i, p) in Touch.all.enumerated() {
             let it = menu.addItem(withTitle: p.title, action: #selector(removeTouch(_:)), keyEquivalent: "")
             it.tag = i
             it.target = self
-            it.toolTip = "Silmek için tıkla: Claude bunu yine düzeltebilir"
+            it.toolTip = L("Silmek için tıkla: Claude bunu yine düzeltebilir")
         }
         if !Feature.dokunma.isOn {
             menu.addItem(.separator())
-            let off = menu.addItem(withTitle: "Özellik kapalı: liste şu an uygulanmıyor", action: nil, keyEquivalent: "")
+            let off = menu.addItem(withTitle: L("Özellik kapalı: liste şu an uygulanmıyor"), action: nil, keyEquivalent: "")
             off.isEnabled = false
         }
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Ayarlarda Düzenle…", action: #selector(openSettingsRules(_:)), keyEquivalent: "").target = self
+        menu.addItem(withTitle: L("Ayarlarda Düzenle…"), action: #selector(openSettingsRules(_:)), keyEquivalent: "").target = self
     }
 
     @objc func openSettingsRules(_ sender: Any?) { SettingsWindow.shared.show(tab: .claude) }
@@ -200,10 +200,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc func removeTouch(_ sender: NSMenuItem) {
         guard Touch.all.indices.contains(sender.tag) else { return }
         let a = NSAlert()
-        a.messageText = "Sözlükten silinsin mi?"
+        a.messageText = L("Sözlükten silinsin mi?")
         a.informativeText = Touch.all[sender.tag].title
-        a.addButton(withTitle: "Sil")
-        a.addButton(withTitle: "Vazgeç")
+        a.addButton(withTitle: L("Sil"))
+        a.addButton(withTitle: L("Vazgeç"))
         if a.runModal() == .alertFirstButtonReturn { Touch.remove(at: sender.tag) }
     }
 
@@ -220,10 +220,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc func removeRule(_ sender: NSMenuItem) {
         guard Rules.all.indices.contains(sender.tag) else { return }
         let a = NSAlert()
-        a.messageText = "Bu kural silinsin mi?"
+        a.messageText = L("Bu kural silinsin mi?")
         a.informativeText = Rules.all[sender.tag].title
-        a.addButton(withTitle: "Sil")
-        a.addButton(withTitle: "Vazgeç")
+        a.addButton(withTitle: L("Sil"))
+        a.addButton(withTitle: L("Vazgeç"))
         if a.runModal() == .alertFirstButtonReturn { Rules.remove(at: sender.tag) }
     }
 
@@ -321,88 +321,88 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         // Sagitta (uygulama menüsü)
         _ = top("Sagitta") { m in
-            m.addItem(item("Sagitta Hakkında", #selector(openAbout(_:)), target: self))
+            m.addItem(item(L("Sagitta Hakkında"), #selector(openAbout(_:)), target: self))
             m.addItem(.separator())
-            m.addItem(item("Ayarlar…", #selector(openSettings(_:)), key: ",", target: self))
-            m.addItem(item("Lisans Sözleşmesi", #selector(openLicense(_:)), target: self))
+            m.addItem(item(L("Ayarlar…"), #selector(openSettings(_:)), key: ",", target: self))
+            m.addItem(item(L("Lisans Sözleşmesi"), #selector(openLicense(_:)), target: self))
             m.addItem(.separator())
-            let services = NSMenu(title: "Hizmetler")
-            m.addItem(withTitle: "Hizmetler", action: nil, keyEquivalent: "").submenu = services
+            let services = NSMenu(title: L("Hizmetler"))
+            m.addItem(withTitle: L("Hizmetler"), action: nil, keyEquivalent: "").submenu = services
             NSApp.servicesMenu = services
             m.addItem(.separator())
-            m.addItem(item("Sagitta'yı Gizle", #selector(NSApplication.hide(_:)), key: "h"))
-            m.addItem(item("Diğerlerini Gizle", #selector(NSApplication.hideOtherApplications(_:)), key: "h", mods: [.command, .option]))
-            m.addItem(item("Tümünü Göster", #selector(NSApplication.unhideAllApplications(_:))))
+            m.addItem(item(L("Sagitta'yı Gizle"), #selector(NSApplication.hide(_:)), key: "h"))
+            m.addItem(item(L("Diğerlerini Gizle"), #selector(NSApplication.hideOtherApplications(_:)), key: "h", mods: [.command, .option]))
+            m.addItem(item(L("Tümünü Göster"), #selector(NSApplication.unhideAllApplications(_:))))
             m.addItem(.separator())
-            m.addItem(item("Sagitta'dan Çık", #selector(NSApplication.terminate(_:)), key: "q"))
+            m.addItem(item(L("Sagitta'dan Çık"), #selector(NSApplication.terminate(_:)), key: "q"))
         }
 
         // Dosya
-        _ = top("Dosya") { m in
-            m.addItem(item("Yeni Yazı", #selector(EditorController.newDocument(_:)), key: "n"))
+        _ = top(L("Dosya")) { m in
+            m.addItem(item(L("Yeni Yazı"), #selector(EditorController.newDocument(_:)), key: "n"))
             m.addItem(.separator())
-            m.addItem(item("Yazılar Klasörünü Finder'da Göster", #selector(revealFolder(_:)), target: self))
+            m.addItem(item(L("Yazılar Klasörünü Finder'da Göster"), #selector(revealFolder(_:)), target: self))
             m.addItem(.separator())
-            m.addItem(item("Dışa Aktar…", #selector(EditorController.exportPiece(_:)), key: "e", mods: [.command, .shift]))
-            m.addItem(item("Yazdır…", #selector(EditorController.printPiece(_:)), key: "p"))
+            m.addItem(item(L("Dışa Aktar…"), #selector(EditorController.exportPiece(_:)), key: "e", mods: [.command, .shift]))
+            m.addItem(item(L("Yazdır…"), #selector(EditorController.printPiece(_:)), key: "p"))
             m.addItem(.separator())
-            m.addItem(item("Yazıyı Bitir (Temmet)", #selector(EditorController.finishPiece(_:))))
+            m.addItem(item(L("Yazıyı Bitir (Temmet)"), #selector(EditorController.finishPiece(_:))))
             m.addItem(.separator())
-            m.addItem(item("Kapat", #selector(NSWindow.performClose(_:)), key: "w"))
+            m.addItem(item(L("Kapat"), #selector(NSWindow.performClose(_:)), key: "w"))
         }
 
         // Düzen (Yazım ve Dilbilgisi bilerek yok: düzeltmeyi Claude yapar)
-        _ = top("Düzen") { m in
-            m.addItem(item("Geri Al", #selector(YaziTextView.undo(_:)), key: "z"))
-            m.addItem(item("Yinele", #selector(YaziTextView.redo(_:)), key: "z", mods: [.command, .shift]))
+        _ = top(L("Düzen")) { m in
+            m.addItem(item(L("Geri Al"), #selector(YaziTextView.undo(_:)), key: "z"))
+            m.addItem(item(L("Yinele"), #selector(YaziTextView.redo(_:)), key: "z", mods: [.command, .shift]))
             m.addItem(.separator())
-            m.addItem(item("Kes", #selector(NSText.cut(_:)), key: "x"))
-            m.addItem(item("Kopyala", #selector(NSText.copy(_:)), key: "c"))
-            m.addItem(item("Yapıştır", #selector(NSText.paste(_:)), key: "v"))
-            m.addItem(item("Sil", #selector(NSText.delete(_:))))
-            m.addItem(item("Tümünü Seç", #selector(NSText.selectAll(_:)), key: "a"))
+            m.addItem(item(L("Kes"), #selector(NSText.cut(_:)), key: "x"))
+            m.addItem(item(L("Kopyala"), #selector(NSText.copy(_:)), key: "c"))
+            m.addItem(item(L("Yapıştır"), #selector(NSText.paste(_:)), key: "v"))
+            m.addItem(item(L("Sil"), #selector(NSText.delete(_:))))
+            m.addItem(item(L("Tümünü Seç"), #selector(NSText.selectAll(_:)), key: "a"))
             m.addItem(.separator())
-            submenu("Bul", in: m) { f in
+            submenu(L("Bul"), in: m) { f in
                 func finder(_ t: String, _ a: NSTextFinder.Action, _ k: String, _ mods: NSEvent.ModifierFlags = .command) {
                     let it = item(t, #selector(NSResponder.performTextFinderAction(_:)), key: k, mods: mods)
                     it.tag = a.rawValue
                     f.addItem(it)
                 }
-                finder("Bul…", .showFindInterface, "f")
-                finder("Bul ve Değiştir…", .showReplaceInterface, "f", [.command, .option])
-                finder("Sonrakini Bul", .nextMatch, "g")
-                finder("Öncekini Bul", .previousMatch, "g", [.command, .shift])
-                finder("Seçimi Bulmak İçin Kullan", .setSearchString, "e")
-                f.addItem(item("Seçime Git", #selector(NSText.centerSelectionInVisibleArea(_:)), key: "j"))
+                finder(L("Bul…"), .showFindInterface, "f")
+                finder(L("Bul ve Değiştir…"), .showReplaceInterface, "f", [.command, .option])
+                finder(L("Sonrakini Bul"), .nextMatch, "g")
+                finder(L("Öncekini Bul"), .previousMatch, "g", [.command, .shift])
+                finder(L("Seçimi Bulmak İçin Kullan"), .setSearchString, "e")
+                f.addItem(item(L("Seçime Git"), #selector(NSText.centerSelectionInVisibleArea(_:)), key: "j"))
             }
             m.addItem(.separator())
-            m.addItem(item("Emoji ve Simgeler", #selector(NSApplication.orderFrontCharacterPalette(_:)), key: " ", mods: [.command, .control]))
+            m.addItem(item(L("Emoji ve Simgeler"), #selector(NSApplication.orderFrontCharacterPalette(_:)), key: " ", mods: [.command, .control]))
         }
 
         // Görünüm
-        _ = top("Görünüm") { m in
-            submenu("Tema", in: m) { t in
-                let auto = t.addItem(withTitle: "Otomatik (açık/koyu sisteme uyar)", action: #selector(EditorController.chooseTheme(_:)), keyEquivalent: "")
+        _ = top(L("Görünüm")) { m in
+            submenu(L("Tema"), in: m) { t in
+                let auto = t.addItem(withTitle: L("Otomatik (açık/koyu sisteme uyar)"), action: #selector(EditorController.chooseTheme(_:)), keyEquivalent: "")
                 auto.representedObject = Theme.automatic
-                for (title, group) in [("Açık", Theme.lightPalettes), ("Koyu", Theme.darkPalettes)] {
+                for (title, group) in [(L("Açık"), Theme.lightPalettes), (L("Koyu"), Theme.darkPalettes)] {
                     t.addItem(.separator())
                     t.addItem(.sectionHeader(title: title))
                     for p in group {
-                        let it = t.addItem(withTitle: p.name, action: #selector(EditorController.chooseTheme(_:)), keyEquivalent: "")
+                        let it = t.addItem(withTitle: L(p.name), action: #selector(EditorController.chooseTheme(_:)), keyEquivalent: "")
                         it.representedObject = p.name
                         it.image = Theme.swatch(p)
                     }
                 }
             }
-            submenu("Yazı Tipi", in: m) { fm in
+            submenu(L("Yazı Tipi"), in: m) { fm in
                 for f in Theme.fonts {
                     let it = fm.addItem(withTitle: f.title, action: #selector(EditorController.chooseFont(_:)), keyEquivalent: "")
                     it.representedObject = f.title
                     if let font = f.make(14) { it.attributedTitle = NSAttributedString(string: f.title, attributes: [.font: font]) }
                 }
             }
-            submenu("Zemin", in: m) { z in
-                let off = z.addItem(withTitle: "Kapalı", action: #selector(chooseZemin(_:)), keyEquivalent: "")
+            submenu(L("Zemin"), in: m) { z in
+                let off = z.addItem(withTitle: L("Kapalı"), action: #selector(chooseZemin(_:)), keyEquivalent: "")
                 off.representedObject = Zemin.kapali
                 off.target = self
                 z.addItem(.separator())
@@ -413,54 +413,54 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     it.toolTip = v.note
                 }
                 z.addItem(.separator())
-                z.addItem(item("Zemin Ayarları…", #selector(openSettingsAppearance(_:)), target: self))
+                z.addItem(item(L("Zemin Ayarları…"), #selector(openSettingsAppearance(_:)), target: self))
             }
             m.addItem(.separator())
-            m.addItem(item("Büyüt", #selector(EditorController.biggerText(_:)), key: "+"))
+            m.addItem(item(L("Büyüt"), #selector(EditorController.biggerText(_:)), key: "+"))
             // ABD klavyesinde ⌘= de büyütsün (görünmez öğe).
-            let eq = item("Büyüt", #selector(EditorController.biggerText(_:)), key: "=")
+            let eq = item(L("Büyüt"), #selector(EditorController.biggerText(_:)), key: "=")
             eq.isHidden = true
             eq.allowsKeyEquivalentWhenHidden = true
             m.addItem(eq)
-            m.addItem(item("Küçült", #selector(EditorController.smallerText(_:)), key: "-"))
-            m.addItem(item("Gerçek Boyut", #selector(EditorController.resetTextSize(_:)), key: "0"))
+            m.addItem(item(L("Küçült"), #selector(EditorController.smallerText(_:)), key: "-"))
+            m.addItem(item(L("Gerçek Boyut"), #selector(EditorController.resetTextSize(_:)), key: "0"))
             m.addItem(.separator())
-            m.addItem(item("Kenar Çubuğu", #selector(EditorController.toggleSidebarAnimated(_:)), key: "s", mods: [.command, .control]))
+            m.addItem(item(L("Kenar Çubuğu"), #selector(EditorController.toggleSidebarAnimated(_:)), key: "s", mods: [.command, .control]))
             m.addItem(.separator())
-            m.addItem(item("Tam Ekran", #selector(NSWindow.toggleFullScreen(_:)), key: "f", mods: [.command, .control]))
+            m.addItem(item(L("Tam Ekran"), #selector(NSWindow.toggleFullScreen(_:)), key: "f", mods: [.command, .control]))
         }
 
         // Yaz: fn kısayollu yazı eylemleri
-        _ = top("Yaz") { m in
+        _ = top(L("Yaz")) { m in
             m.addItem(.sectionHeader(title: "Claude"))
-            m.addItem(hinted("Şimdi Düzelt", "fn S", #selector(EditorController.checkNow(_:))))
-            m.addItem(hinted("İlham Ver", "fn I", #selector(EditorController.inspire(_:))))
-            m.addItem(hinted("Düzeltmeyi Geri Al", "fn Z", #selector(EditorController.undoClaude(_:))))
+            m.addItem(hinted(L("Şimdi Düzelt"), "fn S", #selector(EditorController.checkNow(_:))))
+            m.addItem(hinted(L("İlham Ver"), "fn I", #selector(EditorController.inspire(_:))))
+            m.addItem(hinted(L("Düzeltmeyi Geri Al"), "fn Z", #selector(EditorController.undoClaude(_:))))
             m.addItem(.separator())
-            m.addItem(.sectionHeader(title: "Modlar"))
-            m.addItem(hinted("İleri Mod", "fn D", #selector(EditorController.toggleTypewriter(_:))))
-            m.addItem(hinted("Okur Gözü", "fn R", #selector(EditorController.toggleReader(_:))))
-            m.addItem(hinted("Odak: Tam Ekran ve Rahatsız Etme", "fn T", #selector(EditorController.toggleFocusMode(_:))))
+            m.addItem(.sectionHeader(title: L("Modlar")))
+            m.addItem(hinted(L("İleri Mod"), "fn D", #selector(EditorController.toggleTypewriter(_:))))
+            m.addItem(hinted(L("Okur Gözü"), "fn R", #selector(EditorController.toggleReader(_:))))
+            m.addItem(hinted(L("Odak: Tam Ekran ve Rahatsız Etme"), "fn T", #selector(EditorController.toggleFocusMode(_:))))
             m.addItem(.separator())
-            m.addItem(.sectionHeader(title: "Gözden geçirme"))
-            m.addItem(hinted("İskelet", "fn O", #selector(EditorController.toggleOutline(_:))))
-            m.addItem(hinted("Sesli Oku", "fn B", #selector(EditorController.toggleSpeech(_:))))
-            m.addItem(item("Kesikler Defteri", #selector(EditorController.showCuts(_:))))
+            m.addItem(.sectionHeader(title: L("Gözden geçirme")))
+            m.addItem(hinted(L("İskelet"), "fn O", #selector(EditorController.toggleOutline(_:))))
+            m.addItem(hinted(L("Sesli Oku"), "fn B", #selector(EditorController.toggleSpeech(_:))))
+            m.addItem(item(L("Kesikler Defteri"), #selector(EditorController.showCuts(_:))))
             m.addItem(.separator())
-            m.addItem(.sectionHeader(title: "Sözlükler"))
-            let rules = m.addItem(withTitle: "Kurallar", action: nil, keyEquivalent: "")
-            let rulesMenu = NSMenu(title: "Kurallar")
+            m.addItem(.sectionHeader(title: L("Sözlükler")))
+            let rules = m.addItem(withTitle: L("Kurallar"), action: nil, keyEquivalent: "")
+            let rulesMenu = NSMenu(title: L("Kurallar"))
             rulesMenu.identifier = Self.rulesMenuID
             rulesMenu.delegate = self
             rules.submenu = rulesMenu
-            let touch = m.addItem(withTitle: "Dokunma Sözlüğü", action: nil, keyEquivalent: "")
-            let touchMenu = NSMenu(title: "Dokunma Sözlüğü")
+            let touch = m.addItem(withTitle: L("Dokunma Sözlüğü"), action: nil, keyEquivalent: "")
+            let touchMenu = NSMenu(title: L("Dokunma Sözlüğü"))
             touchMenu.identifier = Self.touchMenuID
             touchMenu.delegate = self
             touch.submenu = touchMenu
             m.addItem(.separator())
-            submenu("Tuş Sesi", in: m) { s in
-                let off = s.addItem(withTitle: "Kapalı", action: #selector(chooseKeySound(_:)), keyEquivalent: "")
+            submenu(L("Tuş Sesi"), in: m) { s in
+                let off = s.addItem(withTitle: L("Kapalı"), action: #selector(chooseKeySound(_:)), keyEquivalent: "")
                 off.representedObject = KeySound.off
                 off.target = self
                 s.addItem(.separator())
@@ -470,22 +470,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     it.target = self
                 }
                 s.addItem(.separator())
-                s.addItem(.sectionHeader(title: "Ses düzeyi"))
+                s.addItem(.sectionHeader(title: L("Ses düzeyi")))
                 for (v, _) in KeySound.volumes {
-                    let it = s.addItem(withTitle: v, action: #selector(chooseKeyVolume(_:)), keyEquivalent: "")
+                    let it = s.addItem(withTitle: L(v), action: #selector(chooseKeyVolume(_:)), keyEquivalent: "")
                     it.representedObject = v
                     it.target = self
                 }
                 s.addItem(.separator())
-                s.addItem(withTitle: "Her tuşta aynı ses", action: #selector(toggleUniformSound(_:)), keyEquivalent: "").target = self
+                s.addItem(withTitle: L("Her tuşta aynı ses"), action: #selector(toggleUniformSound(_:)), keyEquivalent: "").target = self
             }
-            submenu("Müzik", in: m) { s in
-                let ac = hinted("Müzik Çal", "fn M", #selector(toggleMusic(_:)))
+            submenu(L("Müzik"), in: m) { s in
+                let ac = hinted(L("Müzik Çal"), "fn M", #selector(toggleMusic(_:)))
                 ac.target = self
                 s.addItem(ac)
                 s.addItem(.separator())
-                s.addItem(.sectionHeader(title: "Ruh hâli"))
-                let oto = s.addItem(withTitle: "Otomatik (yazma hızı ve duygudan)", action: #selector(chooseMusicMode(_:)), keyEquivalent: "")
+                s.addItem(.sectionHeader(title: L("Ruh hâli")))
+                let oto = s.addItem(withTitle: L("Otomatik (yazma hızı ve duygudan)"), action: #selector(chooseMusicMode(_:)), keyEquivalent: "")
                 oto.representedObject = "otomatik"
                 oto.target = self
                 for d in Duygu.allCases {
@@ -494,25 +494,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     it.target = self
                 }
                 s.addItem(.separator())
-                s.addItem(.sectionHeader(title: "Ses düzeyi"))
+                s.addItem(.sectionHeader(title: L("Ses düzeyi")))
                 for (v, _) in Muzik.duzeyler {
-                    let it = s.addItem(withTitle: v, action: #selector(chooseMusicVolume(_:)), keyEquivalent: "")
+                    let it = s.addItem(withTitle: L(v), action: #selector(chooseMusicVolume(_:)), keyEquivalent: "")
                     it.representedObject = v
                     it.target = self
                 }
                 s.addItem(.separator())
-                s.addItem(withTitle: "Yağmur dokusu", action: #selector(toggleMusicRain(_:)), keyEquivalent: "").target = self
-                s.addItem(withTitle: "Yerel model ezgi önersin (cihaz içi)", action: #selector(toggleMusicLocal(_:)), keyEquivalent: "").target = self
-                s.addItem(withTitle: "Duyguyu Claude seçsin (haiku, birkaç dakikada bir)", action: #selector(toggleMusicClaude(_:)), keyEquivalent: "").target = self
+                s.addItem(withTitle: L("Yağmur dokusu"), action: #selector(toggleMusicRain(_:)), keyEquivalent: "").target = self
+                s.addItem(withTitle: L("Yerel model ezgi önersin (cihaz içi)"), action: #selector(toggleMusicLocal(_:)), keyEquivalent: "").target = self
+                s.addItem(withTitle: L("Duyguyu Claude seçsin (haiku, birkaç dakikada bir)"), action: #selector(toggleMusicClaude(_:)), keyEquivalent: "").target = self
                 s.addItem(.separator())
-                s.addItem(.sectionHeader(title: "Tidal kodu"))
-                s.addItem(withTitle: "Çalan Kodu Göster", action: #selector(showMusicCode(_:)), keyEquivalent: "").target = self
-                s.addItem(withTitle: "Kendi Kodumu Çal", action: #selector(toggleOwnCode(_:)), keyEquivalent: "").target = self
-                s.addItem(withTitle: "Kod Dosyasını Aç…", action: #selector(openMusicCode(_:)), keyEquivalent: "").target = self
+                s.addItem(.sectionHeader(title: L("Tidal kodu")))
+                s.addItem(withTitle: L("Çalan Kodu Göster"), action: #selector(showMusicCode(_:)), keyEquivalent: "").target = self
+                s.addItem(withTitle: L("Kendi Kodumu Çal"), action: #selector(toggleOwnCode(_:)), keyEquivalent: "").target = self
+                s.addItem(withTitle: L("Kod Dosyasını Aç…"), action: #selector(openMusicCode(_:)), keyEquivalent: "").target = self
                 alignHints(in: s)
             }
-            submenu("Özellikler", in: m) { fm in
-                fm.addItem(.sectionHeader(title: "Paketler"))
+            submenu(L("Özellikler"), in: m) { fm in
+                fm.addItem(.sectionHeader(title: L("Paketler")))
                 for p in Paket.allCases {
                     let it = fm.addItem(withTitle: p.title, action: #selector(togglePaket(_:)), keyEquivalent: "")
                     it.representedObject = p.rawValue
@@ -532,21 +532,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
 
         // Pencere
-        let winMenu = top("Pencere") { m in
-            m.addItem(item("Küçült", #selector(NSWindow.performMiniaturize(_:)), key: "m"))
-            m.addItem(item("Yakınlaştır", #selector(NSWindow.performZoom(_:))))
+        let winMenu = top(L("Pencere")) { m in
+            // "Küçült" Görünüm menüsünde de var (yazıyı küçült); çeviride ayrı anahtar gerekir.
+            m.addItem(item(Dil.arayuz == .tr ? "Küçült" : L("Pencereyi küçült"), #selector(NSWindow.performMiniaturize(_:)), key: "m"))
+            m.addItem(item(L("Yakınlaştır"), #selector(NSWindow.performZoom(_:))))
             m.addItem(.separator())
-            m.addItem(item("Tümünü Öne Getir", #selector(NSApplication.arrangeInFront(_:))))
+            m.addItem(item(L("Tümünü Öne Getir"), #selector(NSApplication.arrangeInFront(_:))))
         }
         NSApp.windowsMenu = winMenu
 
         // Yardım
-        let helpMenu = top("Yardım") { m in
-            m.addItem(item("Sagitta Kılavuzu", #selector(openGuide(_:)), key: "?", target: self))
-            m.addItem(item("Klavye Kısayolları", #selector(openShortcuts(_:)), target: self))
+        let helpMenu = top(L("Yardım")) { m in
+            m.addItem(item(L("Sagitta Kılavuzu"), #selector(openGuide(_:)), key: "?", target: self))
+            m.addItem(item(L("Klavye Kısayolları"), #selector(openShortcuts(_:)), target: self))
             m.addItem(.separator())
-            m.addItem(item("Tanıtım Turu", #selector(openTutorial(_:)), target: self))
-            m.addItem(item("Kurulum Sihirbazı…", #selector(openSetup(_:)), target: self))
+            m.addItem(item(L("Tanıtım Turu"), #selector(openTutorial(_:)), target: self))
+            m.addItem(item(L("Kurulum Sihirbazı…"), #selector(openSetup(_:)), target: self))
         }
         NSApp.helpMenu = helpMenu
 

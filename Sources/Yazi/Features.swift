@@ -11,30 +11,30 @@ enum Feature: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .dokunma: return "Dokunma sözlüğü (fn Z ile geri alınanı bir daha düzeltme)"
-        case .hizliNot: return "Hızlı notlar  ⟦x⟧ ⟦xx⟧ ⟦p⟧ ⟦?⟧"
-        case .turEsigi: return "Akıllı tur (yeterli yeni metin birikince düzelt)"
-        case .ilhamOnbellek: return "İlham önbelleği (metin değişmediyse aynı ilham)"
-        case .iskelet: return "İskelet  fn O"
-        case .okurGozu: return "Okur Gözü  fn R"
-        case .sesliOkuma: return "Sesli okuma  fn B"
-        case .yanki: return "Yankı haritası (Okur Gözü'nde tekrarlar)"
-        case .kesikler: return "Kesikler defteri (uzun silmeler saklanır)"
-        case .yarinSatiri: return "Yarın için tek satır (kapanışta)"
-        case .esik: return "Eşik (açılış ritüeli)"
-        case .temmet: return "Temmet (bitiş satırı)"
-        case .sayoZili: return "Satır sonu zili ve şaryo sesi"
-        case .yaprak: return "Yaprak (İleri modda sayfa hissi)"
-        case .vakitIsigi: return "Vakit ışığı (tema gün boyu kayar)"
-        case .murekkepIzi: return "Mürekkep izi (kenar çubuğunda günlük leke)"
+        case .dokunma: return L("Dokunma sözlüğü (fn Z ile geri alınanı bir daha düzeltme)")
+        case .hizliNot: return L("Hızlı notlar  ⟦x⟧ ⟦xx⟧ ⟦p⟧ ⟦?⟧")
+        case .turEsigi: return L("Akıllı tur (yeterli yeni metin birikince düzelt)")
+        case .ilhamOnbellek: return L("İlham önbelleği (metin değişmediyse aynı ilham)")
+        case .iskelet: return L("İskelet  fn O")
+        case .okurGozu: return L("Okur Gözü  fn R")
+        case .sesliOkuma: return L("Sesli okuma  fn B")
+        case .yanki: return L("Yankı haritası (Okur Gözü'nde tekrarlar)")
+        case .kesikler: return L("Kesikler defteri (uzun silmeler saklanır)")
+        case .yarinSatiri: return L("Yarın için tek satır (kapanışta)")
+        case .esik: return L("Eşik (açılış ritüeli)")
+        case .temmet: return L("Temmet (bitiş satırı)")
+        case .sayoZili: return L("Satır sonu zili ve şaryo sesi")
+        case .yaprak: return L("Yaprak (İleri modda sayfa hissi)")
+        case .vakitIsigi: return L("Vakit ışığı (tema gün boyu kayar)")
+        case .murekkepIzi: return L("Mürekkep izi (kenar çubuğunda günlük leke)")
         }
     }
 
     /// Menüde grup başlıkları için.
     static let groups: [(String, [Feature])] = [
-        ("Düzeltme", [.dokunma, .hizliNot, .turEsigi, .ilhamOnbellek]),
-        ("Okuma", [.iskelet, .okurGozu, .sesliOkuma, .yanki, .kesikler]),
-        ("Ritüel ve atmosfer", [.yarinSatiri, .esik, .temmet, .sayoZili, .yaprak, .vakitIsigi, .murekkepIzi]),
+        (L("Düzeltme"), [.dokunma, .hizliNot, .turEsigi, .ilhamOnbellek]),
+        (L("Okuma"), [.iskelet, .okurGozu, .sesliOkuma, .yanki, .kesikler]),
+        (L("Ritüel ve atmosfer"), [.yarinSatiri, .esik, .temmet, .sayoZili, .yaprak, .vakitIsigi, .murekkepIzi]),
     ]
 
     /// Varsayılan durum (sadelik, v1.1): düzeltme hattı ve Okur Gözü açık; ritüeller, görsel süsler

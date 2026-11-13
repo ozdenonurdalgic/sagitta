@@ -11,7 +11,7 @@ final class AboutWindow: NSObject, NSWindowDelegate {
         let i = Bundle.main.infoDictionary ?? [:]
         let v = i["CFBundleShortVersionString"] as? String ?? "1.0"
         let b = i["CFBundleVersion"] as? String
-        return b.map { "Sürüm \(v) (\($0))" } ?? "Sürüm \(v)"
+        return b.map { L("Sürüm %@ (%@)", v, $0) } ?? L("Sürüm %@", v)
     }
 
     static var copyright: String {
@@ -43,7 +43,7 @@ final class AboutWindow: NSObject, NSWindowDelegate {
                              backing: .buffered, defer: false)
         w.titlebarAppearsTransparent = true
         w.titleVisibility = .hidden
-        w.title = "Sagitta Hakkında"
+        w.title = L("Sagitta Hakkında")
         w.isMovableByWindowBackground = true
         w.isReleasedWhenClosed = false
         w.standardWindowButton(.miniaturizeButton)?.isHidden = true
@@ -64,17 +64,17 @@ final class AboutWindow: NSObject, NSWindowDelegate {
         version.textColor = Theme.faint
         version.isSelectable = true
 
-        let tagline = NSTextField(wrappingLabelWithString: "Yalnızca ileri.\nSen yazarsın; arkanı sessizce toparlayan biri var.")
+        let tagline = NSTextField(wrappingLabelWithString: L("Yalnızca ileri.\nSen yazarsın; arkanı sessizce toparlayan biri var."))
         tagline.alignment = .center
         tagline.font = NSFont(name: "IowanOldStyle-Roman", size: 14) ?? .systemFont(ofSize: 13)
         tagline.textColor = Theme.ink
 
-        let credits = NSButton(title: "Teşekkürler ve Açık Kaynak", target: self, action: #selector(showCredits))
+        let credits = NSButton(title: L("Teşekkürler ve Açık Kaynak"), target: self, action: #selector(showCredits))
         credits.bezelStyle = .rounded
         credits.controlSize = .regular
 
         // Emeği geçenler: hak sahibine hakkı teslim edilir.
-        let makers = NSTextField(labelWithString: "Claude ve Özden Onur Dalgıç tarafından yapıldı")
+        let makers = NSTextField(labelWithString: L("Claude ve Özden Onur Dalgıç tarafından yapıldı"))
         makers.alignment = .center
         makers.font = NSFont(name: "IowanOldStyle-Italic", size: 13) ?? .systemFont(ofSize: 12)
         makers.textColor = Theme.ink
@@ -113,12 +113,12 @@ final class AboutWindow: NSObject, NSWindowDelegate {
         let res = Bundle.main.resourceURL
         if let u = res?.appendingPathComponent("Docs/UCUNCU_TARAF.md"),
            let s = try? String(contentsOf: u, encoding: .utf8), !s.isEmpty { return s }
-        var parts = ["Sagitta, aşağıdaki açık kaynak çalışmalara teşekkür eder."]
+        var parts = [L("Sagitta, aşağıdaki açık kaynak çalışmalara teşekkür eder.")]
         if let u = res?.appendingPathComponent("Sounds/LICENSE-mechvibes.txt"),
            let s = try? String(contentsOf: u, encoding: .utf8) {
-            parts.append("Tuş sesleri: Mechvibes ses paketleri (MIT lisansı)\n\n" + s)
+            parts.append(L("Tuş sesleri: Mechvibes ses paketleri (MIT lisansı)\n\n") + s)
         }
-        if parts.count == 1 { parts.append("Bu sürümle birlikte gelen bileşen listesi bulunamadı.") }
+        if parts.count == 1 { parts.append(L("Bu sürümle birlikte gelen bileşen listesi bulunamadı.")) }
         return parts.joined(separator: "\n\n")
     }
 
@@ -127,7 +127,7 @@ final class AboutWindow: NSObject, NSWindowDelegate {
         let cw = YumusakPencere(contentRect: NSRect(x: 0, y: 0, width: 520, height: 480),
                               styleMask: [.titled, .closable, .resizable],
                               backing: .buffered, defer: false)
-        cw.title = "Teşekkürler ve Açık Kaynak"
+        cw.title = L("Teşekkürler ve Açık Kaynak")
         cw.isReleasedWhenClosed = false
         cw.appearance = Theme.windowAppearance
         cw.backgroundColor = Theme.paper

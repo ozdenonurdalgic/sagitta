@@ -269,8 +269,7 @@ final class ZeminView: NSView {
         guard odak != once else { return }
         e.scroll.alphaValue = CGFloat(1 - 0.94 * odak)
         ipucu.alphaValue = CGFloat(max(0, odak - 0.5) * 2 * 0.9)
-        let P = max(80, min(bounds.width * 0.44, bounds.height * 0.72, 300))
-        ipucu.frame = NSRect(x: 0, y: bounds.height / 2 - P / 2 - 44, width: bounds.width, height: 20)
+        ipucu.frame = NSRect(x: 0, y: 12, width: bounds.width, height: 20)   // pencerelerin altında
     }
 
     private func drawFrame(real: Double) {

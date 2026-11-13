@@ -685,24 +685,32 @@ final class ZeminCizici {
             // kesişir, parçacık öne çıkar. Metin düz kalır; derinlik yalnızca arkada.
             guard let g = beginHigh(w, h) else { return }
             g.setFillColor(c.paper.cg()); g.fill(rect)
-            let P = max(80, min(w * 0.44, h * 0.72, 300))
-            let gap = P * 0.1
-            let top = h * 0.5 - P / 2
-            let xs = [w / 2 - gap / 2 - P, w / 2 + gap / 2]
+            // Yazarken ortada iki küçük pencere; bakış anında (odak) bütün alanı iki yarıya böler.
+            let e = odak * odak * (3 - 2 * odak)   // yumuşak geçiş
+            let Ps = max(80, min(w * 0.44, h * 0.72, 300))
+            let margin = 28.0, topBand = 64.0, bottomBand = 44.0
+            let gapS = Ps * 0.1, gapF = 24.0
+            let gap = gapS + (gapF - gapS) * e
+            let PWf = max(80, (w - 2 * margin - gapF) / 2), PHf = max(80, h - topBand - bottomBand)
+            let PW = Ps + (PWf - Ps) * e, PH = Ps + (PHf - Ps) * e
+            let topS = h * 0.5 - Ps / 2
+            let top = topS + (topBand - topS) * e
+            let xs = [w / 2 - gap / 2 - PW, w / 2 + gap / 2]
             let tint = c.paper.mix(c.card, c.dark ? 0.5 : 0.6)
-            // Yazarken soluk; bakış anında (odak) tam görünür.
+            // Yazarken soluk; bakış anında tam görünür.
             let kk = k + (1 - k) * odak
+            let minSide = min(PW, PH)
             for x0 in xs {
-                let r = CGRect(x: x0, y: top, width: P, height: P)
+                let r = CGRect(x: x0, y: top, width: PW, height: PH)
                 g.setFillColor(tint.cg(0.85 * min(1, kk + 0.2)))
-                g.addPath(CGPath(roundedRect: r, cornerWidth: P * 0.06, cornerHeight: P * 0.06, transform: nil)); g.fillPath()
+                g.addPath(CGPath(roundedRect: r, cornerWidth: 18, cornerHeight: 18, transform: nil)); g.fillPath()
                 // Hizalama noktası: iki nokta üçe inince bakış oturmuştur.
                 let nr = 3.5 + 2.5 * odak
                 g.setFillColor(c.accent.cg(0.45 + 0.5 * odak))
-                g.fillEllipse(in: CGRect(x: x0 + P / 2 - nr, y: top - 22 - nr, width: 2 * nr, height: 2 * nr))
+                g.fillEllipse(in: CGRect(x: x0 + PW / 2 - nr, y: top - 22 - nr, width: 2 * nr, height: 2 * nr))
             }
             if derin.isEmpty {
-                derin = (0..<Int(46 * min(1.6, m))).map { _ in Tane(x: rnd(), y: rnd(), z: rnd(), p: rnd() * 6.3) }
+                derin = (0..<Int(80 * min(1.6, m))).map { _ in Tane(x: rnd(), y: rnd(), z: rnd(), p: rnd() * 6.3) }
             }
             for i in derin.indices {
                 var f = derin[i]
@@ -715,16 +723,17 @@ final class ZeminCizici {
             let order = derin.sorted { $0.z < $1.z }   // uzaktan yakına
             let imgA = sprite("derinA", c.accent, [(0, 1), (0.5, 0.85), (0.72, 0.25), (1, 0)])
             let imgF = sprite("derinF", c.fresh, [(0, 1), (0.5, 0.85), (0.72, 0.25), (1, 0)])
-            let maxOff = P * 0.075
+            let maxOff = min(minSide * 0.075, 34)
+            let boy = min(minSide, 420)
             for (side, x0) in xs.enumerated() {
                 let sign: Double = side == 0 ? -1 : 1
                 g.saveGState()
-                g.clip(to: CGRect(x: x0, y: top, width: P, height: P))
+                g.clip(to: CGRect(x: x0, y: top, width: PW, height: PH))
                 for f in order {
                     let off = (f.z - 0.4) * maxOff * sign / 2
-                    let x = x0 + P * (0.06 + f.x * 0.88) + off
-                    let y = top + P * f.y
-                    let R = P * (0.012 + f.z * 0.03)
+                    let x = x0 + PW * (0.04 + f.x * 0.92) + off
+                    let y = top + PH * f.y
+                    let R = boy * (0.012 + f.z * 0.03)
                     let a = (0.25 + 0.55 * f.z) * kk * (c.dark ? 1 : 0.85)
                     stamp(g, f.p > 3.15 ? imgA : imgF, x, y, R, a)
                 }

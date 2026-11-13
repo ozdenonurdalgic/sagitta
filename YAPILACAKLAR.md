@@ -222,6 +222,16 @@ Sağlık uyarıları: seri sayacı yok; fren/ritüeller hiç zorunlu olmasın; y
   Kaynak klasör ~/Yazi, hedef adı Yazi, Sources/Yazi, ~/Yazilar ve .yazi/ BİLEREK aynı kaldı.
   SONRAKİ: çeviri turu (AZ/EN, arayüz dili ≠ yazı dili, ajanlarla).
 
+## ÇEVİRİ TURU (13 Kasım, kullanıcı başlattı)
+- Altyapı (993e835, ana oturum): Dil.swift (arayüz dili = açılışta, yazı dili = anlık), L("Türkçe")/L("%@…", x),
+  Resources/Lang/{az,en}.json (anahtar Türkçe metin), Docs/<dil>/ önce aranır, Claude.*Prompt(Dil) kancaları (AZ/EN şimdilik TR),
+  Phrases.active yalnız TR, Ayarlar → Genel → Dil. Sözlük: Resources/Lang/SOZLUK.md. Denetim: scripts/lang_check.py.
+- 3 ajan (worktree, dallar worktree-agent-*): A = Settings/main/Editor/EditorExtras/Export/About/Features/Paketler/Focus/Store;
+  B = Onboarding/Tutorial/Reading/Ritual/Takvim/Murekkep/Zemin*/Theme/KeySound/Muzik*/Pastel/Tween/Fonts/Zil/Rules/Touch/
+  QuickNotes/Notes/ReadingLogic/Markdown; C = belgeler (Resources/Docs/en, az) + Help.swift + Claude AZ/EN promptları.
+  Her ajan çevirilerini Resources/Lang/parts/<A|B|C>.<az|en>.json'a yazar; birleştirme ana oturumda.
+- Sonra: birleştir (parts → az.json/en.json), derle, lang_check, kullanıcıya kurulum.
+
 ## MÜZİK — yeniden yapıldı (12 Kasım, ana oturum devraldı, Fable kullanılmadı)
 - main'de, derlendi, testler geçti; KURULDU (12 Kasım, kullanıcı kurdu), henüz dinlenmedi. Ayrıntı: Resources/Muzik/DURUM.md.
 - fn M aç/kapat (varsayılan kapalı), Yazı → Müzik: Otomatik / 5 ruh hâli, ses düzeyi, yağmur, "Duyguyu Claude seçsin".

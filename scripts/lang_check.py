@@ -10,6 +10,7 @@ lit = re.compile(r'\bL\(\s*"((?:[^"\\]|\\.)*)"')
 keys, bad = {}, []
 for f in files:
     for n, line in enumerate(open(f, encoding="utf-8"), 1):
+        if line.lstrip().startswith("//"): continue
         for m in lit.finditer(line):
             raw = m.group(1)
             if "\\(" in raw: bad.append(f"{f}:{n}: L() içinde \\( ) var, %@ kullan")

@@ -262,7 +262,7 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
         b.translatesAutoresizingMaskIntoConstraints = false
         Pastel.belirt(b, after: 0.3, duration: 2.0)
         let t = baslik("Yazı'ya hoş geldin", ortala: true)
-        let m1 = metin("Yazı, Türkçe yazanlar için sakin bir yazı masası. İngilizce klavyeyle, harfleri düşünmeden yaz; ç, ğ, ı, ö, ş, ü kendiliğinden yerine gelir.", ortala: true)
+        let m1 = metin("Yazı, Türkçe yazanlar için sakin bir yazı masası. Sen yaz; Yazı, yazım hatalarını ve eksik harfleri arkadan sessizce düzeltir.", ortala: true)
         let m2 = metin("Her yazı bismillah ile açılır. Yazı senin yerine asla yazmaz: cümleni tamamlamaz, metin önermez. Yalnızca harflerini düzeltir, istersen bir soru sorar ve kenara çekilir.", ortala: true)
         let s = soluk("Birkaç küçük adımda her şeyi hazırlayalım.", ortala: true)
         [t, m1, m2, s].forEach { Pastel.belirt($0, after: 0.15, duration: 0.9) }

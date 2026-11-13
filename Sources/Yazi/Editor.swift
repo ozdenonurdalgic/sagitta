@@ -812,7 +812,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
     }
 
     /// Model metni yeniden yazmaya kalkarsa uygulama. Türkçe karakter ve büyük/küçük harf
-    /// düzeltmeleri sayılmaz: iki metin de "İngilizce klavye" hâline indirilip karşılaştırılır.
+    /// düzeltmeleri sayılmaz: iki metin de Türkçe harfsiz, küçük harfli hâline indirilip karşılaştırılır.
     static func plausible(_ a: String, _ b: String) -> Bool {
         let la = Double(a.count), lb = Double(b.count)
         guard la > 0, lb > 0 else { return false }

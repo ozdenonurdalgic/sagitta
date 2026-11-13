@@ -1,6 +1,6 @@
 # Yazı
 
-Türkçe yazanlar için sakin bir macOS yazı uygulaması. İngilizce klavyeyle, Türkçe harfleri düşünmeden yazarsın; ç, ğ, ı, İ, ö, ş, ü kendiliğinden yerine gelir. Yazı senin yerine asla yazmaz: harflerini düzeltir, istersen bir soru sorar ve kenara çekilir.
+Türkçe yazanlar için sakin bir macOS yazı uygulaması. Sen yazarsın; Yazı, yazım hatalarını ve eksik harfleri arkadan sessizce düzeltir. Yazı senin yerine asla yazmaz: harflerini düzeltir, istersen bir soru sorar ve kenara çekilir.
 
 - Her yazı bismillah ile açılır; yazılar tek klasörde düz metin, yerel git geçmişiyle.
 - Claude ile yalnızca yeni yazılanı düzelten, yumuşak, geri alınabilir düzeltme (fn S, fn Z).

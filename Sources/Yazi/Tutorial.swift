@@ -173,7 +173,7 @@ final class TanitimTuru: NSObject {
 
         a.append(Adim(
             baslik: "Harfleri düşünmeden yaz",
-            metin: "İngilizce klavyeyle, Türkçe harflere aldırmadan şu cümleyi yaz:\n\nBugun cok guzel bir gun.",
+            metin: "Yazım hatalarına aldırmadan şu cümleyi olduğu gibi yaz:\n\nBugun cok guzel bir gun.",
             ipucu: { _ in "yazmanı bekliyorum…" },
             kosul: { t in EditorController.fold(t.metin).contains("bugun cok guzel bir gun") },
             tamam: { _ in "tamam. Şimdi düzeltelim." },

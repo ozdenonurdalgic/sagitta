@@ -1,6 +1,6 @@
 # Yazı Kılavuzu
 
-Yazı, Türkçe yazanlar için sakin bir yazı masası. İngilizce klavyeyle, Türkçe harfleri düşünmeden yazarsın; ç, ğ, ı, İ, ö, ş, ü kendiliğinden yerine gelir. Yazı senin yerine asla yazmaz: cümleni tamamlamaz, metin önermez. Harflerini düzeltir, istersen bir soru sorar, sonra kenara çekilir.
+Yazı, Türkçe yazanlar için sakin bir yazı masası. Sen yazarsın; Yazı, yazım hatalarını ve eksik harfleri arkadan sessizce düzeltir. Yazı senin yerine asla yazmaz: cümleni tamamlamaz, metin önermez. Harflerini düzeltir, istersen bir soru sorar, sonra kenara çekilir.
 
 > Kısayolların hepsi fn tuşuyla çalışır: fn'i basılı tut, harfe bas.
 
@@ -38,7 +38,7 @@ Yazı, git gibi çalışır: her yazının “son bakılan hâli” vardır. Dü
 - **fn S:** hemen düzelt ve kaydet. Yazı değiştirirken ve çıkarken de düzeltilir.
 - Yarım kalan son cümle bir sonraki tura bekler; fn S ve çıkışta o da düzeltilir.
 - Düzeltme görünür ama sessizdir: yanlış kelime söner, doğrusu adaçayı renginde belirir ve yavaşça mürekkebe döner. O arada sen o kelimeyi değiştirdiysen Yazı ona dokunmaz.
-- Claude yalnızca Türkçe harfleri, açık yazım hatalarını, de/da, ki, mi yazımını ve cümle başlarını düzeltir. Kelime seçimine, üslubuna ve noktalamana dokunmaz. Yeniden yazmaya kalkarsa Yazı o yanıtı uygulamaz.
+- Claude yalnızca yazım hatalarını (eksik Türkçe harfler dahil), de/da, ki, mi yazımını ve cümle başlarını düzeltir. Kelime seçimine, üslubuna ve noktalamana dokunmaz. Yeniden yazmaya kalkarsa Yazı o yanıtı uygulamaz.
 - **fn Z:** Claude'un son düzeltme grubunu geri alır. Normal **⌘Z**'ye dokunmaz. Dokunma sözlüğü açıksa geri aldığın düzeltmeyi Yazı öğrenir ve bir daha yapmaz.
 - Düzeltme için en hafif ayarlarla Sonnet modeli kullanılır; token harcaması `kullanim.jsonl` dosyasında görülebilir.
 

@@ -591,6 +591,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
 
     /// fn+S
     @objc func checkNow(_ sender: Any? = nil) {
+        TanitimTuru.bildir(.fnS)   // tanıtım turu
         guard let s = current else { return }
         flushSave(s)
         if s.storage.string == s.baseline && !QuickNotes.blocking(s.storage.string, quick: Feature.hizliNot.isOn) {
@@ -908,6 +909,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
 
     /// fn+Z: Claude'un son düzeltme grubunu geri alır (normal ⌘Z'ye dokunmaz).
     @objc func undoClaude(_ sender: Any? = nil) {
+        TanitimTuru.bildir(.fnZ)   // tanıtım turu
         guard let s = current else { return }
         guard !s.lastBatch.isEmpty else { status.show("geri alınacak düzeltme yok"); return }
         let batch = s.lastBatch
@@ -929,6 +931,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
     // MARK: - İlham (fn+I)
 
     @objc func inspire(_ sender: Any? = nil) {
+        TanitimTuru.bildir(.fnI)   // tanıtım turu
         guard let s = current else { return }
         if card.isThinking { return }
         if readerActive { askEditor(s); return }   // Okur Gözü: editörün sorusu

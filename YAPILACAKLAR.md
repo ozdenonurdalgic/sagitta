@@ -191,3 +191,9 @@ Sağlık uyarıları: seri sayacı yok; fren/ritüeller hiç zorunlu olmasın; y
   worktree boş olduğu için kendiliğinden silindi → kaybolan kod yok. Limit yenilenince müzik ajanını aynı talimatla
   sıfırdan başlat (istek: TidalCycles benzeri desen motoru, kaliteli lisanslı örnekler, otomatik mod: yazma hızı +
   son dakikanın duygusu, fn+M, varsayılan kapalı; ara commit + Resources/Muzik/DURUM.md).
+
+## MÜZİK — yeniden yapıldı (12 Kasım, ana oturum devraldı, Fable kullanılmadı)
+- main'de, derlendi, testler geçti; KURULMADI, dinlenmedi. Ayrıntı: Resources/Muzik/DURUM.md.
+- fn M aç/kapat (varsayılan kapalı), Yazı → Müzik: Otomatik / 5 ruh hâli, ses düzeyi, yağmur, "Duyguyu Claude seçsin".
+- Örnekler yerine tam sentez seçildi (lisans/boyut yok). Kullanıcı gerçek piyano örneği isterse DURUM.md'deki yol.
+- Kurulum: kullanıcı `! cd ~/Yazi && ./build.sh --install`.

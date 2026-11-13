@@ -20,6 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         editor.showWindow(nil)
         NSApp.activate(ignoringOtherApps: true)
         installKeys()
+        Muzik.shared.hazirla()
         Onboarding.runIfNeeded(editor)
     }
 
@@ -42,7 +43,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return .terminateLater
     }
 
-    /// fn + S / I / Z / T / D / O / R / B. Standart ⌘ kısayollarına dokunmaz.
+    @objc func toggleMusic(_ sender: Any?) {
+        let m = Muzik.shared
+        m.degistir()
+        let ne = m.mod == "otomatik" ? "otomatik" : (Duygu(rawValue: m.mod)?.baslik.lowercased() ?? "")
+        editor?.status.show(m.acik ? "müzik: \(ne) · fn M kapatır" : "müzik kapandı", for: 3)
+    }
+
+    @objc func chooseMusicMode(_ sender: NSMenuItem) {
+        guard let v = sender.representedObject as? String else { return }
+        Muzik.shared.mod = v
+        if !Muzik.shared.acik { toggleMusic(nil) }
+    }
+
+    @objc func chooseMusicVolume(_ sender: NSMenuItem) {
+        guard let v = sender.representedObject as? String else { return }
+        Muzik.shared.duzeyAdi = v
+    }
+
+    @objc func toggleMusicClaude(_ sender: NSMenuItem) { Muzik.shared.claudeDuygu.toggle() }
+    @objc func toggleMusicRain(_ sender: NSMenuItem) { Muzik.shared.yagmur.toggle() }
+
+    /// fn + S / I / Z / T / D / O / R / B / M. Standart ⌘ kısayollarına dokunmaz.
     private func installKeys() {
         monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { [weak self] e in
             guard let ed = self?.editor else { return e }
@@ -50,7 +72,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if !f.contains(.command) { KeySound.shared.handle(e) }
             guard e.type == .keyDown else { return e }
             // Zemin yazıya tepki versin (dalga kabarır, su halkası, mürekkep damlası); oklar ve kısayollar sayılmaz.
-            if f.intersection([.command, .control, .function]).isEmpty, e.window === ed.window { ed.zemin.nudge() }
+            if f.intersection([.command, .control, .function]).isEmpty, e.window === ed.window {
+                ed.zemin.nudge()
+                Muzik.shared.yazildi(e)
+            }
             if e.keyCode == 53, f.isEmpty, ed.dismissCard() { return nil }   // Esc: ilham kartını kapat
             if e.keyCode == 49, f.isEmpty, ed.pauseSpeech() { return nil }   // boşluk: sesli okumayı duraklat
             guard f.contains(.function), f.intersection([.command, .control, .option]).isEmpty else { return e }
@@ -63,6 +88,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             case 31: ed.toggleOutline();   return nil   // O
             case 15: ed.toggleReader();    return nil   // R
             case 11: ed.toggleSpeech();    return nil   // B
+            case 46: self?.toggleMusic(nil); return nil  // M
             default: return e
             }
         }
@@ -183,6 +209,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             item.state = KeySound.shared.uniform ? .on : .off
         } else if item.action == #selector(chooseKeyVolume(_:)) {
             item.state = (item.representedObject as? String) == KeySound.shared.volumeName ? .on : .off
+        } else if item.action == #selector(toggleMusic(_:)) {
+            item.state = Muzik.shared.acik ? .on : .off
+        } else if item.action == #selector(chooseMusicMode(_:)) {
+            item.state = (item.representedObject as? String) == Muzik.shared.mod ? .on : .off
+        } else if item.action == #selector(chooseMusicVolume(_:)) {
+            item.state = (item.representedObject as? String) == Muzik.shared.duzeyAdi ? .on : .off
+        } else if item.action == #selector(toggleMusicClaude(_:)) {
+            item.state = Muzik.shared.claudeDuygu ? .on : .off
+        } else if item.action == #selector(toggleMusicRain(_:)) {
+            item.state = Muzik.shared.yagmur ? .on : .off
         }
         return true
     }
@@ -406,6 +442,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 }
                 s.addItem(.separator())
                 s.addItem(withTitle: "Her tuşta aynı ses", action: #selector(toggleUniformSound(_:)), keyEquivalent: "").target = self
+            }
+            submenu("Müzik", in: m) { s in
+                let ac = hinted("Müzik Çal", "fn M", #selector(toggleMusic(_:)))
+                ac.target = self
+                s.addItem(ac)
+                s.addItem(.separator())
+                s.addItem(.sectionHeader(title: "Ruh hâli"))
+                let oto = s.addItem(withTitle: "Otomatik (yazma hızı ve duygudan)", action: #selector(chooseMusicMode(_:)), keyEquivalent: "")
+                oto.representedObject = "otomatik"
+                oto.target = self
+                for d in Duygu.allCases {
+                    let it = s.addItem(withTitle: d.baslik, action: #selector(chooseMusicMode(_:)), keyEquivalent: "")
+                    it.representedObject = d.rawValue
+                    it.target = self
+                }
+                s.addItem(.separator())
+                s.addItem(.sectionHeader(title: "Ses düzeyi"))
+                for (v, _) in Muzik.duzeyler {
+                    let it = s.addItem(withTitle: v, action: #selector(chooseMusicVolume(_:)), keyEquivalent: "")
+                    it.representedObject = v
+                    it.target = self
+                }
+                s.addItem(.separator())
+                s.addItem(withTitle: "Yağmur dokusu", action: #selector(toggleMusicRain(_:)), keyEquivalent: "").target = self
+                s.addItem(withTitle: "Duyguyu Claude seçsin (haiku, birkaç dakikada bir)", action: #selector(toggleMusicClaude(_:)), keyEquivalent: "").target = self
+                alignHints(in: s)
             }
             submenu("Özellikler", in: m) { fm in
                 for (i, (g, list)) in Feature.groups.enumerated() {

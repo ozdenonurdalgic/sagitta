@@ -99,6 +99,11 @@ Açık bir not varken kendiliğinden tur bekler; fn S, yazı değiştirme ya da 
 - **fn B · Sesli okuma:** yazını macOS'un en iyi Türkçe sesiyle okur; okunan cümle hafifçe belirip söner. İmlecin paragrafından başlar (daktiloda ya da sondaysan baştan). **Boşluk** duraklatır, fn B ya da Esc durdurur. Daha güzel bir ses için Sistem Ayarları → Erişilebilirlik → Sesli İçerik'ten gelişmiş bir Türkçe ses indirebilirsin.
 - **Kesikler defteri:** daktilo dışında 80 karakterden uzun sildiğin ya da değiştirdiğin parçalar sessizce saklanır. Yazı → Kesikler Defteri'nde birine tıklayınca panoya kopyalanır.
 
+## Müzik
+- **fn M · Müzik:** yazarken arkada usulca çalan, yerelde üretilen bir müzik. Varsayılan olarak kapalıdır; fn M açar, yine fn M kapatır. Hiçbir şey indirilmez, internet gerekmez.
+- **Otomatik:** yazma hızın müziğin yoğunluğunu belirler. Yavaş yazarken yalnızca pad ve seyrek piyano çalar, hızlandıkça arpej, bas ve hafif ritim girer. Son dakikada yazdıklarının duygusu da ruh hâlini seçer: sakin, hüzünlü, umutlu, coşkulu ya da derin. Değişiklik ancak ölçü başında ve iki kez üst üste aynı duygu sezilince olur, böylece müzik tek bir cümle yüzünden sıçramaz.
+- **Yazı → Müzik:** ruh hâlini elle sabitleyebilir, ses düzeyini (Fısıltı, Kısık, Orta, Yüksek) seçebilir, yağmur dokusunu kapatabilirsin. “Duyguyu Claude seçsin” açıksa birkaç dakikada bir son dakikanın metni Claude haiku'ya gider; kapalıyken (varsayılan) duygu yalnızca bilgisayarındaki bir sözlükle sezilir.
+
 ## Ritüeller
 
 Hepsi isteğe bağlıdır, hiçbiri token harcamaz ve Özellikler'den tek tek kapanır.
@@ -152,6 +157,7 @@ Tam liste için Yardım → [Klavye Kısayolları](yazi:KISAYOLLAR).
 - **fn O** · iskelet
 - **fn R** · Okur Gözü
 - **fn B** · sesli oku, durdur
+- **fn M** · müzik çal, kapat
 - **Boşluk** · sesli okumayı duraklat, sürdür
 
 **Notlar**

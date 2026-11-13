@@ -49,6 +49,7 @@ enum Kisayollar {
         ]),
         ("Daktilo ve notlar", [
             Kisayol(tus: "fn D", ne: "Daktilo modu (yalnızca ileri)"),
+            Kisayol(tus: "fn M", ne: "Müzik çal, yine fn M ile kapat"),
             Kisayol(tus: "⌫", ne: "Daktiloda not aç, yine ⌫ ile kapat"),
             Kisayol(tus: "⟦x⟧", ne: "Son kelimeyi sil"),
             Kisayol(tus: "⟦xx⟧", ne: "Son cümleyi sil"),

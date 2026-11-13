@@ -198,7 +198,12 @@ Sağlık uyarıları: seri sayacı yok; fren/ritüeller hiç zorunlu olmasın; y
   dener; DocSession.lastSaved ile değişmeyen yazı yeniden yazılmaz → bakılan yazı listede üste çıkmaz) · aynı saniyede yeni
   yazı çakışması ("ad (2).txt") · claude erken çıkınca SIGPIPE çökmesi (SIG_IGN + try write(contentsOf:)) · geçiş
   sürerken A→B→A tıklanınca B'de kalıyordu (shownURL). Diff/Notes'ta hata bulunmadı.
-- BEKLİYOR: sadeleştirme — hangi özellikler varsayılan kapalı olsun, kullanıcıya soruldu (Features.defaultOn).
+- YAPILDI sadelik (6a9f239, KURULMADI): ritüeller (eşik/yarın/temmet), görsel süsler (vakit ışığı/mürekkep izi/yaprak),
+  okuma araçları (iskelet/sesli okuma/yankı/kesikler) varsayılan kapalı; açık: düzeltme hattı + Okur Gözü. Turda kapalı
+  özelliklerin adımları atlanır; KILAVUZ güncellendi. Elle değiştirilmiş ayarlar korunur (UserDefaults "ozellik.*").
+- YENİ İSTEK (13 Kasım): Azerice + İngilizce arayüz, ajanlarla. Kapsam: ~750 arayüz metni (Swift'te düz Türkçe,
+  yerelleştirme altyapısı yok), ~5900 kelime belge (KILAVUZ, LISANS, SURUM_NOTLARI…), Claude promptları (dile göre:
+  Azerice düzeltme ə/ğ/ı/ö/ş/ü/ç; İngilizce yazım), bismillah/dinî kalıplar dile göre. Plan kullanıcıya sunuldu, onay bekliyor.
 
 ## MÜZİK — yeniden yapıldı (12 Kasım, ana oturum devraldı, Fable kullanılmadı)
 - main'de, derlendi, testler geçti; KURULDU (12 Kasım, kullanıcı kurdu), henüz dinlenmedi. Ayrıntı: Resources/Muzik/DURUM.md.

@@ -235,6 +235,8 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
     var textView: YaziTextView!
     let status = StatusLabel()
     let card = InspirationCard()
+    /// Metnin arkasındaki canlı zemin (Zemin.swift).
+    let zemin = ZeminView()
     var checkTimer: Timer?
     /// TextKit 1'de sahiplik zinciri metin deposundan başlar; boş bir kök tutulmazsa
     /// yerleşim yöneticisi hemen bellekten silinir.
@@ -336,6 +338,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
             card.bottomAnchor.constraint(equalTo: editorView.bottomAnchor, constant: -36),
             card.widthAnchor.constraint(equalToConstant: 520),
         ])
+        zemin.install(in: editorView, editor: self)
         editorVC.view = editorView
 
         sidebar.onSelect = { [weak self] url in self?.switchTo(url) }

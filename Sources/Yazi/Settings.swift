@@ -162,7 +162,9 @@ final class SettingsWindow: NSObject, NSWindowDelegate, NSToolbarDelegate {
     private static func currentSignature() -> String {
         let d = UserDefaults.standard
         var parts = [Theme.themeName, Theme.fontTitle, "\(Theme.fontSize)",
-                     KeySound.shared.packID, KeySound.shared.volumeName, d.string(forKey: Store.folderKey) ?? ""]
+                     KeySound.shared.packID, KeySound.shared.volumeName, d.string(forKey: Store.folderKey) ?? "",
+                     Theme.autoLightName, Theme.autoDarkName, Theme.arabicFontTitle,
+                     Zemin.seciliID, "\(Zemin.yogunluk)", "\(Zemin.hiz)"]
         parts += Feature.allCases.map { $0.isOn ? "1" : "0" }
         return parts.joined(separator: "|")
     }
@@ -691,8 +693,8 @@ final class AyarGenelSekme: SettingsPane {
 
 final class AyarTemaKarosu: AyarSecim {
     let name: String
-    let palette: Palette
-    let second: Palette?   // Otomatik: açık + koyu yan yana
+    var palette: Palette { didSet { needsDisplay = true } }
+    var second: Palette? { didSet { needsDisplay = true } }   // Otomatik: açık + koyu yan yana
 
     init(name: String, palette: Palette, second: Palette? = nil) {
         self.name = name
@@ -839,25 +841,142 @@ final class AyarOnizleme: NSView {
     }
 }
 
+/// Zemin döşemesi: temanın renkleriyle çizilmiş küçük bir kare ve adı.
+final class AyarZeminKarosu: AyarSecim {
+    let id: String
+    let title: String
+    var image: CGImage? { didSet { needsDisplay = true } }
+    static let size = NSSize(width: 100, height: 84)
+    static var thumbRect: NSRect { NSRect(x: 3, y: 22, width: size.width - 6, height: size.height - 25) }
+
+    init(id: String, title: String, note: String) {
+        self.id = id
+        self.title = title
+        super.init(frame: .zero)
+        setAccessibilityLabel(title)
+        toolTip = note
+        translatesAutoresizingMaskIntoConstraints = false
+        widthAnchor.constraint(equalToConstant: Self.size.width).isActive = true
+        heightAnchor.constraint(equalToConstant: Self.size.height).isActive = true
+    }
+    required init?(coder: NSCoder) { fatalError() }
+
+    override func draw(_ dirty: NSRect) {
+        let thumb = Self.thumbRect
+        let path = NSBezierPath(roundedRect: thumb, xRadius: 9, yRadius: 9)
+        NSGraphicsContext.saveGraphicsState()
+        path.addClip()
+        Theme.paper.setFill(); thumb.fill()
+        if let image, let cg = NSGraphicsContext.current?.cgContext {
+            cg.interpolationQuality = .high
+            cg.draw(image, in: thumb)
+        }
+        NSGraphicsContext.restoreGraphicsState()
+        drawRing(path)
+        let p = NSMutableParagraphStyle()
+        p.alignment = .center
+        p.lineBreakMode = .byTruncatingTail
+        let attrs: [NSAttributedString.Key: Any] = [
+            .font: NSFont.systemFont(ofSize: 11, weight: isSelected ? .semibold : .regular),
+            .foregroundColor: isSelected ? Theme.ink : Theme.ink.withAlphaComponent(0.8), .paragraphStyle: p,
+        ]
+        (title as NSString).draw(in: NSRect(x: 0, y: 3, width: bounds.width, height: 15), withAttributes: attrs)
+    }
+}
+
 final class AyarGorunumSekme: SettingsPane {
     private var themeTiles: [AyarTemaKarosu] = []
     private var fontTiles: [AyarFontKarosu] = []
+    private var zeminTiles: [AyarZeminKarosu] = []
     private let slider = NSSlider()
     private let sizeLabel = NSTextField(labelWithString: "")
     private let preview = AyarOnizleme()
+    private let autoLight = NSPopUpButton()
+    private let autoDark = NSPopUpButton()
+    private let arabic = NSPopUpButton()
+    private let arabicNote = AyarUI.note("", width: SettingsPane.contentWidth - 200)
+    private let zeminNote = AyarUI.note("", width: SettingsPane.contentWidth)
+    private let strength = NSSlider()
+    private let speed = NSSlider()
+    /// Önizlemeler hangi renk ve yoğunlukla çizildi (değişmediyse yeniden çizilmez).
+    private var thumbKey: (ZeminRenk, Double)?
+
+    /// Küçük, soluk alt başlık (grup adları için).
+    private func subhead(_ s: String, top: CGFloat) {
+        if let last = stack.arrangedSubviews.last { stack.setCustomSpacing(top, after: last) }
+        let l = NSTextField(labelWithString: s)
+        l.font = .systemFont(ofSize: 11, weight: .medium)
+        l.textColor = Theme.faint
+        stack.addArrangedSubview(l)
+        stack.setCustomSpacing(6, after: l)
+    }
+
+    private func popup(_ p: NSPopUpButton, _ titles: [String], _ action: Selector) {
+        p.removeAllItems()
+        p.addItems(withTitles: titles)
+        p.target = self
+        p.action = action
+    }
+
+    private func label(_ s: String, width: CGFloat) -> NSTextField {
+        let l = NSTextField(labelWithString: s)
+        l.font = .systemFont(ofSize: 12)
+        l.textColor = Theme.ink
+        l.widthAnchor.constraint(equalToConstant: width).isActive = true
+        return l
+    }
 
     override func build() {
         section("Tema")
-        let light = Theme.palettes.first { !$0.dark } ?? Theme.palettes[0]
-        let dark = Theme.palettes.first { $0.dark } ?? Theme.palettes.last!
-        themeTiles = [AyarTemaKarosu(name: Theme.automatic, palette: light, second: dark)]
-            + Theme.palettes.map { AyarTemaKarosu(name: $0.name, palette: $0) }
+        let light = Theme.palette(named: Theme.autoLightName) ?? Theme.lightPalettes[0]
+        let dark = Theme.palette(named: Theme.autoDarkName) ?? Theme.darkPalettes[0]
+        let auto = AyarTemaKarosu(name: Theme.automatic, palette: light, second: dark)
+        popup(autoLight, Theme.lightPalettes.map(\.name), #selector(autoLightChanged))
+        popup(autoDark, Theme.darkPalettes.map(\.name), #selector(autoDarkChanged))
+        let pickers = NSStackView(views: [
+            AyarUI.note("Otomatik, sistemin açık/koyu görünümüne uyar. Hangi iki temanın kullanılacağını seç:", width: 380),
+            AyarUI.row([label("Açıkken", width: 64), autoLight], spacing: 8),
+            AyarUI.row([label("Koyuken", width: 64), autoDark], spacing: 8),
+        ])
+        pickers.orientation = .vertical
+        pickers.alignment = .leading
+        pickers.spacing = 8
+        add(AyarUI.row([auto, pickers], spacing: 20))
+        let lightTiles = Theme.lightPalettes.map { AyarTemaKarosu(name: $0.name, palette: $0) }
+        let darkTiles = Theme.darkPalettes.map { AyarTemaKarosu(name: $0.name, palette: $0) }
+        themeTiles = [auto] + lightTiles + darkTiles
         for t in themeTiles {
             let name = t.name
             t.onClick = { [weak self] in self?.chooseTheme(name) }
         }
-        add(grid(themeTiles, columns: 4, spacing: 20))
-        add(AyarUI.note("Otomatik, sistemin açık/koyu görünümüne uyar.", width: Self.contentWidth))
+        subhead("Açık", top: 16)
+        add(grid(lightTiles, columns: 4, spacing: 20))
+        subhead("Koyu", top: 16)
+        add(grid(darkTiles, columns: 4, spacing: 20))
+
+        section("Zemin")
+        zeminTiles = [AyarZeminKarosu(id: Zemin.kapali, title: "Kapalı", note: "Düz kâğıt; hiçbir şey kıpırdamaz.")]
+            + Zemin.allCases.map { AyarZeminKarosu(id: $0.rawValue, title: $0.title, note: $0.note) }
+        for t in zeminTiles {
+            let id = t.id
+            t.onClick = { [weak self] in self?.chooseZemin(id) }
+        }
+        add(grid(zeminTiles, columns: 5, spacing: 16, rowSpacing: 8))
+        add(zeminNote)
+        for (sl, lo, hi, act) in [(strength, 0.3, 1.6, #selector(strengthChanged)), (speed, 0.3, 2.5, #selector(speedChanged))] {
+            sl.minValue = lo
+            sl.maxValue = hi
+            sl.isContinuous = true
+            sl.target = self
+            sl.action = act
+            sl.widthAnchor.constraint(equalToConstant: 300).isActive = true
+        }
+        add(AyarUI.row([label("Yoğunluk", width: 70), strength,
+                        AyarUI.button("Varsayılan", self, #selector(resetStrength))], spacing: 10))
+        add(AyarUI.row([label("Hız", width: 70), speed,
+                        AyarUI.button("Varsayılan", self, #selector(resetSpeed))], spacing: 10))
+        add(AyarUI.note("Zemin, pencere arka plandayken durur; “Hareketi azalt” açıksa neredeyse durağandır, Okur Gözü'nde solar. Görünüm → Zemin menüsünden de seçilir.",
+                        width: Self.contentWidth))
 
         section("Yazı tipi")
         let w = (Self.contentWidth - 12) / 2
@@ -866,7 +985,22 @@ final class AyarGorunumSekme: SettingsPane {
             let title = t.choice.title
             t.onClick = { [weak self] in self?.chooseFont(title) }
         }
-        add(grid(fontTiles, columns: 2, spacing: 12, rowSpacing: 6))
+        var groups: [String] = []
+        for f in Theme.fonts where !groups.contains(f.group) { groups.append(f.group) }
+        var first = true
+        for g in groups {
+            for kind in FontKind.allCases {
+                let tiles = fontTiles.filter { $0.choice.group == g && $0.choice.kind == kind }
+                guard !tiles.isEmpty else { continue }
+                subhead("\(g) · \(kind.rawValue)", top: first ? 4 : 14)
+                first = false
+                add(grid(tiles, columns: 2, spacing: 12, rowSpacing: 6))
+            }
+        }
+
+        section("Bismillah yazı tipi")
+        popup(arabic, Theme.arabicFonts.map(\.title), #selector(arabicChanged))
+        add(AyarUI.row([arabic, arabicNote], spacing: 12))
 
         section("Boyut")
         slider.minValue = 14
@@ -908,6 +1042,23 @@ final class AyarGorunumSekme: SettingsPane {
 
     override func refresh() {
         for t in themeTiles { t.isSelected = t.name == Theme.themeName }
+        if let auto = themeTiles.first {
+            auto.palette = Theme.palette(named: Theme.autoLightName) ?? Theme.lightPalettes[0]
+            auto.second = Theme.palette(named: Theme.autoDarkName) ?? Theme.darkPalettes[0]
+        }
+        autoLight.selectItem(withTitle: Theme.autoLightName)
+        autoDark.selectItem(withTitle: Theme.autoDarkName)
+        arabic.selectItem(withTitle: Theme.arabicFontTitle)
+        arabicNote.stringValue = (Theme.arabicFonts.first { $0.title == Theme.arabicFontTitle } ?? Theme.arabicFonts[0]).note
+        let zid = Zemin.seciliID
+        for t in zeminTiles { t.isSelected = t.id == zid }
+        zeminNote.stringValue = Zemin.secili.map { "\($0.title): \($0.note)" } ?? "Zemin kapalı: düz kâğıt."
+        strength.doubleValue = Zemin.yogunluk
+        speed.doubleValue = Zemin.hiz
+        strength.isEnabled = Zemin.secili != nil
+        speed.isEnabled = Zemin.secili != nil
+        // Kaydırıcı sürüklenirken önizlemeler yeniden çizilmez (bırakınca çizilir).
+        if NSApp.currentEvent?.type != .leftMouseDragged { updateThumbs() }
         for t in fontTiles { t.isSelected = t.choice.title == Theme.fontTitle }
         slider.doubleValue = Double(Theme.fontSize)
         sizeLabel.stringValue = "\(Int(Theme.fontSize)) pt"
@@ -924,6 +1075,56 @@ final class AyarGorunumSekme: SettingsPane {
         guard title != Theme.fontTitle else { return }
         Theme.fontTitle = title
         owner.appearanceChanged()
+    }
+
+    @objc private func autoLightChanged() {
+        guard let t = autoLight.titleOfSelectedItem, t != Theme.autoLightName else { return }
+        Theme.autoLightName = t
+        owner.appearanceChanged()
+    }
+
+    @objc private func autoDarkChanged() {
+        guard let t = autoDark.titleOfSelectedItem, t != Theme.autoDarkName else { return }
+        Theme.autoDarkName = t
+        owner.appearanceChanged()
+    }
+
+    @objc private func arabicChanged() {
+        guard let t = arabic.titleOfSelectedItem, t != Theme.arabicFontTitle else { return }
+        Theme.arabicFontTitle = t
+        owner.appearanceChanged()
+    }
+
+    // MARK: Zemin
+
+    private func chooseZemin(_ id: String) {
+        guard id != Zemin.seciliID else { return }
+        Zemin.secili = Zemin(rawValue: id)
+        refresh()
+    }
+
+    @objc private func strengthChanged() {
+        Zemin.yogunluk = strength.doubleValue
+        // Önizlemeler sürükleme bitince yeniden çizilir.
+        if NSApp.currentEvent?.type != .leftMouseDragged { updateThumbs() }
+    }
+
+    @objc private func speedChanged() { Zemin.hiz = speed.doubleValue }
+
+    @objc private func resetStrength() { Zemin.yogunluk = 1; refresh() }
+    @objc private func resetSpeed() { Zemin.hiz = 1; refresh() }
+
+    /// Küçük önizlemeler: temanın renkleriyle, birkaç saniye ileri sarılmış tek kare.
+    private func updateThumbs() {
+        let renk = ZeminRenk.current(in: view)
+        let k = Zemin.yogunluk
+        if let key = thumbKey, key.0 == renk, key.1 == k { return }
+        thumbKey = (renk, k)
+        let r = AyarZeminKarosu.thumbRect
+        let px = CGSize(width: r.width * 2, height: r.height * 2)
+        for t in zeminTiles {
+            t.image = Zemin(rawValue: t.id).flatMap { ZeminCizici.onizleme($0, renk: renk, k: k, pixels: px) }
+        }
     }
 
     @objc private func sizeChanged() {
@@ -1259,12 +1460,24 @@ final class AyarSesSekme: SettingsPane {
     override func build() {
         section("Tuş sesi")
         let box = AyarKutu(spacing: 2)
-        let all = [(KeySound.off, "Kapalı — sessiz yazış")] + KeySound.packs.map { ($0.id, $0.title) }
-        for (id, title) in all {
+        func addRow(_ id: String, _ title: String) {
             let r = AyarSesSatiri(id: id, title: title, width: Self.boxWidth)
             r.onClick = { [weak self] in self?.choose(id) }
             rows.append(r)
             box.add(r)
+        }
+        addRow(KeySound.off, "Kapalı — sessiz yazış")
+        // Paketler türlerine göre: mekanik, daktilo, yumuşak.
+        for c in KeySound.Category.allCases {
+            let packs = KeySound.packs(in: c)
+            guard !packs.isEmpty else { continue }
+            if let last = box.stack.arrangedSubviews.last { box.stack.setCustomSpacing(12, after: last) }
+            let l = NSTextField(labelWithString: c.rawValue)
+            l.font = .systemFont(ofSize: 11, weight: .medium)
+            l.textColor = Theme.faint
+            box.add(l)
+            box.stack.setCustomSpacing(4, after: l)
+            for p in packs { addRow(p.id, p.title) }
         }
         add(box)
 

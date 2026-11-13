@@ -21,7 +21,7 @@ enum FontKind: String, CaseIterable {
 struct FontChoice {
     let title: String
     var kind: FontKind
-    /// true: Yazı ile gelir (Resources/Fonts); false: macOS'ta zaten var.
+    /// true: Sagitta ile gelir (Resources/Fonts); false: macOS'ta zaten var.
     var bundled: Bool
     /// Kısa tanım.
     var note: String
@@ -37,7 +37,7 @@ struct FontChoice {
     }
 
     /// Ayarlar'daki grup adı.
-    var group: String { bundled ? "Yazı ile gelen" : "Sistem" }
+    var group: String { bundled ? "Sagitta ile gelen" : "Sistem" }
 }
 
 /// Bismillah satırının Arapça yazı tipi seçeneği.
@@ -187,7 +187,7 @@ enum Theme {
         }
     }
 
-    // MARK: - Yazı tipleri
+    // MARK: - Sagitta tipleri
 
     // Başlıklar UserDefaults'ta saklanır: var olanların adını değiştirme.
     static let fonts: [FontChoice] = {
@@ -211,7 +211,7 @@ enum Theme {
             FontChoice(title: "Seravek", kind: .sans, note: "Yumuşak hümanist") { NSFont(name: "Seravek", size: $0) },
             FontChoice(title: "Daktilo", kind: .mono, note: "American Typewriter") { NSFont(name: "AmericanTypewriter-Light", size: $0 - 1) },
             FontChoice(title: "SF Mono", kind: .mono, note: "Eş aralıklı") { .monospacedSystemFont(ofSize: $0 - 2, weight: .regular) },
-            // Yazı ile gelen (hepsi SIL OFL 1.1, bkz. Resources/Fonts/FONTS.md)
+            // Sagitta ile gelen (hepsi SIL OFL 1.1, bkz. Resources/Fonts/FONTS.md)
             FontChoice(title: "Literata", bundled: true, note: "Ekranda uzun okuma için", make: b("Literata", -0.5)),
             FontChoice(title: "EB Garamond", bundled: true, note: "Rönesans zarafeti", make: b("EB Garamond", 1.5)),
             FontChoice(title: "Crimson Pro", bundled: true, note: "Kitap sayfası, ince", make: b("Crimson Pro", 1.5)),
@@ -277,7 +277,7 @@ enum Theme {
         ArabicFontChoice(title: "Divani Mushaf", note: "macOS ile gelir; hat gibi, akıcı") {
             NSFont(name: "DiwanMishafi", size: $0 * 1.8)
         },
-        ArabicFontChoice(title: "Amiri", note: "Nesih, Bulak matbaası üslubu; tüm harekeler tam; Yazı ile gelir") {
+        ArabicFontChoice(title: "Amiri", note: "Nesih, Bulak matbaası üslubu; tüm harekeler tam; Sagitta ile gelir") {
             Fonts.registerBundled()
             return NSFont(name: "Amiri-Regular", size: $0 * 1.5)
         },

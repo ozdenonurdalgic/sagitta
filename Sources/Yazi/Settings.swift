@@ -530,7 +530,7 @@ final class AyarGenelSekme: SettingsPane {
         let buttons = AyarUI.row([AyarUI.button("Değiştir…", self, #selector(chooseFolder)),
                               AyarUI.button("Finder'da Göster", self, #selector(reveal)), resetButton])
         add(AyarKutu([folderLabel, buttons,
-                       AyarUI.note("Her yazı bu klasörde düz bir .txt dosyasıdır; klasör aynı zamanda sessiz bir git deposudur. Klasörü değiştirince Yazı yeniden başlar; eski yazılar oldukları yerde kalır, taşınmaz."),
+                       AyarUI.note("Her yazı bu klasörde düz bir .txt dosyasıdır; klasör aynı zamanda sessiz bir git deposudur. Klasörü değiştirince Sagitta yeniden başlar; eski yazılar oldukları yerde kalır, taşınmaz."),
                        pendingNote, restartButton]))
 
         section("Kaydetme")
@@ -564,7 +564,7 @@ final class AyarGenelSekme: SettingsPane {
         folderLabel.stringValue = (configured.path as NSString).abbreviatingWithTildeInPath
         resetButton.isHidden = configured.standardizedFileURL == Store.defaultRoot.standardizedFileURL
         let pending = configured.standardizedFileURL != Store.shared.root.standardizedFileURL
-        pendingNote.stringValue = pending ? "Yeni klasör Yazı yeniden açılınca kullanılacak. Şu an açık olan: \((Store.shared.root.path as NSString).abbreviatingWithTildeInPath)" : ""
+        pendingNote.stringValue = pending ? "Yeni klasör Sagitta yeniden açılınca kullanılacak. Şu an açık olan: \((Store.shared.root.path as NSString).abbreviatingWithTildeInPath)" : ""
         pendingNote.isHidden = !pending
         restartButton.isHidden = !pending
         for (f, sw) in switches { sw.state = f.isOn ? .on : .off }
@@ -606,7 +606,7 @@ final class AyarGenelSekme: SettingsPane {
         refresh()
         guard url.standardizedFileURL != Store.shared.root.standardizedFileURL else { return }
         let a = NSAlert()
-        a.messageText = "Yazı yeniden başlatılsın mı?"
+        a.messageText = "Sagitta yeniden başlatılsın mı?"
         a.informativeText = "Yazılar bundan sonra “\((url.path as NSString).abbreviatingWithTildeInPath)” klasöründen açılacak. Şimdiki yazıların kaydedilir ve eski klasörde kalır."
         a.addButton(withTitle: "Yeniden Başlat")
         a.addButton(withTitle: "Sonra")
@@ -666,8 +666,8 @@ final class AyarGenelSekme: SettingsPane {
                 let s = String(data: data, encoding: .utf8) ?? ""
                 names = Set(s.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces).precomposedStringWithCanonicalMapping })
             }
-            let on = names.contains(Focus.onName.precomposedStringWithCanonicalMapping)
-            let off = names.contains(Focus.offName.precomposedStringWithCanonicalMapping)
+            let on = Focus.listed(Focus.onName, in: names)
+            let off = Focus.listed(Focus.offName, in: names)
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
                 switch (ran, on, off) {
@@ -1303,7 +1303,7 @@ final class AyarClaudeSekme: SettingsPane {
         pathLabel.lineBreakMode = .byTruncatingMiddle
         setupButton = AyarUI.button("Kurulum Sihirbazı…", self, #selector(openSetup))
         add(AyarKutu([AyarUI.row([statusDot, statusLabel]), pathLabel,
-                       AyarUI.note("Yazı, düzeltme ve ilham için bilgisayarındaki Claude Code'u kendi oturumunla çağırır; ayrı bir API anahtarı gerekmez."),
+                       AyarUI.note("Sagitta, düzeltme ve ilham için bilgisayarındaki Claude Code'u kendi oturumunla çağırır; ayrı bir API anahtarı gerekmez."),
                        setupButton]))
 
         section("Nasıl çalışır")
@@ -1341,7 +1341,7 @@ final class AyarClaudeSekme: SettingsPane {
         section("Gizlilik")
         add(AyarKutu([
             AyarUI.text("Yazıların yalnızca senin bilgisayarında, seçtiğin klasörde durur. Düzeltme için yalnızca son turdan beri yeni yazılan kısım, onu anlamaya yetecek kısa bir bağlamla, senin kendi Claude Code oturumun üzerinden Claude'a gider. İlham isteyince imlecin çevresi, Okur Gözü'nde editörün sorusunu isteyince yazının tamamı gönderilir."),
-            AyarUI.note("Yazı'nın kendine ait bir sunucusu yoktur; hiçbir şey toplamaz, saymaz, göndermez. Claude Code'un kendi kullanım koşulları geçerlidir."),
+            AyarUI.note("Sagitta'nın kendine ait bir sunucusu yoktur; hiçbir şey toplamaz, saymaz, göndermez. Claude Code'un kendi kullanım koşulları geçerlidir."),
         ]))
     }
 
@@ -1672,7 +1672,7 @@ final class AyarKisayolSekme: SettingsPane {
             ("⌃ ⌘ S", "Kenar çubuğu"),
             ("⌃ ⌘ F", "Tam ekran"),
             ("⌘ ,", "Ayarlar"),
-            ("⌘ ?", "Yazı Kılavuzu"),
+            ("⌘ ?", "Sagitta Kılavuzu"),
             ("⌘ Q", "Çık (yazılar kaydedilir, son düzeltme yapılır)"),
         ]),
     ]

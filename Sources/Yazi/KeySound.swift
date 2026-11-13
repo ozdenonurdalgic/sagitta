@@ -1,7 +1,7 @@
 import AVFoundation
 import AppKit
 
-/// Tuş sesi: gerçek mekanik klavye kayıtları (Mechvibes paketleri, MIT) ve Yazı'nın
+/// Tuş sesi: gerçek mekanik klavye kayıtları (Mechvibes paketleri, MIT) ve Sagitta'nın
 /// kendi sentezlediği daktilo/yumuşak paketler (scripts/synth_sounds.py). Kaynaklar: Sounds/SOUNDS.md.
 /// Her tuşa basışta ve bırakışta ayrı ses; harflerde 12 farklı tuştan rastgele biri.
 final class KeySound {

@@ -21,7 +21,7 @@ enum Paket: String, CaseIterable {
 
     private var key: String { "paket." + rawValue }
 
-    /// Varsayılan kapalı. Paketlerden önce kurulmuş Yazı'da (kurulum tamam, paket hiç seçilmemiş)
+    /// Varsayılan kapalı. Paketlerden önce kurulmuş Sagitta'da (kurulum tamam, paket hiç seçilmemiş)
     /// dinî öğeler zaten açıktı: orada açık sayılır ki kimsenin alışkanlığı bozulmasın.
     var isOn: Bool {
         get {

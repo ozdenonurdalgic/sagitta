@@ -1,6 +1,6 @@
 import AppKit
 
-/// Yazı Hakkında: standart panel yerine sakin, temaya uyan küçük bir pencere.
+/// Sagitta Hakkında: standart panel yerine sakin, temaya uyan küçük bir pencere.
 final class AboutWindow: NSObject, NSWindowDelegate {
     static let shared = AboutWindow()
 
@@ -43,7 +43,7 @@ final class AboutWindow: NSObject, NSWindowDelegate {
                              backing: .buffered, defer: false)
         w.titlebarAppearsTransparent = true
         w.titleVisibility = .hidden
-        w.title = "Yazı Hakkında"
+        w.title = "Sagitta Hakkında"
         w.isMovableByWindowBackground = true
         w.isReleasedWhenClosed = false
         w.standardWindowButton(.miniaturizeButton)?.isHidden = true
@@ -55,7 +55,7 @@ final class AboutWindow: NSObject, NSWindowDelegate {
         icon.widthAnchor.constraint(equalToConstant: 112).isActive = true
         icon.heightAnchor.constraint(equalToConstant: 112).isActive = true
 
-        let name = NSTextField(labelWithString: "Yazı")
+        let name = NSTextField(labelWithString: "Sagitta")
         name.font = NSFont(name: "IowanOldStyle-Italic", size: 34) ?? .systemFont(ofSize: 30, weight: .light)
         name.textColor = Theme.ink
 
@@ -113,7 +113,7 @@ final class AboutWindow: NSObject, NSWindowDelegate {
         let res = Bundle.main.resourceURL
         if let u = res?.appendingPathComponent("Docs/UCUNCU_TARAF.md"),
            let s = try? String(contentsOf: u, encoding: .utf8), !s.isEmpty { return s }
-        var parts = ["Yazı, aşağıdaki açık kaynak çalışmalara teşekkür eder."]
+        var parts = ["Sagitta, aşağıdaki açık kaynak çalışmalara teşekkür eder."]
         if let u = res?.appendingPathComponent("Sounds/LICENSE-mechvibes.txt"),
            let s = try? String(contentsOf: u, encoding: .utf8) {
             parts.append("Tuş sesleri: Mechvibes ses paketleri (MIT lisansı)\n\n" + s)

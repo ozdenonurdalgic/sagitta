@@ -358,7 +358,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
         window?.setContentSize(NSSize(width: 1100, height: 760))
     }
 
-    /// Yazı sütununu ortada, okunur genişlikte tutar.
+    /// Sagitta sütununu ortada, okunur genişlikte tutar.
     @objc func layoutColumn() {
         let w = scroll.contentView.bounds.width
         let side = max(48, (w - textColumnWidth) / 2)
@@ -399,7 +399,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
             layoutColumn()
         }
         if current == nil { swap(); return }
-        // Yazı değişirken metin yavaşça söner ve yenisi belirir.
+        // Sagitta değişirken metin yavaşça söner ve yenisi belirir.
         current?.lastSelection = textView.selectedRange()
         Tween.fade(scroll, to: 0, duration: 0.3) { [self] in
             swap()
@@ -753,7 +753,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
             s.busy = false
             switch result {
             case .failure(let e):
-                NSLog("Yazı: düzeltme başarısız: \(e)")
+                NSLog("Sagitta: düzeltme başarısız: \(e)")
                 if s === self.current {
                     self.status.show(Claude.executable == nil ? "claude bulunamadı" : "Claude'a ulaşılamadı, sonra denerim", for: 4)
                 }
@@ -764,7 +764,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
                 if Self.plausible(sendText, corrected) {
                     finish(corrected, false)
                 } else {
-                    NSLog("Yazı: şüpheli yanıt atlandı: \(corrected.prefix(200))")
+                    NSLog("Sagitta: şüpheli yanıt atlandı: \(corrected.prefix(200))")
                     finish(sendText, true)   // kurallar yine de uygulansın
                 }
             }
@@ -789,7 +789,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
             s.busy = false
             switch result {
             case .failure(let e):
-                NSLog("Yazı: notlar işlenemedi: \(e)")
+                NSLog("Sagitta: notlar işlenemedi: \(e)")
                 if s === self.current { self.status.show("Claude'a ulaşılamadı, notlar bekliyor", for: 4) }
                 then(false)
             case .success(let r):
@@ -986,7 +986,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
                 self.rememberInspiration(s, kind: "ilham", context: before + "‸" + after, text: text)
                 self.card.show(text)
             case .failure(let e):
-                NSLog("Yazı: ilham başarısız: \(e)")
+                NSLog("Sagitta: ilham başarısız: \(e)")
                 self.card.show("Şu an periye ulaşamadım. Bir nefes al, birazdan yeniden dene.")
             }
         }

@@ -48,13 +48,13 @@ final class TanitimTuru: NSObject {
     private var izleyici: Any?
     private let kart = TurKarti()
 
-    static let denemeBasligi = "Yazı'ya Hoş Geldin"
+    static let denemeBasligi = "Sagitta'ya Hoş Geldin"
     static let tohum = """
     \(denemeBasligi)
 
     Bu sayfa tanıtım turu için açıldı. Burada ne yazarsan yaz, gerçek yazılarına dokunmaz.
 
-    Yazı senin yerine yazmaz. Harflerini yerine koyar, istersen bir soru sorar, sonra kenara çekilir.
+    Burada geriye bakmak yok; yazı yalnızca ileri akar. Sagitta senin yerine yazmaz: sen yürürken arkanı toparlar, istersen bir soru sorar, sonra kenara çekilir.
 
 
     """
@@ -167,7 +167,7 @@ final class TanitimTuru: NSObject {
         var a: [Adim] = []
         a.append(Adim(
             baslik: "Tanıtım turu",
-            metin: "Burada geriye bakmak yok. Yazı, hayat gibi, yalnızca ileri akar: hatalar o an değil, sonra düzelir; sen akışta kalırsın, arkanı sessizce toparlayan biri var. Turu senin için açtığım deneme yazısında yapacağız: “\(denemeBasligi)”. Gerçek yazılarına dokunmaz. Atla ile geçebilir, Esc ile bitirebilirsin.",
+            metin: "Burada geriye bakmak yok. Sagitta, hayat gibi, yalnızca ileri akar: hatalar o an değil, sonra düzelir; sen akışta kalırsın, arkanı sessizce toparlayan biri var. Turu senin için açtığım deneme yazısında yapacağız: “\(denemeBasligi)”. Gerçek yazılarına dokunmaz. Atla ile geçebilir, Esc ile bitirebilirsin.",
             ipucu: { _ in "hazır olunca" },
             eylem: ("Başlayalım", { $0.sonraki() })))
 
@@ -203,7 +203,7 @@ final class TanitimTuru: NSObject {
 
         a.append(Adim(
             baslik: "fn Z · geri al",
-            metin: "Bir düzeltmeyi beğenmezsen fn Z, Claude'un son düzeltmesini geri alır (⌘Z'ye dokunmaz). Yazı bunu öğrenir ve aynı düzeltmeyi bir daha yapmaz. Dene: fn Z.",
+            metin: "Bir düzeltmeyi beğenmezsen fn Z, Claude'un son düzeltmesini geri alır (⌘Z'ye dokunmaz). Sagitta bunu öğrenir ve aynı düzeltmeyi bir daha yapmaz. Dene: fn Z.",
             ipucu: { t in t.basildi(.fnZ) == nil ? "fn Z bekleniyor…" : "geri alınıyor…" },
             kosul: { t in t.basildi(.fnZ).map { Date().timeIntervalSince($0) > 1.4 } ?? false },
             tamam: { _ in "geri alındı. Turdaki bu deneme sözlüğüne yazılmaz." },
@@ -297,7 +297,7 @@ final class TanitimTuru: NSObject {
 
         a.append(Adim(
             baslik: "Tur bitti",
-            metin: "Gerisi Yardım → Yazı Kılavuzu'nda (⌘?); kısayol kartı da orada. Bu deneme yazısı silinsin mi?",
+            metin: "Gerisi Yardım → Sagitta Kılavuzu'nda (⌘?); kısayol kartı da orada. Bu deneme yazısı silinsin mi?",
             ipucu: { _ in "" },
             eylem: ("Deneme yazısını sil", { $0.kapat(sil: true) })))
         return a
@@ -375,7 +375,7 @@ final class TanitimTuru: NSObject {
 
 // MARK: - Rehber kartı
 
-/// Editörün üstünde, ortada duran yumuşak kart. Yazı değişirken söner ve yeniden belirir.
+/// Editörün üstünde, ortada duran yumuşak kart. Sagitta değişirken söner ve yeniden belirir.
 final class TurKarti: NSView {
     private let sayac = NSTextField(labelWithString: "")
     private let baslik = NSTextField(labelWithString: "")

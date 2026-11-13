@@ -225,7 +225,7 @@ final class Muzik {
     func kodDosyasiHazirla() {
         guard !FileManager.default.fileExists(atPath: kodDosyasi.path) else { return }
         var metin = """
-        -- Yazı müziği: Tidal kodu. Kaydettiğinde bir sonraki ölçüde çalar.
+        -- Sagitta müziği: Tidal kodu. Kaydettiğinde bir sonraki ölçüde çalar.
         -- n: akor kökünden gam derecesi (gam ve akorlar ruh hâlinden), "k" "k7" "k9" akor.
         -- s: piyano epiyano pad kalimba bas cin · bd br hh (davul)
         -- denetimler: gain pan (0-1) legato octave (5 olağan) delay

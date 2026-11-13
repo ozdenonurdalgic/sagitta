@@ -3,7 +3,7 @@ import QuartzCore
 
 /// Uygulama içi kılavuz ve kısayol listesi.
 enum Help {
-    /// "Yazı Kılavuzu" penceresi; `section` verilirse o bölüme yumuşakça kayar.
+    /// "Sagitta Kılavuzu" penceresi; `section` verilirse o bölüme yumuşakça kayar.
     static func showGuide(section: String? = nil) { KilavuzPenceresi.shared.goster(bolum: section) }
 
     /// Küçük, yumuşakça belirip sönen kısayol kartı (Esc kapatır).
@@ -80,7 +80,7 @@ enum Kisayollar {
             Kisayol(tus: "⌘ 0", ne: "Gerçek boyut"),
             Kisayol(tus: "⌃ ⌘ S", ne: "Kenar çubuğu"),
             Kisayol(tus: "⌘ F", ne: "Bul"),
-            Kisayol(tus: "⌘ ?", ne: "Yazı Kılavuzu"),
+            Kisayol(tus: "⌘ ?", ne: "Sagitta Kılavuzu"),
         ]),
     ]
 
@@ -234,7 +234,7 @@ final class KilavuzPenceresi: NSObject, NSTableViewDataSource, NSTableViewDelega
     }
 
     private func kur() {
-        let w = PastelPencere(boyut: NSSize(width: 940, height: 700), baslik: "Yazı Kılavuzu", boyutlanir: true)
+        let w = PastelPencere(boyut: NSSize(width: 940, height: 700), baslik: "Sagitta Kılavuzu", boyutlanir: true)
         w.minSize = NSSize(width: 680, height: 460)
         w.setFrameAutosaveName("YaziKilavuz")
         let kok = PaperView(color: Theme.paper)
@@ -303,7 +303,7 @@ final class KilavuzPenceresi: NSObject, NSTableViewDataSource, NSTableViewDelega
     }
 
     private func yukle() {
-        let kaynak = Belgeler.oku("KILAVUZ") ?? "# Yazı Kılavuzu\n\nKılavuz dosyası bulunamadı. Uygulamayı yeniden kurmayı dene."
+        let kaynak = Belgeler.oku("KILAVUZ") ?? "# Sagitta Kılavuzu\n\nKılavuz dosyası bulunamadı. Uygulamayı yeniden kurmayı dene."
         let (metin, b) = MarkdownCizer.ciz(kaynak, govde: 15)
         belge.yukle(metin)
         bolumler = b

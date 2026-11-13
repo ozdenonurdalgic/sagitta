@@ -1,10 +1,22 @@
 import AppKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+    /// Uygulamanın eski adıyla (Yazı, com.kemal.yazi) kaydedilmiş ayarları bir kez yeni alana taşır.
+    /// Yazılar klasörü ve .yazi/ olduğu gibi kalır.
+    static func eskiAyarlariTasi() {
+        let d = UserDefaults.standard
+        guard !d.bool(forKey: "tasindi"), Bundle.main.bundleIdentifier != "com.kemal.yazi" else { return }
+        if let eski = UserDefaults.standard.persistentDomain(forName: "com.kemal.yazi") {
+            for (k, v) in eski where d.object(forKey: k) == nil && !k.hasPrefix("NS") { d.set(v, forKey: k) }
+        }
+        d.set(true, forKey: "tasindi")
+    }
+
     var editor: EditorController!
     private var monitor: Any?
 
     func applicationWillFinishLaunching(_ n: Notification) {
+        Self.eskiAyarlariTasi()
         // Sistemin kendiliğinden eklediği Düzen öğelerini kapat; kendi Türkçe öğelerimizi koyuyoruz.
         UserDefaults.standard.register(defaults: [
             "NSDisabledDictationMenuItem": true,
@@ -307,9 +319,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return m
         }
 
-        // Yazı (uygulama menüsü)
-        _ = top("Yazı") { m in
-            m.addItem(item("Yazı Hakkında", #selector(openAbout(_:)), target: self))
+        // Sagitta (uygulama menüsü)
+        _ = top("Sagitta") { m in
+            m.addItem(item("Sagitta Hakkında", #selector(openAbout(_:)), target: self))
             m.addItem(.separator())
             m.addItem(item("Ayarlar…", #selector(openSettings(_:)), key: ",", target: self))
             m.addItem(item("Lisans Sözleşmesi", #selector(openLicense(_:)), target: self))
@@ -318,11 +330,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             m.addItem(withTitle: "Hizmetler", action: nil, keyEquivalent: "").submenu = services
             NSApp.servicesMenu = services
             m.addItem(.separator())
-            m.addItem(item("Yazı'yı Gizle", #selector(NSApplication.hide(_:)), key: "h"))
+            m.addItem(item("Sagitta'yı Gizle", #selector(NSApplication.hide(_:)), key: "h"))
             m.addItem(item("Diğerlerini Gizle", #selector(NSApplication.hideOtherApplications(_:)), key: "h", mods: [.command, .option]))
             m.addItem(item("Tümünü Göster", #selector(NSApplication.unhideAllApplications(_:))))
             m.addItem(.separator())
-            m.addItem(item("Yazı'dan Çık", #selector(NSApplication.terminate(_:)), key: "q"))
+            m.addItem(item("Sagitta'dan Çık", #selector(NSApplication.terminate(_:)), key: "q"))
         }
 
         // Dosya
@@ -530,7 +542,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         // Yardım
         let helpMenu = top("Yardım") { m in
-            m.addItem(item("Yazı Kılavuzu", #selector(openGuide(_:)), key: "?", target: self))
+            m.addItem(item("Sagitta Kılavuzu", #selector(openGuide(_:)), key: "?", target: self))
             m.addItem(item("Klavye Kısayolları", #selector(openShortcuts(_:)), target: self))
             m.addItem(.separator())
             m.addItem(item("Tanıtım Turu", #selector(openTutorial(_:)), target: self))

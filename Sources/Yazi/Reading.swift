@@ -164,7 +164,7 @@ extension EditorController {
         return false
     }
 
-    /// Yazı değişirken: okuma hâllerinin hepsi kapanır (geçişi show() yapar).
+    /// Sagitta değişirken: okuma hâllerinin hepsi kapanır (geçişi show() yapar).
     func leaveReadingModes() {
         let r = reading
         r.stopSpeech()
@@ -439,7 +439,7 @@ extension EditorController {
                 self.rememberInspiration(s, kind: "editor", context: body, text: text)
                 self.card.show(text)
             case .failure(let e):
-                NSLog("Yazı: editörün sorusu başarısız: \(e)")
+                NSLog("Sagitta: editörün sorusu başarısız: \(e)")
                 self.card.show("Şu an editöre ulaşamadım. Birazdan yeniden dene.")
             }
         }

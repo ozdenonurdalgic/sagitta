@@ -1,6 +1,6 @@
 import AppKit
 
-/// Açılıp kapanabilen özellikler (Yazı → Özellikler). Daktilo zili dışında hepsi varsayılan olarak açık.
+/// Açılıp kapanabilen özellikler (Sagitta → Özellikler). Daktilo zili dışında hepsi varsayılan olarak açık.
 enum Feature: String, CaseIterable {
     // Düzeltme hattı
     case dokunma, hizliNot, turEsigi, ilhamOnbellek

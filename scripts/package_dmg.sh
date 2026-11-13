@@ -1,5 +1,5 @@
 #!/bin/bash
-# Yazı'yı dağıtıma hazır bir DMG olarak paketler: build/Yazı-<sürüm>.dmg
+# Sagitta'yı dağıtıma hazır bir DMG olarak paketler: build/Sagitta-<sürüm>.dmg
 #
 #   ./scripts/package_dmg.sh
 #
@@ -9,19 +9,19 @@
 #   NOTARY_PROFILE `xcrun notarytool store-credentials` ile kaydedilmiş anahtar zinciri profili —
 #                  varsa (ve DEVELOPER_ID de varsa) DMG Apple'a noter onayına gönderilir ve zımbalanır.
 #   DMG_BACKGROUND DMG penceresi için arka plan görseli (varsayılan: Resources/dmg-background.png, yoksa düz).
-#   SKIP_BUILD=1   build/Yazı.app zaten hazırsa yeniden derleme.
+#   SKIP_BUILD=1   build/Sagitta.app zaten hazırsa yeniden derleme.
 #
 # Hiçbir şeyi /Applications'a kurmaz.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-APP="build/Yazı.app"
-VOL="Yazı"
+APP="build/Sagitta.app"
+VOL="Sagitta"
 
 say() { printf '\033[38;5;108m▸\033[0m %s\n' "$*"; }
 warn() { printf '\033[38;5;174m!\033[0m %s\n' "$*"; }
 
-# 1) Derle ve paketle (build.sh: release derleme + build/Yazı.app)
+# 1) Derle ve paketle (build.sh: release derleme + build/Sagitta.app)
 if [[ "${SKIP_BUILD:-}" != "1" ]]; then
     say "Derleniyor (release)…"
     ./build.sh
@@ -30,7 +30,7 @@ fi
 
 VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Contents/Info.plist" 2>/dev/null || echo "1.0")
 BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Contents/Info.plist" 2>/dev/null || echo "1")
-DMG="build/Yazı-$VERSION.dmg"
+DMG="build/Sagitta-$VERSION.dmg"
 say "Sürüm $VERSION ($BUILD)"
 
 # 2) İmza
@@ -78,7 +78,7 @@ tell application "Finder"
         set arrangement of opts to not arranged
         set icon size of opts to 112
         set background picture of opts to file ".background:arka.png"
-        set position of item "Yazı.app" of container window to {150, 180}
+        set position of item "Sagitta.app" of container window to {150, 180}
         set position of item "Applications" of container window to {410, 180}
         close
     end tell

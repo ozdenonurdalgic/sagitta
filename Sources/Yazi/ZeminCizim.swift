@@ -5,7 +5,7 @@ import Foundation
 // (bkz. ZeminView, Zemin.swift). Her tür Docs/tasarim/zemin-onizleme.html'deki
 // önizlemenin birebir karşılığıdır; sayılar oradan gelir.
 
-/// Yazı'nın arkasında akan zemin türleri. Kimlikler UserDefaults'ta saklanır: değiştirme.
+/// Sagitta'nın arkasında akan zemin türleri. Kimlikler UserDefaults'ta saklanır: değiştirme.
 enum Zemin: String, CaseIterable {
     case bulut, dalga, ebru, su, ipek, yaprak, murekkep, kum, yildiz, samanyolu, cini, yagmur, atesbocegi, kar, mum, kuzey
 

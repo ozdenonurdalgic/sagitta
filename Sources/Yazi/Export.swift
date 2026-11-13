@@ -142,7 +142,7 @@ private final class ExportAccessory: NSObject {
         guard let panel else { return }
         panel.allowedContentTypes = [format.type]
         let base = (panel.nameFieldStringValue as NSString).deletingPathExtension
-        panel.nameFieldStringValue = (base.isEmpty ? "Yazı" : base) + "." + format.ext
+        panel.nameFieldStringValue = (base.isEmpty ? "Sagitta" : base) + "." + format.ext
     }
 }
 

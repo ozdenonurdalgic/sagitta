@@ -21,7 +21,7 @@ enum Fonts {
                 n += 1
             } else if let e = err?.takeRetainedValue(),
                       CFErrorGetCode(e) != CTFontManagerError.alreadyRegistered.rawValue {
-                NSLog("Yazı: yazı tipi kaydedilemedi: %@ (%@)", url.lastPathComponent, e.localizedDescription)
+                NSLog("Sagitta: yazı tipi kaydedilemedi: %@ (%@)", url.lastPathComponent, e.localizedDescription)
             }
         }
         return n

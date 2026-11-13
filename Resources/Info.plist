@@ -5,13 +5,13 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>tr</string>
 	<key>CFBundleDisplayName</key>
-	<string>Yazı</string>
+	<string>Sagitta</string>
 	<key>CFBundleExecutable</key>
-	<string>Yazi</string>
+	<string>Sagitta</string>
 	<key>CFBundleIconFile</key>
-	<string>Yazi</string>
+	<string>Sagitta</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.kemal.yazi</string>
+	<string>com.kemal.sagitta</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleLocalizations</key>
@@ -19,13 +19,13 @@
 		<string>tr</string>
 	</array>
 	<key>CFBundleName</key>
-	<string>Yazı</string>
+	<string>Sagitta</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0</string>
+	<string>1.1</string>
 	<key>CFBundleVersion</key>
-	<string>100</string>
+	<string>110</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.productivity</string>
 	<key>LSMinimumSystemVersion</key>

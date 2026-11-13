@@ -166,7 +166,8 @@ final class SettingsWindow: NSObject, NSWindowDelegate, NSToolbarDelegate {
         var parts = [Theme.themeName, Theme.fontTitle, "\(Theme.fontSize)",
                      KeySound.shared.packID, KeySound.shared.volumeName, d.string(forKey: Store.folderKey) ?? "",
                      Theme.autoLightName, Theme.autoDarkName, Theme.arabicFontTitle,
-                     Zemin.seciliID, "\(Zemin.yogunluk)", "\(Zemin.hiz)"]
+                     Zemin.seciliID, "\(Zemin.yogunluk)", "\(Zemin.hiz)",
+                     Dil.seciliArayuz.rawValue, Dil.yazi.rawValue]
         parts += Feature.allCases.map { $0.isOn ? "1" : "0" }
         parts += Paket.allCases.map { $0.isOn ? "1" : "0" }
         return parts.joined(separator: "|")
@@ -518,8 +519,22 @@ final class AyarGenelSekme: SettingsPane {
     private var switches: [Feature: NSSwitch] = [:]
     private let focusDot = AyarNokta()
     private let focusLabel = NSTextField(labelWithString: "")
+    private let uiLang = NSPopUpButton()
+    private let writeLang = NSPopUpButton()
+    private let langNote = AyarUI.note("")
+    private var langRestart: NSButton!
 
     override func build() {
+        section("Dil")
+        for (p, sel) in [(uiLang, #selector(uiLangChanged)), (writeLang, #selector(writeLangChanged))] {
+            p.removeAllItems(); p.addItems(withTitles: Dil.allCases.map(\.ad)); p.target = self; p.action = sel
+        }
+        langRestart = AyarUI.button("Şimdi Yeniden Başlat", self, #selector(restartNow))
+        add(AyarKutu([AyarUI.row([AyarUI.text("Arayüz dili"), uiLang], spacing: 12),
+                       AyarUI.row([AyarUI.text("Yazı dili"), writeLang], spacing: 12),
+                       AyarUI.note("Arayüz dili menüleri, ayarları ve kılavuzu değiştirir; Sagitta yeniden açılınca geçerli olur. Yazı dili, Claude'un hangi dilin kurallarıyla düzelttiğini belirler ve hemen geçerlidir."),
+                       langNote, langRestart]))
+
         section("Yazılar klasörü")
         folderLabel.font = .monospacedSystemFont(ofSize: 12, weight: .regular)
         folderLabel.textColor = Theme.ink
@@ -568,6 +583,21 @@ final class AyarGenelSekme: SettingsPane {
         pendingNote.isHidden = !pending
         restartButton.isHidden = !pending
         for (f, sw) in switches { sw.state = f.isOn ? .on : .off }
+        uiLang.selectItem(at: Dil.allCases.firstIndex(of: Dil.seciliArayuz) ?? 0)
+        writeLang.selectItem(at: Dil.allCases.firstIndex(of: Dil.yazi) ?? 0)
+        let bekleyen = Dil.seciliArayuz != Dil.arayuz
+        langNote.stringValue = bekleyen ? L("Yeni arayüz dili Sagitta yeniden açılınca geçerli olur.") : ""
+        langNote.isHidden = !bekleyen
+        langRestart.isHidden = !bekleyen
+    }
+
+    @objc private func uiLangChanged() {
+        Dil.seciliArayuz = Dil.allCases[max(0, uiLang.indexOfSelectedItem)]
+        refresh()
+    }
+
+    @objc private func writeLangChanged() {
+        Dil.yazi = Dil.allCases[max(0, writeLang.indexOfSelectedItem)]
     }
 
     @objc private func toggle(_ sw: NSSwitch) {

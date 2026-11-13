@@ -13,7 +13,7 @@ enum Claude {
 
     enum Failure: Error { case notFound, failed(String) }
 
-    static let correctionPrompt = """
+    static let correctionPromptTR = """
     Sen sessiz bir Türkçe düzeltmensin. Yazar hızlı yazıyor; aklı yazısında, harflerde değil. Yazım hataları sıradandır: ç, ğ, ı, İ, ö, ş, ü harfleri sık sık c, g, i, I, o, s, u olarak yazılmış olabilir.
     Görevin METİN bölümünü düzeltmek:
     - Eksik ya da yanlış Türkçe harfleri bağlamdan çıkararak düzelt. Belirsiz kelimeleri (sik → sık/şık, aci → acı/açı, olcu → ölçü) anlama göre çöz.
@@ -24,7 +24,7 @@ enum Claude {
     Yalnızca düzeltilmiş METİN'i döndür. Açıklama, tırnak, etiket ekleme. Düzeltilecek bir şey yoksa METİN'i aynen döndür.
     """
 
-    static let notesPrompt = """
+    static let notesPromptTR = """
     Yazar daktilo modunda yazıyor: geri dönüp silemiyor. Önceki metinde yapmak istediği değişiklikleri ⟦ ve ⟧ arasına not olarak yazıyor. Notlarda da yazım hataları ve eksik Türkçe harfler olabilir.
     Her not, kendisinden ÖNCE gelen metinle ilgilidir (çoğu zaman hemen öncesiyle). Not bir talimat olabilir ("mavi yerine lacivert", "son cümleyi sil", "başa 'Belki' ekle") ya da yalnızca doğru hâli olabilir: o zaman metinde neyin yerine geçtiğini bul.
     Yalnızca JSON döndür, başka hiçbir şey yazma:
@@ -37,7 +37,7 @@ enum Claude {
     - Anlaşılmayan bir not için hiçbir şey döndürme. Notu silme; uygulama onu kendisi siler.
     """
 
-    static let inspirationPrompt = """
+    static let inspirationPromptTR = """
     Sen bir yazarın ilham perisisin. Yazar deneme ya da kısa hikâye yazıyor. Metinde henüz düzeltilmemiş yazım hataları olabilir; buna takılma.
     Asla onun yerine yazma, cümlesini tamamlama, ona hazır metin önerme.
     Yazdığını oku ve kısa bir ilham ver: metnin nereye gittiğine dair tek cümlelik bir gözlem, ardından onu düşündürecek iki soru ya da beklenmedik bir açı. Bazen bir imge, bir karşıtlık ya da bir hatıra önerebilirsin.
@@ -45,7 +45,7 @@ enum Claude {
     """
 
     /// Okur Gözü'nde fn+I: editörün sorusu. Yalnızca yazarın kendi cümlelerini anar, metin önermez.
-    static let editorPrompt = """
+    static let editorPromptTR = """
     Sen deneyimli, sakin bir yayın editörüsün. Yazar deneme ya da kısa hikâyesini okur gözüyle gözden geçiriyor. Metinde henüz düzeltilmemiş yazım hataları olabilir; buna takılma.
     Asla yeni cümle, kelime ya da düzeltme önerme; yeniden yazma. Yalnızca yazarın kendi cümlelerini, metinde geçtiği gibi «» içinde an.
     Tam olarak üç kısa satır yaz, sırasıyla:
@@ -54,6 +54,43 @@ enum Claude {
     - Son satır aynen şu soru: Bu yazının tek cümlelik iddiası ne?
     Sade ve kısa ol: en fazla 70 kelime. Satırlarda başlık, numara, madde işareti, emoji kullanma.
     """
+
+    // MARK: - Yazı diline göre promptlar
+    // Girdi etiketleri (BAĞLAM, METİN, YAZI) her dilde aynı kalır; uygulama onlarla ayrıştırır.
+    // AZ ve EN metinleri henüz yoksa Türkçesi kullanılır.
+
+    static func correctionPrompt(_ d: Dil = Dil.yazi) -> String {
+        switch d { case .tr: return correctionPromptTR; case .az: return correctionPromptAZ; case .en: return correctionPromptEN }
+    }
+    static func notesPrompt(_ d: Dil = Dil.yazi) -> String {
+        switch d { case .tr: return notesPromptTR; case .az: return notesPromptAZ; case .en: return notesPromptEN }
+    }
+    static func inspirationPrompt(_ d: Dil = Dil.yazi) -> String {
+        switch d { case .tr: return inspirationPromptTR; case .az: return inspirationPromptAZ; case .en: return inspirationPromptEN }
+    }
+    static func editorPrompt(_ d: Dil = Dil.yazi) -> String {
+        switch d { case .tr: return editorPromptTR; case .az: return editorPromptAZ; case .en: return editorPromptEN }
+    }
+    /// fn I boş sayfada: yazara gönderilen kıvılcım isteği.
+    static func emptyPageInput(_ d: Dil = Dil.yazi) -> String {
+        switch d {
+        case .tr: return "Yazar henüz yazmaya başlamadı, sayfa boş. Ona başlaması için küçük bir kıvılcım ver."
+        case .az: return emptyPageInputAZ
+        case .en: return emptyPageInputEN
+        }
+    }
+
+    // ÇEVİRİ AJANI DOLDURACAK (şimdilik Türkçe):
+    static let correctionPromptAZ = correctionPromptTR
+    static let correctionPromptEN = correctionPromptTR
+    static let notesPromptAZ = notesPromptTR
+    static let notesPromptEN = notesPromptTR
+    static let inspirationPromptAZ = inspirationPromptTR
+    static let inspirationPromptEN = inspirationPromptTR
+    static let editorPromptAZ = editorPromptTR
+    static let editorPromptEN = editorPromptTR
+    static let emptyPageInputAZ = "Yazar henüz yazmaya başlamadı, sayfa boş. Ona başlaması için küçük bir kıvılcım ver."
+    static let emptyPageInputEN = "Yazar henüz yazmaya başlamadı, sayfa boş. Ona başlaması için küçük bir kıvılcım ver."
 
     /// claude ikili dosyasını bul (Finder'dan açılan uygulamada PATH yoktur).
     static let executable: String? = {

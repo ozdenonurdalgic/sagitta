@@ -434,7 +434,7 @@ extension EditorController {
         }
         flushSave(s)
         card.showThinking("editör okuyor…")
-        Claude.run(model: "opus", system: Claude.editorPrompt, input: "YAZI:\n\(body)") { [weak self] result in
+        Claude.run(model: "opus", system: Claude.editorPrompt(), input: "YAZI:\n\(body)") { [weak self] result in
             guard let self else { return }
             switch result {
             case .success(let r):

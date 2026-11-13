@@ -311,7 +311,9 @@ final class PastelKutu: NSView, PastelYenilenir {
 /// Uygulamayla gelen belgeler (Contents/Resources/Docs/*.md). `swift run` ile çalışırken
 /// kaynak ağacındaki Resources/Docs kullanılır.
 enum Belgeler {
+    /// Arayüz dilindeki belge (Docs/en/KILAVUZ.md); yoksa Türkçesi.
     static func url(_ ad: String) -> URL? {
+        if Dil.arayuz != .tr, let u = Dil.kaynak("Docs/\(Dil.arayuz.rawValue)/\(ad).md") { return u }
         let fm = FileManager.default
         if let u = Bundle.main.resourceURL?.appendingPathComponent("Docs/\(ad).md"), fm.fileExists(atPath: u.path) {
             return u

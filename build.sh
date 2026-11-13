@@ -16,6 +16,7 @@ cp Resources/Info.plist "$APP/Contents/Info.plist"
 rsync -a --exclude '.DS_Store' Resources/Sounds/ "$APP/Contents/Resources/Sounds/"
 rsync -a --exclude '.DS_Store' Resources/Docs/ "$APP/Contents/Resources/Docs/"
 rsync -a --exclude '.DS_Store' Resources/Fonts/ "$APP/Contents/Resources/Fonts/"
+rsync -a --exclude '.DS_Store' Resources/Lang/ "$APP/Contents/Resources/Lang/"
 [[ -f Resources/Sagitta.icns ]] && cp Resources/Sagitta.icns "$APP/Contents/Resources/Sagitta.icns"
 codesign --force --sign - "$APP" >/dev/null 2>&1
 echo "Hazır: $(pwd)/$APP"

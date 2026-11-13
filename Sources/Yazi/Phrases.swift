@@ -58,6 +58,10 @@ enum Phrases {
         return out
     }
 
-    /// Düzeltme promptuna eklenen şapka satırı.
-    static let promptSuffix = "\nŞapkalı kelimeleri anlama göre yaz: hâlâ (henüz) / hala (babanın kız kardeşi), kâr (kazanç) / kar, âlem, hikâye."
+    /// Kalıplar Türkçe yazımdır: Dinî paket açık ve yazı dili Türkçeyken uygulanır.
+    static var active: Bool { Paket.dini.isOn && Dil.yazi == .tr }
+
+    /// Düzeltme promptuna eklenen şapka satırı (yalnızca Türkçe).
+    static func promptSuffix(_ d: Dil) -> String { d == .tr ? promptSuffixTR : "" }
+    static let promptSuffixTR = "\nŞapkalı kelimeleri anlama göre yaz: hâlâ (henüz) / hala (babanın kız kardeşi), kâr (kazanç) / kar, âlem, hikâye."
 }

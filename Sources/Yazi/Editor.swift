@@ -690,18 +690,18 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
         let post = ns.substring(with: NSRange(location: reg.upperBound, length: postLen))
         // Yazarın değiştirme kuralları (/bs → …) yerelde uygulanır; Claude düzeltilmiş hâli görür.
         var prepared = Rules.apply(to: original)
-        if Paket.dini.isOn { prepared = Phrases.apply(to: prepared) }
+        if Phrases.active { prepared = Phrases.apply(to: prepared) }
         // ⟦?⟧ işaretleri Claude'a gitmez; dönüşte yerlerine konur.
         let (sendText, marks) = quick ? QuickNotes.strip(prepared) : (prepared, [])
         if quick { context = QuickNotes.strip(context).0 }
         let input = "BAĞLAM:\n\(context.isEmpty ? "(yok)" : context)\n\nMETİN:\n\(sendText)"
-        let system = Claude.correctionPrompt + Rules.promptSuffix + Phrases.promptSuffix
+        let system = Claude.correctionPrompt() + Rules.promptSuffix + Phrases.promptSuffix(Dil.yazi)
 
         /// Yanıtı (ya da reddedildiyse hazırlanmış metni) uygular, "son bakılan hâl"i ilerletir.
         let finish: (String, Bool) -> Void = { [weak self] reply, rejected in
             guard let self else { return }
             var corrected = reply
-            if Paket.dini.isOn { corrected = Phrases.apply(to: corrected) }
+            if Phrases.active { corrected = Phrases.apply(to: corrected) }
             corrected = QuickNotes.reinsert(marks, stripped: sendText, corrected: corrected)
             var forward = Ritual.sparingTemmet(Diff.changes(original: original, corrected: corrected, pre: pre, post: post, base: preStart), in: text)
             // fn+Z ile geri alınmış çiftler bir daha uygulanmaz.
@@ -784,7 +784,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
 
         s.busy = true
         if s === current { status.show("notlar işleniyor", for: nil) }
-        Claude.run(model: "sonnet", system: Claude.notesPrompt, input: "METİN:\n\(window)", effort: "low") { [weak self] result in
+        Claude.run(model: "sonnet", system: Claude.notesPrompt(), input: "METİN:\n\(window)", effort: "low") { [weak self] result in
             guard let self else { return }
             s.busy = false
             switch result {
@@ -843,6 +843,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
 
     static func fold(_ s: String) -> String {
         s.replacingOccurrences(of: "ı", with: "i").replacingOccurrences(of: "İ", with: "i")
+            .replacingOccurrences(of: "ə", with: "e").replacingOccurrences(of: "Ə", with: "e")
             .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US"))
     }
 
@@ -969,14 +970,14 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
         let after = ns.substring(with: NSRange(location: cursor, length: aLen))
         let body = (before + after).trimmingCharacters(in: .whitespacesAndNewlines)
         let input = body.isEmpty
-            ? "Yazar henüz yazmaya başlamadı, sayfa boş. Ona başlaması için küçük bir kıvılcım ver."
+            ? Claude.emptyPageInput()
             : "YAZI (imlecin olduğu yer ‸ ile işaretli):\n\(before)‸\(after)"
 
         if let old = cachedInspiration(s, kind: "ilham", context: before + "‸" + after) {
             card.show(old); status.show("metin pek değişmedi, son ilham"); return
         }
         card.showThinking()
-        Claude.run(model: "opus", system: Claude.inspirationPrompt, input: input) { [weak self] result in
+        Claude.run(model: "opus", system: Claude.inspirationPrompt(), input: input) { [weak self] result in
             guard let self else { return }
             switch result {
             case .success(let r):

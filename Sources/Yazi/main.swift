@@ -63,6 +63,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc func toggleMusicClaude(_ sender: NSMenuItem) { Muzik.shared.claudeDuygu.toggle() }
     @objc func toggleMusicRain(_ sender: NSMenuItem) { Muzik.shared.yagmur.toggle() }
+    @objc func toggleMusicLocal(_ sender: NSMenuItem) { Muzik.shared.yerelModel.toggle() }
+    @objc func showMusicCode(_ sender: Any?) { MuzikKodPenceresi.shared.goster() }
+    @objc func toggleOwnCode(_ sender: NSMenuItem) {
+        Muzik.shared.kendiKod.toggle()
+        if Muzik.shared.kendiKod, !Muzik.shared.acik { toggleMusic(nil) }
+    }
+    @objc func openMusicCode(_ sender: Any?) {
+        Muzik.shared.kodDosyasiHazirla()
+        NSWorkspace.shared.open(Muzik.shared.kodDosyasi)
+    }
 
     /// fn + S / I / Z / T / D / O / R / B / M. Standart ⌘ kısayollarına dokunmaz.
     private func installKeys() {
@@ -219,6 +229,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             item.state = Muzik.shared.claudeDuygu ? .on : .off
         } else if item.action == #selector(toggleMusicRain(_:)) {
             item.state = Muzik.shared.yagmur ? .on : .off
+        } else if item.action == #selector(toggleMusicLocal(_:)) {
+            item.state = Muzik.shared.yerelModel && MuzikBesteci.shared.kullanilabilir ? .on : .off
+            return MuzikBesteci.shared.kullanilabilir
+        } else if item.action == #selector(toggleOwnCode(_:)) {
+            item.state = Muzik.shared.kendiKod ? .on : .off
         }
         return true
     }
@@ -466,7 +481,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 }
                 s.addItem(.separator())
                 s.addItem(withTitle: "Yağmur dokusu", action: #selector(toggleMusicRain(_:)), keyEquivalent: "").target = self
+                s.addItem(withTitle: "Yerel model ezgi önersin (cihaz içi)", action: #selector(toggleMusicLocal(_:)), keyEquivalent: "").target = self
                 s.addItem(withTitle: "Duyguyu Claude seçsin (haiku, birkaç dakikada bir)", action: #selector(toggleMusicClaude(_:)), keyEquivalent: "").target = self
+                s.addItem(.separator())
+                s.addItem(.sectionHeader(title: "Tidal kodu"))
+                s.addItem(withTitle: "Çalan Kodu Göster", action: #selector(showMusicCode(_:)), keyEquivalent: "").target = self
+                s.addItem(withTitle: "Kendi Kodumu Çal", action: #selector(toggleOwnCode(_:)), keyEquivalent: "").target = self
+                s.addItem(withTitle: "Kod Dosyasını Aç…", action: #selector(openMusicCode(_:)), keyEquivalent: "").target = self
                 alignHints(in: s)
             }
             submenu("Özellikler", in: m) { fm in

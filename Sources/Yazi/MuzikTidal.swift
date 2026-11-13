@@ -129,8 +129,8 @@ struct Pat {
         return Double(h % 1_000_000) / 1_000_000
     }
 
-    func secerek(_ p: Double, _ f: (Pat) -> Pat, tuz: UInt64) -> Pat {
-        let g = f(self)
+    /// Olayların p kadarını g'den (dönüştürülmüş desen), kalanını kendisinden al.
+    func secerek(_ p: Double, _ g: Pat, tuz: UInt64) -> Pat {
         return Pat { c in
             let a = self.sorgu(c).filter { Pat.zar(c, $0.bas, tuz) >= p }
             let b = g.sorgu(c).filter { Pat.zar(c, $0.bas, tuz) < p }
@@ -279,11 +279,11 @@ enum Tidal {
         y["degradeBy"] = f2 { a, p in let t = tuz(); return .desen(try p.desenOl().seyrelt(try a.sayiOl(), tuz: t)) }
         y["degrade"] = pd { $0.seyrelt(0.5, tuz: tuz()) }
         y["sometimesBy"] = f3 { a, f, p in
-            let t = tuz(); return .desen(try p.desenOl().secerek(try a.sayiOl(), try fp(f), tuz: t))
+            let t = tuz(), q = try p.desenOl(); return .desen(q.secerek(try a.sayiOl(), try fp(f)(q), tuz: t))
         }
         for (ad, olas) in [("sometimes", 0.5), ("often", 0.75), ("rarely", 0.25), ("almostNever", 0.1),
                            ("almostAlways", 0.9), ("always", 1.0), ("never", 0.0)] {
-            y[ad] = f2 { f, p in let t = tuz(); return .desen(try p.desenOl().secerek(olas, try fp(f), tuz: t)) }
+            y[ad] = f2 { f, p in let t = tuz(), q = try p.desenOl(); return .desen(q.secerek(olas, try fp(f)(q), tuz: t)) }
         }
         y["every"] = f3 { n, f, p in
             let k = max(1, Int(try n.sayiOl())), q = try p.desenOl(), g = try fp(f)(q)

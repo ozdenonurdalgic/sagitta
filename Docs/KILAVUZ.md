@@ -100,8 +100,12 @@ Açık bir not varken kendiliğinden tur bekler; fn S, yazı değiştirme ya da 
 - **Kesikler defteri:** daktilo dışında 80 karakterden uzun sildiğin ya da değiştirdiğin parçalar sessizce saklanır. Yazı → Kesikler Defteri'nde birine tıklayınca panoya kopyalanır.
 
 ## Müzik
-- **fn M · Müzik:** yazarken arkada usulca çalan, yerelde üretilen bir müzik. Varsayılan olarak kapalıdır; fn M açar, yine fn M kapatır. Hiçbir şey indirilmez, internet gerekmez.
-- **Otomatik:** yazma hızın müziğin yoğunluğunu belirler. Yavaş yazarken yalnızca pad ve seyrek piyano çalar, hızlandıkça arpej, bas ve hafif ritim girer. Son dakikada yazdıklarının duygusu da ruh hâlini seçer: sakin, hüzünlü, umutlu, coşkulu ya da derin. Değişiklik ancak ölçü başında ve iki kez üst üste aynı duygu sezilince olur, böylece müzik tek bir cümle yüzünden sıçramaz.
+- **fn M · Müzik:** yazarken arkada usulca çalan, bilgisayarında üretilen bir müzik. Varsayılan olarak kapalıdır; fn M açar, yine fn M kapatır. Hiçbir şey indirilmez, internet gerekmez.
+- **Tidal koduyla yazılır:** müzik, canlı kodlamada kullanılan TidalCycles diliyle yazılmış birkaç satırdan oluşur (`d2 $ every 4 rev $ n "<[0 ~ 2 4] [4 ~ 2 0]>" # s "piyano"`). Yazı her 8 ya da 16 ölçüde bir, canlı kodlayan biri gibi programı yeniden yazar: yeni bir motif, başka bir akor dizisi, başka dönüşümler, ara sıra ton kayması. Aynı ruh hâli tanınır kalır ama aynı müzik iki kez çalmaz; her açılışta tohum da yenilenir.
+- **Yerel model:** Mac'inde Apple Intelligence açıksa cihazdaki dil modeli ara ara yeni ezgiler önerir (ücretsiz, internetsiz). Öneri çalmadan önce sınanır, uymazsa atılır. Yazı → Müzik → “Yerel model ezgi önersin” ile kapatılabilir.
+- **Otomatik:** yazma hızın hangi satırların çalacağını belirler. Yavaş yazarken yalnızca pad ve seyrek bir ezgi, hızlandıkça arpej, bas ve hafif ritim girer. Son dakikada yazdıklarının duygusu da ruh hâlini seçer: sakin, hüzünlü, umutlu, coşkulu ya da derin. Değişiklik ancak ölçü başında ve iki kez üst üste aynı duygu sezilince olur.
+- **Çalan Kodu Göster:** o an çalan Tidal programını canlı gösterir; susan satırlar işaretlidir.
+- **Kendi Kodumu Çal:** müziği kendin yaz. Kod Dosyasını Aç… ile `.yazi/muzik.tidal` açılır (ilk seferde çalan programla dolu gelir); kaydettiğinde bir sonraki ölçüde çalar. `n` akor kökünden gam derecesidir (gam ve akorlar ruh hâlinden gelir), `"k7"` akor; sesler: piyano, epiyano, pad, kalimba, bas, cin, bd, br, hh. Satır sonuna `-- enerji 0.5` yazarsan satır yalnızca o yazma hızında çalar.
 - **Yazı → Müzik:** ruh hâlini elle sabitleyebilir, ses düzeyini (Fısıltı, Kısık, Orta, Yüksek) seçebilir, yağmur dokusunu kapatabilirsin. “Duyguyu Claude seçsin” açıksa birkaç dakikada bir son dakikanın metni Claude haiku'ya gider; kapalıyken (varsayılan) duygu yalnızca bilgisayarındaki bir sözlükle sezilir.
 
 ## Ritüeller

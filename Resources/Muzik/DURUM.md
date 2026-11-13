@@ -1,24 +1,26 @@
 # Müzik — durum
 
-Kod: Sources/Yazi/MuzikDesen.swift (mini-notasyon), MuzikDuygu.swift (duygu sözlüğü, yazma izi),
-MuzikSentez.swift (gerçek zamanlı sentez), Muzik.swift (şef, tarzlar, otomatik mod, ayarlar).
-Menü: Yazı → Müzik. Kısayol: fn M. Varsayılan kapalı (UserDefaults muzik.acik).
+Kod (Sources/Yazi): MuzikDesen (mini-notasyon), MuzikTidal (Tidal yorumlayıcı + TidalProgram), MuzikUretici
+(motif/cümle/arpej + Palet → Tidal programı yazan canlı kodlayıcı), MuzikBesteci (cihaz içi Apple modeli),
+MuzikDuygu (duygu sözlüğü, yazma izi), MuzikSentez (gerçek zamanlı sentez), Muzik (şef, tarzlar, ayarlar),
+MuzikKod (Çalan Kod penceresi). Menü: Yazı → Müzik. fn M. Varsayılan kapalı.
 
-## Yapıldı (12 Kasım 2026)
-- Desen dili: boşluk = adım, [] alt bölüm, <> döngüden döngüye sıra, * / hızlandır/yavaşlat, !n tekrar,
-  ? / ?0.3 belirlenimli olasılık, virgül = katman. Hatalı desen çökmez.
-- Değerler: sayı = akor kökünden gam derecesi, k / k7 / k9 = akor, bd br hh = davul.
-- Çalgılar (hepsi sentez, örnek dosyası yok → lisans ve boyut sorunu yok): keçeli piyano (7 kısmi, inarmonik,
-  çift tel, çekiç, keçe süzgeci), elektrik piyano (FM), pad (3 polyBLEP saw + süzgeç), kalimba, bas, kick,
-  fırça, hışırtı, çan, yağmur dokusu. Ping-pong gecikme + AVAudioUnitReverb (largeHall, %32).
-- 5 tarz: sakin (lidya 66), hüzünlü (eolya 60), umutlu (majör 78), coşkulu (miksolidya 92), gergin (frigya 56).
-  Her katmanın min/max enerjisi var; enerji = son 60 sn yazma hızı (20–260 kar/dk → 0–1).
-- Duygu: son dakikanın metni, Türkçe kök sözlüğü + noktalama; aynı tahmin iki kez üst üste (≈16 sn) gelirse geçer.
-  İsteğe bağlı Claude haiku (3 dk'da bir, ≥150 karakter, varsayılan kapalı, kullanim.jsonl'e "muzik").
-- Sınama: scripts/test/muzik_test.swift (desen + duygu), scripts/test/muzik_dinle.swift (her tarzı WAV'a çizer;
-  reverb hariç). Ölçüm: gerçek zamanın %1,5–5'i işlemci, tepe ≤0,34 (Kısık), NaN yok.
+## v2 (13 Kasım 2026) — kullanıcı: "Tidal gibi olacaktı", "farklı müzikler", "yerel LLM eklenebilir"
+- Müzik Tidal koduyla: dN satırları, `-- enerji a-b` ile yazma enerjisine bağlı. Desteklenen: n note s sound gain pan
+  legato octave delay(room); fast slow hurry rev palindrome iter ply degrade degradeBy sometimesBy sometimes often rarely
+  almostNever almostAlways always never every whenmod off jux superimpose chunk stack cat slowcat fastcat silence id;
+  $ # |> |< + - |+ |- ~> <~ . * /; kesitler (# gain 0.5) (|+ n 7) (0.25 ~>) (1/8) (-2).
+  Mini-notasyon: [] <> * / ! ? @ _ | , (k,n,r) ~.
+- Bölüm: 8 ya da 16 ölçü; akor dizisi değişir (stil başına 3–4), ara sıra ±2 yarım ses ton kayması, oturum başına
+  ±4 bpm ve yeni tohum. Ezgi: motif → çeşitleme → karşıtlık → kapanış, iki cümle. Arpej şekilleri, eşlik/ritim
+  çeşitleri, öklid hi-hat.
+- Yerel model: FoundationModels, yapılandırılmış çıktı (4 ölçü × 8 adım, -3…9, 10 = sus + dönüşüm seçimi);
+  Tidal'ı biz kurarız, incelt() ile tekrar→tutma, seyrek ruhlarda zayıf zamanlar susar; dogrula() yorumlayıp sınar.
+  Deneme: 9/9 kabul, ~4 sn/öneri. Serbest metin denemesi 2/9'du (bırakıldı). Bölümlerin ~%60'ı öneri varsa onu çalar.
+- Kendi kodun: .yazi/muzik.tidal, değişince sonraki ölçüde. Çalan Kod penceresi canlı.
+- Sınama: scripts/test/muzik_test.swift (-D DUYGU -D TIDAL; desen, Tidal, program), scripts/test/muzik_dinle.swift
+  (30 program/ruh: 30 farklı, 0 hata; WAV çizimi; %2–6 işlemci).
 
 ## Sıradaki
-- Kullanıcı dinlemedi. Geri bildirime göre: ses düzeyleri, tarz desenleri, piyano tınısı.
-- Gerçek kayıt örnekleri istenirse: Salamander Grand Piano (CC-BY 3.0, atıf gerekir) ya da Iowa MIS (kısıtsız)
-  → Resources/Muzik/Ornekler/<çalgı>/<midi>.caf, MuzikSentez'e örnek çalıcı ses türü. Uygulama boyutu büyür.
+- Kullanıcı dinlemedi. Geri bildirime göre: paletler, ses düzeyleri, tını.
+- Gerçek kayıt örnekleri istenirse: Salamander Grand Piano (CC-BY 3.0) / Iowa MIS → Resources/Muzik/Ornekler.

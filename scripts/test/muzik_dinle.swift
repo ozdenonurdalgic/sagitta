@@ -2,6 +2,7 @@
 // Derle (main.swift adıyla): swiftc -O Sources/Yazi/Muzik*.swift main.swift  → ./a.out <çıkış klasörü>
 import AVFoundation
 import AppKit
+var kotu = false
 
 enum Claude {   // sınamada sahte
     struct Reply { var text = ""; var usage: [String: Any] = [:]; var cost = 0.0; var model = "" }
@@ -10,9 +11,26 @@ enum Claude {   // sınamada sahte
     static func logUsage(kind: String, _ r: Reply) {}
 }
 
+final class Store {   // sınamada sahte
+    static let shared = Store()
+    let meta = URL(fileURLWithPath: NSTemporaryDirectory())
+}
+
+// Üretilen programlar hatasız mı, birbirinden farklı mı?
+for d in Duygu.allCases {
+    var z = Zar(UInt64.random(in: 1...UInt64.max))
+    var metinler = Set<String>()
+    var hatalar: [String] = []
+    for _ in 0..<30 {
+        let m = Uretici.program(Stil.hepsi[d]!.palet, uzunluk: 8, &z, yerel: nil)
+        metinler.insert(m)
+        hatalar += TidalProgram.coz(m).hatalar
+    }
+    print("\(d.rawValue): 30 programdan \(metinler.count) farklı, \(hatalar.count) hata \(hatalar.prefix(2))")
+    if !hatalar.isEmpty { kotu = true }
+}
 let dir = URL(fileURLWithPath: CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : ".")
 let saniye = 24.0
-var kotu = false
 for d in Duygu.allCases {
     for e in [0.1, 0.8] {
         let m = Muzik()

@@ -65,7 +65,7 @@ Hepsi tokensiz, Yazı → Özellikler'den tek tek kapanır. Kod: Ritual.swift (+
 ## Sonra (kenarda duranlar)
 - YAZARLIK GELENEĞİ (kullanıcı, 13 Kasım — aklımızda): Docs/tasarim/yazarlik-gelenegi.md. Fikirler: koşu modu, "evet, ve" ilhamı,
   diyalog modu, "önce yaz, sonra oku" anlatımı, tanıtımda Goldberg/TK/doğaçlama kökleri; dilde "geri dönmek sonra".
-- STEREOGRAM — İKİSİ DE YAPILDI (13 Kasım, kullanıcı ikisini deneyip birini seçecek; KURULMADI, ekranda denenmedi):
+- STEREOGRAM — İKİSİ DE YAPILDI (13 Kasım, kullanıcı ikisini deneyip birini seçecek; KURULDU 13 Kasım, çeviriyle birlikte; seçim bekleniyor):
   (1) Zemin "Derinlik" (Zemin.derinlik, ZeminCizim.swift): ortada yan yana iki pencere, şaşı bakış çifti; yakın parçacık
       solda sola, sağda sağa kayar; üstte hizalama noktaları; metin düz. (2) Görünüm → Mola: Derinlik Kartı…
       (MolaKarti.swift + Otostereogram.swift): Sagitta oku derinlik haritası, pastel 2×2 benek deseni, paralel/şaşı

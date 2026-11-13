@@ -43,4 +43,4 @@ Bir yazıyı silmek için dosyasını yazılar klasöründen silmen yeter; git g
 
 ## İletişim
 
-[Geliştirici Adı] · [E-posta]
+Özden Onur Dalgıç · [E-posta]

@@ -15,7 +15,7 @@ final class AboutWindow: NSObject, NSWindowDelegate {
     }
 
     static var copyright: String {
-        Bundle.main.infoDictionary?["NSHumanReadableCopyright"] as? String ?? "© 2026 [Geliştirici Adı]"
+        Bundle.main.infoDictionary?["NSHumanReadableCopyright"] as? String ?? "© 2026 Özden Onur Dalgıç"
     }
 
     func show() {
@@ -73,11 +73,16 @@ final class AboutWindow: NSObject, NSWindowDelegate {
         credits.bezelStyle = .rounded
         credits.controlSize = .regular
 
+        // Emeği geçenler: hak sahibine hakkı teslim edilir.
+        let makers = NSTextField(labelWithString: "Claude ve Özden Onur Dalgıç tarafından yapıldı")
+        makers.alignment = .center
+        makers.font = NSFont(name: "IowanOldStyle-Italic", size: 13) ?? .systemFont(ofSize: 12)
+        makers.textColor = Theme.ink
         let copy = NSTextField(labelWithString: Self.copyright)
         copy.font = NSFont.systemFont(ofSize: 11)
         copy.textColor = Theme.faint
 
-        let stack = NSStackView(views: [icon, name, version, tagline, credits, copy])
+        let stack = NSStackView(views: [icon, name, version, tagline, credits, makers, copy])
         stack.orientation = .vertical
         stack.alignment = .centerX
         stack.spacing = 8

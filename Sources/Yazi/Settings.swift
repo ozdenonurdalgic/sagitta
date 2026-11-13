@@ -82,6 +82,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate, NSToolbarDelegate {
         let w = YumusakPencere(contentRect: NSRect(x: 0, y: 0, width: Self.width, height: 420),
                              styleMask: [.titled, .closable], backing: .buffered, defer: false)
         w.isReleasedWhenClosed = false
+        w.identifier = NSUserInterfaceItemIdentifier("ayarlar")   // tanıtım turu bu pencereyi tanır
         w.titlebarAppearsTransparent = true
         w.toolbarStyle = .preference
         w.delegate = self

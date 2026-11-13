@@ -14,6 +14,7 @@ cp .build/release/Yazi "$APP/Contents/MacOS/Yazi"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 # Tuş sesleri ve yazı tipleri (yalnızca gerekli dosyalar; .DS_Store vb. girmesin)
 rsync -a --exclude '.DS_Store' Resources/Sounds/ "$APP/Contents/Resources/Sounds/"
+rsync -a --exclude '.DS_Store' Resources/Docs/ "$APP/Contents/Resources/Docs/"
 rsync -a --exclude '.DS_Store' Resources/Fonts/ "$APP/Contents/Resources/Fonts/"
 [[ -f Resources/Yazi.icns ]] && cp Resources/Yazi.icns "$APP/Contents/Resources/Yazi.icns"
 codesign --force --sign - "$APP" >/dev/null 2>&1

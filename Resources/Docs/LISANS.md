@@ -1,7 +1,7 @@
 <!--
 NOT (yalnızca kaynak dosyada; uygulamada gösterilmez):
 Bu metin bir taslaktır. Satışa sunulmadan önce Türkiye'de yetkili bir avukat tarafından
-gözden geçirilmeli; [Geliştirici Adı], [E-posta], [Şehir] yer tutucuları doldurulmalıdır.
+gözden geçirilmeli; [E-posta], [Şehir] yer tutucuları doldurulmalıdır.
 Tüketici mevzuatı (6502 sayılı Kanun), KVKK ve satış platformunun koşullarıyla uyum ayrıca kontrol edilmelidir.
 -->
 
@@ -9,7 +9,7 @@ Tüketici mevzuatı (6502 sayılı Kanun), KVKK ve satış platformunun koşulla
 
 Sürüm 1.0
 
-Bu Son Kullanıcı Lisans Sözleşmesi (“Sözleşme”), Yazı yazılımını (“Yazılım”) edinen ya da kullanan gerçek kişi (“Kullanıcı”) ile Yazılım'ın geliştiricisi [Geliştirici Adı] (“Geliştirici”) arasındadır. Yazılım'ı kurarak, açarak ya da kullanarak bu Sözleşme'yi okuduğunu ve kabul ettiğini beyan edersin. Kabul etmiyorsan Yazılım'ı kullanma ve cihazından kaldır.
+Bu Son Kullanıcı Lisans Sözleşmesi (“Sözleşme”), Yazı yazılımını (“Yazılım”) edinen ya da kullanan gerçek kişi (“Kullanıcı”) ile Yazılım'ın geliştiricisi Özden Onur Dalgıç (“Geliştirici”) arasındadır. Yazılım'ı kurarak, açarak ya da kullanarak bu Sözleşme'yi okuduğunu ve kabul ettiğini beyan edersin. Kabul etmiyorsan Yazılım'ı kullanma ve cihazından kaldır.
 
 ## 1. Lisansın kapsamı
 
@@ -75,7 +75,7 @@ Bu Sözleşme Türkiye Cumhuriyeti hukukuna tabidir. Uyuşmazlıklarda [Şehir] 
 
 ## 14. İletişim
 
-Sorular için: [Geliştirici Adı] · [E-posta]
+Sorular için: Özden Onur Dalgıç · [E-posta]
 
 ---
 
@@ -83,7 +83,7 @@ Sorular için: [Geliştirici Adı] · [E-posta]
 
 Version 1.0. This translation is provided for convenience; in case of conflict the Turkish text prevails.
 
-This End User License Agreement (“Agreement”) is between the individual who obtains or uses the Yazı software (“Software”, “you”) and its developer, [Geliştirici Adı] (“Developer”). By installing, opening or using the Software you confirm that you have read and accept this Agreement. If you do not accept it, do not use the Software and remove it from your device.
+This End User License Agreement (“Agreement”) is between the individual who obtains or uses the Yazı software (“Software”, “you”) and its developer, Özden Onur Dalgıç (“Developer”). By installing, opening or using the Software you confirm that you have read and accept this Agreement. If you do not accept it, do not use the Software and remove it from your device.
 
 ## 1. Scope of license
 
@@ -149,4 +149,4 @@ This Agreement is governed by the laws of the Republic of Türkiye. The courts a
 
 ## 14. Contact
 
-[Geliştirici Adı] · [E-posta]
+Özden Onur Dalgıç · [E-posta]

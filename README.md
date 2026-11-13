@@ -48,7 +48,7 @@ swift build                 # hata ayıklama derlemesi
 3. Notarizasyon biletini zımbala: `xcrun stapler staple "build/Yazı.app"`
 4. `Info.plist` içindeki paket kimliğini ve sürüm numaralarını yayın öncesi gözden geçir.
 
-Lisans metni (`Docs/LISANS.md`) yer tutucular içerir ([Geliştirici Adı], [E-posta], [Şehir]) ve satıştan önce bir avukata okutulmalıdır.
+Lisans metni (`Docs/LISANS.md`) yer tutucular içerir ([E-posta], [Şehir]) ve satıştan önce bir avukata okutulmalıdır.
 
 ## Proje yapısı
 

@@ -167,3 +167,11 @@ Sağlık uyarıları: seri sayacı yok; fren/ritüeller hiç zorunlu olmasın; y
 - Kurulum: kullanıcı `! cd ~/Yazi && ./build.sh --install` ile kendisi kurar.
 - Zemin önizlemesinin kalıcı kopyası: Docs/tasarim/zemin-onizleme.html
 - C (tipler/temalar/sesler) main'e birleşti; A ve B hâlâ worktree'lerde (yarıda kalmış olabilir).
+
+## v1.0 DURUM (12 Kasım, limit sonrası tamamlandı)
+- Dört parça + zeminler main'de (9ab6ea8): menüler/Ayarlar/Hakkında/Dışa aktar/package_dmg.sh · kurulum sihirbazı/lisans/
+  tanıtım turu/Kılavuz/Docs · 13 OFL yazı tipi + Amiri, 18 tema, 13 tuş sesi · 16 zemin (Zemin.swift, ZeminCizim.swift).
+- Geliştirici adı yerleştirildi; [E-posta], [Şehir] boş; lisans avukata gösterilmeli. build/ 17 MB. Worktree'ler temizlendi.
+- KURULMADI: kullanıcı `! cd ~/Yazi && ./build.sh --install` ile kurar. İlk açılışta kurulum sihirbazı çıkar (kurulumTamam yok).
+- Hiçbiri ekranda denenmedi → kullanıcı denemesinden gelecek geri bildirimleri bekle. Ayar noktaları: zemin boyutları
+  ZeminCizici içindeki D/unit/countScale; açık temada gece göğü/ateşböceği çok soluk (bilinçli).

@@ -28,6 +28,9 @@ final class DocSession {
     var lastSelection: NSRange?
     /// Açıldığı andaki metin (bu oturumda yazıldı mı? — "yarın" satırı için).
     let openedText: String
+    /// Diske en son yazılan (ya da okunan) metin: değişmeyen yazı yeniden kaydedilmez,
+    /// yalnızca bakıldı diye kenar çubuğunda en üste çıkmaz.
+    var lastSaved: String
 
     init(url: URL) {
         self.url = url
@@ -39,6 +42,7 @@ final class DocSession {
             Baselines.save(text, for: url)
         }
         openedText = text
+        lastSaved = text
         storage.setAttributedString(NSAttributedString(string: text, attributes: Theme.bodyAttributes))
     }
 }
@@ -381,7 +385,11 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
         return s
     }
 
+    /// Gösterilmekte olan (geçiş sürerken: gösterilecek) yazı.
+    private var shownURL: URL?
+
     func show(_ s: DocSession) {
+        shownURL = s.url
         card.hide()
         leaveReadingModes()
         let swap = { [self] in
@@ -401,10 +409,11 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
     }
 
     func switchTo(_ url: URL) {
-        guard url != current?.url else { return }
+        // Geçiş sürerken A→B→A tıklanırsa A'ya dönülsün (current henüz A'dır).
+        guard url != (shownURL ?? current?.url) else { return }
         let old = current!
         flushSave(old)
-        check(old, includeTail: true)
+        if old.url != url { check(old, includeTail: true) }
         show(session(for: url))
     }
 
@@ -440,8 +449,8 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
     func scheduleSave(_ s: DocSession) {
         s.saveWork?.cancel()
         let work = DispatchWorkItem { [weak self] in
-            Store.shared.write(s.storage.string, to: s.url)
-            self?.sidebar.reload(selecting: self?.current.url)
+            guard let self, self.save(s) else { return }
+            self.sidebar.reload(selecting: self.current?.url)
         }
         s.saveWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2, execute: work)
@@ -450,7 +459,17 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
     func flushSave(_ s: DocSession) {
         s.saveWork?.cancel()
         s.saveWork = nil
-        Store.shared.write(s.storage.string, to: s.url)
+        save(s)
+    }
+
+    /// Değiştiyse diske yazar; yazdıysa true.
+    @discardableResult
+    func save(_ s: DocSession) -> Bool {
+        let text = s.storage.string
+        guard text != s.lastSaved else { return false }
+        Store.shared.write(text, to: s.url)
+        s.lastSaved = text
+        return true
     }
 
     // MARK: - Biçim (bismillah satırı + gövde)

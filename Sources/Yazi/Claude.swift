@@ -104,7 +104,8 @@ enum Claude {
         let killer = DispatchWorkItem { if p.isRunning { p.terminate() } }
         DispatchQueue.global().asyncAfter(deadline: .now() + timeout, execute: killer)
 
-        inPipe.fileHandleForWriting.write(input.data(using: .utf8)!)
+        // claude erken çıkarsa kırık boruya yazmak uygulamayı düşürmesin (SIGPIPE main'de yok sayılır).
+        try? inPipe.fileHandleForWriting.write(contentsOf: Data(input.utf8))
         try? inPipe.fileHandleForWriting.close()
         let data = outPipe.fileHandleForReading.readDataToEndOfFile()
         p.waitUntilExit()

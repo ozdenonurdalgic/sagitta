@@ -192,6 +192,14 @@ Sağlık uyarıları: seri sayacı yok; fren/ritüeller hiç zorunlu olmasın; y
   sıfırdan başlat (istek: TidalCycles benzeri desen motoru, kaliteli lisanslı örnekler, otomatik mod: yazma hızı +
   son dakikanın duygusu, fn+M, varsayılan kapalı; ara commit + Resources/Muzik/DURUM.md).
 
+## v1.1 kalan işler (13 Kasım, ana oturum)
+- YAPILDI (bbb779a): "İngilizce klavye" ifadeleri kaldırıldı (Claude.swift 4 prompt, Onboarding, Tutorial, README, KILAVUZ ×2).
+- YAPILDI hata avı (derlendi, KURULMADI): UTF-8 olmayan .txt boş açılıp geçişte üstüne yazılıyordu (Store.read kodlama
+  dener; DocSession.lastSaved ile değişmeyen yazı yeniden yazılmaz → bakılan yazı listede üste çıkmaz) · aynı saniyede yeni
+  yazı çakışması ("ad (2).txt") · claude erken çıkınca SIGPIPE çökmesi (SIG_IGN + try write(contentsOf:)) · geçiş
+  sürerken A→B→A tıklanınca B'de kalıyordu (shownURL). Diff/Notes'ta hata bulunmadı.
+- BEKLİYOR: sadeleştirme — hangi özellikler varsayılan kapalı olsun, kullanıcıya soruldu (Features.defaultOn).
+
 ## MÜZİK — yeniden yapıldı (12 Kasım, ana oturum devraldı, Fable kullanılmadı)
 - main'de, derlendi, testler geçti; KURULDU (12 Kasım, kullanıcı kurdu), henüz dinlenmedi. Ayrıntı: Resources/Muzik/DURUM.md.
 - fn M aç/kapat (varsayılan kapalı), Yazı → Müzik: Otomatik / 5 ruh hâli, ses düzeyi, yağmur, "Duyguyu Claude seçsin".

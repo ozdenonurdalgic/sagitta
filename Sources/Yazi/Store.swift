@@ -49,13 +49,25 @@ final class Store {
         let f = DateFormatter()
         f.locale = Locale(identifier: "tr_TR")
         f.dateFormat = "yyyy-MM-dd HH.mm.ss"
-        let url = root.appendingPathComponent(f.string(from: Date()) + ".txt")
+        let base = f.string(from: Date())
+        var url = root.appendingPathComponent(base + ".txt")
+        // Aynı saniyede ikinci yazı öncekinin üstüne yazılmasın.
+        var n = 2
+        while FileManager.default.fileExists(atPath: url.path) {
+            url = root.appendingPathComponent("\(base) (\(n)).txt"); n += 1
+        }
         write(Theme.bismillah + "\n", to: url)
         return url
     }
 
+    /// UTF-8 değilse (dışarıdan konmuş eski bir .txt) başka kodlamalar denenir; okunamayan dosya
+    /// boş açılıp kaydedilince silinmiş olmasın.
     func read(_ url: URL) -> String {
-        (try? String(contentsOf: url, encoding: .utf8)) ?? ""
+        if let s = try? String(contentsOf: url, encoding: .utf8) { return s }
+        guard let data = try? Data(contentsOf: url) else { return "" }
+        var used: String.Encoding = .utf8
+        if let s = try? String(contentsOf: url, usedEncoding: &used) { return s }
+        return String(data: data, encoding: .windowsCP1254) ?? String(decoding: data, as: UTF8.self)
     }
 
     func write(_ text: String, to url: URL) {

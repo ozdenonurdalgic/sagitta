@@ -13,6 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func applicationDidFinishLaunching(_ n: Notification) {
+        signal(SIGPIPE, SIG_IGN)   // alt süreç (claude, git) erken kapanırsa uygulama düşmesin
         Store.shared.prepare()
         _ = KeySound.shared
         buildMenu()

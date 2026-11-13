@@ -127,6 +127,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         KeySound.shared.preview()
     }
 
+    @objc func openMolaKarti(_ sender: Any?) { MolaKarti.shared.goster() }
+
     @objc func chooseZemin(_ sender: NSMenuItem) {
         guard let id = sender.representedObject as? String else { return }
         Zemin.secili = Zemin(rawValue: id)
@@ -418,6 +420,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 z.addItem(.separator())
                 z.addItem(item(L("Zemin Ayarları…"), #selector(openSettingsAppearance(_:)), target: self))
             }
+            m.addItem(item(L("Mola: Derinlik Kartı…"), #selector(openMolaKarti(_:)), target: self))
             m.addItem(.separator())
             m.addItem(item(L("Büyüt"), #selector(EditorController.biggerText(_:)), key: "+"))
             // ABD klavyesinde ⌘= de büyütsün (görünmez öğe).

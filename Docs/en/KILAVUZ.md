@@ -141,6 +141,8 @@ All of them are optional, and none of them spends tokens. The Hijri date in the 
 
 - **Theme:** View → Theme, or Settings. Soft pastel themes and dark themes; Automatic follows macOS light/dark appearance. Changes happen with a soft fade.
 - **Font:** View → Font. Each font is shown in its own style in the menu.
+- **Backdrop:** View → Backdrop. An optional, very slow living backdrop behind the text (clouds, snow, night sky…). The **Depth** backdrop is lights drifting in two windows side by side: cross your eyes gently until the two dots above become three, and depth appears in the middle. The text always stays flat.
+- **Break: Depth Card:** in the View menu. An autostereogram (single-image stereogram) out of which Sagitta's arrow rises; choose parallel or cross-eyed viewing, and “New pattern” makes another one. Meant for a one- or two-minute eye break; staring long tires the eyes, and not everyone can see it.
 - **Size:** **⌘+** enlarges, **⌘−** shrinks, **⌘0** returns to actual size.
 - **Key sound:** real mechanical keyboard recordings; different packs, four volumes (Whisper, Low, Medium, High) or Off. Picking a pack plays a short sample.
 - All your choices are saved; you can also choose them with a live preview in the Appearance step of the setup assistant.

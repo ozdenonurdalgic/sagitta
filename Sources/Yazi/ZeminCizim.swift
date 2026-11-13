@@ -7,7 +7,7 @@ import Foundation
 
 /// Sagitta'nın arkasında akan zemin türleri. Kimlikler UserDefaults'ta saklanır: değiştirme.
 enum Zemin: String, CaseIterable {
-    case bulut, dalga, ebru, su, ipek, yaprak, murekkep, kum, yildiz, samanyolu, cini, yagmur, atesbocegi, kar, mum, kuzey
+    case bulut, dalga, ebru, su, ipek, yaprak, murekkep, kum, yildiz, samanyolu, cini, yagmur, atesbocegi, kar, mum, kuzey, derinlik
 
     var title: String {
         switch self {
@@ -27,6 +27,7 @@ enum Zemin: String, CaseIterable {
         case .kar: return L("Kar")
         case .mum: return L("Mum ışığı")
         case .kuzey: return L("Kuzey ışığı")
+        case .derinlik: return L("Derinlik")
         }
     }
 
@@ -49,6 +50,7 @@ enum Zemin: String, CaseIterable {
         case .kar: return L("kış")
         case .mum: return L("sıcak")
         case .kuzey: return L("üst kenarda")
+        case .derinlik: return L("şaşı bakınca")
         }
     }
 
@@ -70,6 +72,7 @@ enum Zemin: String, CaseIterable {
         case .kar: return L("Çok yavaş, sallanarak düşen yumuşak kar taneleri. Yakındakiler biraz daha büyük ve bulanık.")
         case .mum: return L("Alt köşeden sayfaya vuran, hafifçe titreyen sıcak bir ışık. Gece yazıları için.")
         case .kuzey: return L("Sayfanın üst kısmında perde perde süzülen soluk adaçayı ve lavanta ışıkları.")
+        case .derinlik: return L("Yan yana iki pencerede yavaş süzülen ışıklar. Gözlerini hafifçe şaşılaştırıp üstteki iki noktayı üç noktaya indirince ortada derinlik belirir. Gözü yorabilir; kısa molalar için.")
         }
     }
 }
@@ -130,7 +133,7 @@ final class ZeminCizici {
         case .murekkep: return 0.25
         case .dalga, .atesbocegi, .kar: return 0.5
         case .su: return 0.75
-        case .yildiz, .samanyolu, .cini, .yagmur: return 1
+        case .yildiz, .samanyolu, .cini, .yagmur, .derinlik: return 1
         case .ebru, .ipek, .yaprak, .kum, .kuzey: return 0
         }
     }
@@ -164,6 +167,7 @@ final class ZeminCizici {
     private var bocekler: [Bocek] = []
     private struct Tane { var x, y, z, p: Double }
     private var taneler: [Tane] = []
+    private var derin: [Tane] = []
     private var adet = 0.0
 
     /// Her tuş vuruşunda: dalga kabarır, su halkası açılır, ara ara mürekkep damlar.
@@ -288,7 +292,7 @@ final class ZeminCizici {
         self.skipShade = skipShade
         if spriteRenk != c { sprites = [:]; spriteRenk = c }
         let m = countScale(w, h)
-        if abs(m - adet) > 0.3 { adet = m; yildizlar = []; toz = []; parilti = []; cam = []; bocekler = []; taneler = [] }
+        if abs(m - adet) > 0.3 { adet = m; yildizlar = []; toz = []; parilti = []; cam = []; bocekler = []; taneler = []; derin = [] }
         let rect = CGRect(x: 0, y: 0, width: w, height: h)
         let U = unit(w, h)
 
@@ -671,6 +675,57 @@ final class ZeminCizici {
             g.setBlendMode(.normal)
             // Uzak köşe hafifçe kararan bir vinyet.
             radial(g, x, y, hypot(w, h), [(0, c.paper, 0), (1, c.paper.mix(c.ink, 0.5), 0.06 * k)], r0: R * 0.3)
+            endHigh(g)
+
+        case .derinlik:
+            // Şaşı bakış (cross-eye) çifti: soldaki pencere sağ göz, sağdaki sol göz için. Yakın parçacık
+            // iki pencerede birbirinden uzaklaşır (sağda sağa, solda sola kayar): gözler daha çok
+            // kesişir, parçacık öne çıkar. Metin düz kalır; derinlik yalnızca arkada.
+            guard let g = beginHigh(w, h) else { return }
+            g.setFillColor(c.paper.cg()); g.fill(rect)
+            let P = max(80, min(w * 0.44, h * 0.72, 300))
+            let gap = P * 0.1
+            let top = h * 0.5 - P / 2
+            let xs = [w / 2 - gap / 2 - P, w / 2 + gap / 2]
+            let tint = c.paper.mix(c.card, c.dark ? 0.5 : 0.6)
+            for x0 in xs {
+                let r = CGRect(x: x0, y: top, width: P, height: P)
+                g.setFillColor(tint.cg(0.85 * min(1, k + 0.2)))
+                g.addPath(CGPath(roundedRect: r, cornerWidth: P * 0.06, cornerHeight: P * 0.06, transform: nil)); g.fillPath()
+                // Hizalama noktası: iki nokta üçe inince bakış oturmuştur.
+                g.setFillColor(c.accent.cg(0.6))
+                g.fillEllipse(in: CGRect(x: x0 + P / 2 - 3.5, y: top - 18, width: 7, height: 7))
+            }
+            if derin.isEmpty {
+                derin = (0..<Int(46 * min(1.6, m))).map { _ in Tane(x: rnd(), y: rnd(), z: rnd(), p: rnd() * 6.3) }
+            }
+            for i in derin.indices {
+                var f = derin[i]
+                f.y -= dt * (0.004 + f.z * 0.01)
+                f.x += sin(t * 0.17 + f.p) * dt * 0.004
+                if f.y < -0.05 { f.y = 1.05; f.x = rnd() }
+                f.x = frac(f.x + 1)
+                derin[i] = f
+            }
+            let order = derin.sorted { $0.z < $1.z }   // uzaktan yakına
+            let imgA = sprite("derinA", c.accent, [(0, 1), (0.5, 0.85), (0.72, 0.25), (1, 0)])
+            let imgF = sprite("derinF", c.fresh, [(0, 1), (0.5, 0.85), (0.72, 0.25), (1, 0)])
+            let maxOff = P * 0.075
+            for (side, x0) in xs.enumerated() {
+                let sign: Double = side == 0 ? -1 : 1
+                g.saveGState()
+                g.clip(to: CGRect(x: x0, y: top, width: P, height: P))
+                for f in order {
+                    let off = (f.z - 0.4) * maxOff * sign / 2
+                    let x = x0 + P * (0.06 + f.x * 0.88) + off
+                    let y = top + P * f.y
+                    let R = P * (0.012 + f.z * 0.03)
+                    let a = (0.25 + 0.55 * f.z) * k * (c.dark ? 1 : 0.85)
+                    stamp(g, f.p > 3.15 ? imgA : imgF, x, y, R, a)
+                }
+                g.restoreGState()
+            }
+            g.setAlpha(1)
             endHigh(g)
 
         case .kuzey:

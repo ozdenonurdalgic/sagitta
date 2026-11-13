@@ -132,6 +132,8 @@ Hepsi isteğe bağlıdır, hiçbiri token harcamaz. Temmet satırındaki hicri t
 
 - **Tema:** Görünüm → Tema ya da Ayarlar. Soluk pastel temalar ve koyu temalar; Otomatik, macOS'un açık/koyu görünümüne uyar. Geçişler yumuşak bir solmayla olur.
 - **Yazı tipi:** Görünüm → Yazı Tipi. Her yazı tipi menüde kendi biçimiyle görünür.
+- **Zemin:** Görünüm → Zemin. Metnin arkasında çok yavaş akan, isteğe bağlı bir canlı zemin (bulut, kar, gece göğü…). **Derinlik** zemini yan yana iki pencerede süzülen ışıklardır: gözlerini hafifçe şaşılaştırıp üstteki iki noktayı üçe indirince ortada derinlik belirir. Metin hep düz kalır.
+- **Mola: Derinlik Kartı:** Görünüm menüsünde. İçinden Sagitta'nın okunun yükseldiği bir otostereogram (tek resimli stereogram); paralel ya da şaşı bakışa göre seçilir, “Yeni desen” başka bir desen üretir. Bir iki dakikalık göz molası içindir; uzun bakmak gözü yorar, herkes de göremeyebilir.
 - **Boyut:** **⌘+** büyütür, **⌘−** küçültür, **⌘0** gerçek boyuta döner.
 - **Tuş sesi:** gerçek mekanik klavye kayıtları; farklı paketler, dört ses düzeyi (Fısıltı, Kısık, Orta, Yüksek) ya da Kapalı. Paketi seçince kısa bir örnek çalar.
 - Seçimlerin hepsi saklanır; kurulum sihirbazının Görünüm adımında canlı önizlemeyle de seçebilirsin.

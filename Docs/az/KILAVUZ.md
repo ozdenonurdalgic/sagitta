@@ -141,6 +141,8 @@ Hamısı istəyə bağlıdır, heç biri token xərcləmir. Təmmət sətrindək
 
 - **Mövzu:** Görünüş → Mövzu və ya Parametrlər. Solğun pastel mövzular və tünd mövzular; Avtomatik macOS-un açıq/tünd görünüşünə uyur. Keçidlər yumşaq solma ilə olur.
 - **Şrift:** Görünüş → Şrift. Hər şrift menyuda öz görkəmi ilə görünür.
+- **Fon:** Görünüş → Fon. Mətnin arxasında çox yavaş axan, istəyə bağlı canlı fon (bulud, qar, gecə səması…). **Dərinlik** fonu yan-yana iki pəncərədə süzülən işıqlardır: gözlərini bir az çəpləşdirib yuxarıdakı iki nöqtəni üçə endirəndə ortada dərinlik görünür. Mətn həmişə düz qalır.
+- **Fasilə: Dərinlik kartı:** Görünüş menyusunda. İçindən Sagitta-nın oxu qalxan avtostereoqram (tək şəkilli stereoqram); paralel və ya çəp baxışa görə seçilir, “Yeni naxış” başqa naxış yaradır. Bir-iki dəqiqəlik göz fasiləsi üçündür; uzun baxmaq gözü yorur, hamı da görə bilməyə bilər.
 - **Ölçü:** **⌘+** böyüdür, **⌘−** kiçildir, **⌘0** həqiqi ölçüyə qaytarır.
 - **Düymə səsi:** əsl mexaniki klaviatura yazıları; müxtəlif paketlər, dörd səs səviyyəsi (Pıçıltı, Alçaq, Orta, Yüksək) və ya Bağlı. Paketi seçəndə qısa nümunə çalır.
 - Bütün seçimlərin saxlanır; quraşdırma köməkçisinin Görünüş addımında canlı önizləmə ilə də seçə bilərsən.

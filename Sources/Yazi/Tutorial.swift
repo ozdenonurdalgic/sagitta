@@ -79,7 +79,7 @@ final class TanitimTuru: NSObject {
 
         // Deneme yazısı: bismillah + kısa bir karşılama; "son bakılan hâl" bu metin olur.
         let u = Store.shared.newDocument()
-        Store.shared.write(Theme.bismillah + "\n" + Self.tohum, to: u)
+        Store.shared.write((Paket.dini.isOn ? Theme.bismillah + "\n" : "") + Self.tohum, to: u)
         url = u
         ed.sidebar.reload(selecting: u)
         ed.switchTo(u)

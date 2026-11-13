@@ -23,7 +23,7 @@ Sonra Terminal'de `claude` yaz ve Claude hesabınla giriş yap. Yazı, Claude Co
 ## Yazmak
 
 - Bütün yazılar tek bir klasörde durur: ev klasöründeki **Yazilar**. Her yazı düz bir `.txt` dosyasıdır; başka bir uygulamayla da açabilirsin.
-- **⌘N** yeni yazı açar. Her yeni yazı bismillah ile başlar; Claude o satıra hiç dokunmaz.
+- **⌘N** yeni yazı açar. Dinî paket açıksa her yeni yazı bismillah ile başlar; Claude o satıra hiç dokunmaz.
 - Soldaki kenar çubuğunda yazıların en son değiştirilen başta listelenir; başlık, yazının ilk satırıdır. **⌃⌘S** kenar çubuğunu açar, kapatır.
 - Yazdıkça kendiliğinden kaydedilir. Klasör aynı zamanda bir git deposudur: her düzeltme turu ve önemli an sessizce kayda geçer, eski hâllere her zaman dönülebilir.
 - Yazı değiştirirken eski metin yavaşça söner, yenisi belirir; imleç kaldığın yerde bekler.
@@ -73,11 +73,11 @@ Açık bir not varken kendiliğinden tur bekler; fn S, yazı değiştirme ya da 
 
 **Kurallar** bir notla tanımlanır ve kalıcıdır:
 
-- Kısaltma: ⟦kural: /bs yazınca bismillahirrahmanirrahim⟧. Bundan sonra **/bs** yazdığında Yazı onu yerelde, Claude'a gitmeden değiştirir (harf ya da rakama bitişik değilse).
+- Kısaltma: ⟦kural: /sy yazınca Saygılarımla⟧. Bundan sonra **/sy** yazdığında Yazı onu yerelde, Claude'a gitmeden değiştirir (harf ya da rakama bitişik değilse).
 - Genel kural: ⟦kural: bundan sonra ki'leri ayrı yaz⟧. Bu cümle her düzeltme turunda Claude'a ek talimat olarak gider.
 - Kurallar yalnızca yeni yazılan metne uygulanır. Yazı → Kurallar menüsünde listelenir; birine tıklayınca silinir.
 
-**Dinî kalıplar** her zaman doğru yazılır, Claude'a gitmeden: selamün aleyküm, aleyküm selam, inşallah, maşallah, elhamdülillah, sübhanallah, estağfurullah, bismillah. İlk harfin büyüklüğü korunur (Insallah → İnşallah).
+**Dinî paket** açıksa (Ayarlar → Özellikler → Paketler) dinî kalıplar her zaman doğru yazılır, Claude'a gitmeden: selamün aleyküm, aleyküm selam, inşallah, maşallah, elhamdülillah, sübhanallah, estağfurullah, bismillah. İlk harfin büyüklüğü korunur (Insallah → İnşallah).
 
 **Hazır kısaltmalar:**
 
@@ -86,7 +86,7 @@ Açık bir not varken kendiliğinden tur bekler; fn S, yazı değiştirme ya da 
 - **/cc** → celle celâlühû
 - **/as** → aleyhisselam
 
-Şapkalı kelimeler (hâlâ / hala, kâr / kar, âlem, hikâye) anlama göre yazılır. Kalıplar Özellikler'den kapatılabilir.
+Kalıplar ve kısaltmalar Dinî paketle gelir ve onunla kapanır. Şapkalı kelimeler (hâlâ / hala, kâr / kar, âlem, hikâye) her zaman anlama göre yazılır.
 
 **Dokunma sözlüğü:** fn Z ile geri aldığın düzeltmeler (“gun → gün” gibi) sözlüğe yazılır ve bir daha uygulanmaz. Yazı → Dokunma sözlüğü menüsünde listelenir; tıklayınca silinir.
 
@@ -110,9 +110,9 @@ Açık bir not varken kendiliğinden tur bekler; fn S, yazı değiştirme ya da 
 
 ## Ritüeller
 
-Hepsi isteğe bağlıdır, hiçbiri token harcamaz. Varsayılan olarak kapalı gelirler; Özellikler'den tek tek açılır.
+Hepsi isteğe bağlıdır, hiçbiri token harcamaz. Temmet satırındaki hicri tarih yalnızca Dinî paket açıkken yazılır; kapalıyken satır “Son · …” diye başlar. Varsayılan olarak kapalı gelirler; Özellikler'den tek tek açılır.
 
-- **Eşik:** açılışta metin görünmez; bismillah yavaşça belirir, altında son günlerde bıraktığın “yarın” satırı ya da yarım kalan son cümle. İlk tuşta, tıkta ya da birkaç saniye sonra çekilir; tuşun yutulmaz.
+- **Eşik:** açılışta metin görünmez; bismillah (Dinî paket açıksa ve yazı onunla başlıyorsa) yavaşça belirir, altında son günlerde bıraktığın “yarın” satırı ya da yarım kalan son cümle. İlk tuşta, tıkta ya da birkaç saniye sonra çekilir; tuşun yutulmaz.
 - **Yarın satırı:** çıkarken, o oturumda yazdıysan, “Yarın nereden devam edeceksin?” diye sorar. Enter kaydeder (boş Enter geçer), Esc geçer; dokunmazsan kendiliğinden geçer.
 - **Temmet:** Yazı → Yazıyı Bitir, yazının sonuna soluk, ortalı bir bitiş satırı koyar: “Temmet · 12 Kasım 2026 · 2 Cemaziyelahir 1448 · 1.234 kelime”. Claude bu satıra dokunmaz; kenar çubuğunda yazının yanında küçük bir işaret belirir.
 - **Daktilo zili ve şaryo:** daktiloda satır sonuna yaklaşınca küçük bir zil, Enter'da şaryo sesi. Tuş sesinin düzeyine uyar; tuş sesi kapalıysa susar.
@@ -128,11 +128,17 @@ Hepsi isteğe bağlıdır, hiçbiri token harcamaz. Varsayılan olarak kapalı g
 - **Tuş sesi:** gerçek mekanik klavye kayıtları; farklı paketler, dört ses düzeyi (Fısıltı, Kısık, Orta, Yüksek) ya da Kapalı. Paketi seçince kısa bir örnek çalar.
 - Seçimlerin hepsi saklanır; kurulum sihirbazının Görünüm adımında canlı önizlemeyle de seçebilirsin.
 
+## Paketler
+
+Paketler kişisel tercihe bağlı öğe gruplarıdır; hiçbiri zorunlu değil. Kurulumda sorulur, hiçbiri önceden işaretli gelmez; sonra Ayarlar → Özellikler'den ya da Yazı → Özellikler menüsünden açıp kapatırsın.
+
+- **Dinî paket:** yeni yazılar bismillah ile açılır (satır Mishafi/Amiri yazı tipiyle, Claude'a hiç gitmez); dinî kalıplar ve /sav, /ra, /cc, /as kısaltmaları; Temmet satırında hicri tarih; bismillah yazı tipi seçimi. Paketi kapatınca eski yazılardaki bismillah satırı yerinde kalır, yalnızca yeni yazılar sade açılır.
+
 ## Özellikler
 
 Yazı → Özellikler'de (ve Ayarlar'da) her ek özellik tek tek kapatılabilir; kapalıyken Yazı eskisi gibi davranır. Düzeltme araçları ve Okur Gözü açık gelir; ritüeller, görsel süsler (vakit ışığı, mürekkep izi, yaprak) ve öbür okuma araçları (iskelet, sesli okuma, yankı, kesikler) kapalı gelir, istersen buradan açarsın.
 
-- **Düzeltme:** dokunma sözlüğü, hızlı notlar, dinî kalıplar ve kısaltmalar, akıllı tur, ilham önbelleği.
+- **Düzeltme:** dokunma sözlüğü, hızlı notlar, akıllı tur, ilham önbelleği.
 - **Okuma:** iskelet, Okur Gözü, sesli okuma, yankı haritası, kesikler defteri.
 - **Ritüel ve atmosfer:** yarın satırı, eşik, temmet, daktilo zili ve şaryo, yaprak, vakit ışığı, mürekkep izi.
 

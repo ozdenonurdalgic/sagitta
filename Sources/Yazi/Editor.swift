@@ -690,18 +690,18 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
         let post = ns.substring(with: NSRange(location: reg.upperBound, length: postLen))
         // Yazarın değiştirme kuralları (/bs → …) yerelde uygulanır; Claude düzeltilmiş hâli görür.
         var prepared = Rules.apply(to: original)
-        if Feature.kaliplar.isOn { prepared = Phrases.apply(to: prepared) }
+        if Paket.dini.isOn { prepared = Phrases.apply(to: prepared) }
         // ⟦?⟧ işaretleri Claude'a gitmez; dönüşte yerlerine konur.
         let (sendText, marks) = quick ? QuickNotes.strip(prepared) : (prepared, [])
         if quick { context = QuickNotes.strip(context).0 }
         let input = "BAĞLAM:\n\(context.isEmpty ? "(yok)" : context)\n\nMETİN:\n\(sendText)"
-        let system = Claude.correctionPrompt + Rules.promptSuffix + (Feature.kaliplar.isOn ? Phrases.promptSuffix : "")
+        let system = Claude.correctionPrompt + Rules.promptSuffix + Phrases.promptSuffix
 
         /// Yanıtı (ya da reddedildiyse hazırlanmış metni) uygular, "son bakılan hâl"i ilerletir.
         let finish: (String, Bool) -> Void = { [weak self] reply, rejected in
             guard let self else { return }
             var corrected = reply
-            if Feature.kaliplar.isOn { corrected = Phrases.apply(to: corrected) }
+            if Paket.dini.isOn { corrected = Phrases.apply(to: corrected) }
             corrected = QuickNotes.reinsert(marks, stripped: sendText, corrected: corrected)
             var forward = Ritual.sparingTemmet(Diff.changes(original: original, corrected: corrected, pre: pre, post: post, base: preStart), in: text)
             // fn+Z ile geri alınmış çiftler bir daha uygulanmaz.

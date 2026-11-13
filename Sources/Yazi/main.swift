@@ -150,7 +150,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         hint.isEnabled = false
         // Hazır kalıplar: silinemez, Özellikler'den kapatılır.
         menu.addItem(.separator())
-        menu.addItem(.sectionHeader(title: Feature.kaliplar.isOn ? "Hazır kalıplar" : "Hazır kalıplar (kapalı)"))
+        menu.addItem(.sectionHeader(title: Paket.dini.isOn ? "Hazır kalıplar (Dinî paket)" : "Hazır kalıplar (Dinî paket kapalı)"))
         for p in Phrases.items {
             let it = menu.addItem(withTitle: p.title, action: nil, keyEquivalent: "")
             it.indentationLevel = 1
@@ -194,6 +194,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if a.runModal() == .alertFirstButtonReturn { Touch.remove(at: sender.tag) }
     }
 
+    @objc func togglePaket(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String, let p = Paket(rawValue: raw) else { return }
+        p.isOn.toggle()
+    }
+
     @objc func toggleFeature(_ sender: NSMenuItem) {
         guard let raw = sender.representedObject as? String, let f = Feature(rawValue: raw) else { return }
         f.isOn.toggle()
@@ -210,7 +215,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func validateMenuItem(_ item: NSMenuItem) -> Bool {
-        if item.action == #selector(toggleFeature(_:)) {
+        if item.action == #selector(togglePaket(_:)) {
+            item.state = (item.representedObject as? String).flatMap(Paket.init(rawValue:))?.isOn == true ? .on : .off
+        } else if item.action == #selector(toggleFeature(_:)) {
             item.state = (item.representedObject as? String).flatMap(Feature.init(rawValue:))?.isOn == true ? .on : .off
         } else if item.action == #selector(chooseKeySound(_:)) {
             item.state = (item.representedObject as? String) == KeySound.shared.packID ? .on : .off
@@ -492,8 +499,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 alignHints(in: s)
             }
             submenu("Özellikler", in: m) { fm in
-                for (i, (g, list)) in Feature.groups.enumerated() {
-                    if i > 0 { fm.addItem(.separator()) }
+                fm.addItem(.sectionHeader(title: "Paketler"))
+                for p in Paket.allCases {
+                    let it = fm.addItem(withTitle: p.title, action: #selector(togglePaket(_:)), keyEquivalent: "")
+                    it.representedObject = p.rawValue
+                    it.target = self
+                }
+                for (g, list) in Feature.groups {
+                    fm.addItem(.separator())
                     fm.addItem(.sectionHeader(title: g))
                     for f in list {
                         let it = fm.addItem(withTitle: f.title, action: #selector(toggleFeature(_:)), keyEquivalent: "")

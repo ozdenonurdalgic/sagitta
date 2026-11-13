@@ -351,12 +351,12 @@ final class Ritual {
 
     // MARK: - Temmet satırının korunması
 
-    private static let temmetPrefix = TemmetSatiri.prefix as NSString
-
     static func isTemmet(_ ns: NSString, paragraph p: NSRange) -> Bool {
-        guard Feature.temmet.isOn, p.length >= temmetPrefix.length,
-              ns.character(at: p.location) == temmetPrefix.character(at: 0) else { return false }
-        return ns.substring(with: NSRange(location: p.location, length: temmetPrefix.length)) == temmetPrefix as String
+        guard Feature.temmet.isOn else { return false }
+        return TemmetSatiri.prefixes.contains { pfx in
+            let n = (pfx as NSString).length
+            return p.length >= n && ns.substring(with: NSRange(location: p.location, length: n)) == pfx
+        }
     }
 
     static func inTemmet(_ ns: NSString, at loc: Int) -> Bool {
@@ -633,7 +633,7 @@ extension EditorController {
         }
 
         let words = Metin.wordCount(s.storage.string)
-        let line = TemmetSatiri.make(date: Date(), words: words)
+        let line = TemmetSatiri.make(date: Date(), words: words, dini: Paket.dini.isOn)
         let lead = ns.length == 0 || ns.character(at: ns.length - 1) == 10 ? "" : "\n"
         let insert = lead + line + "\n"
         let at = NSRange(location: ns.length, length: 0)

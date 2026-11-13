@@ -56,7 +56,7 @@ final class Store {
         while FileManager.default.fileExists(atPath: url.path) {
             url = root.appendingPathComponent("\(base) (\(n)).txt"); n += 1
         }
-        write(Theme.bismillah + "\n", to: url)
+        write(Paket.dini.isOn ? Theme.bismillah + "\n" : "", to: url)
         return url
     }
 

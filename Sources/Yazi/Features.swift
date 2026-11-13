@@ -3,7 +3,7 @@ import AppKit
 /// Açılıp kapanabilen özellikler (Yazı → Özellikler). Daktilo zili dışında hepsi varsayılan olarak açık.
 enum Feature: String, CaseIterable {
     // Düzeltme hattı
-    case dokunma, hizliNot, kaliplar, turEsigi, ilhamOnbellek
+    case dokunma, hizliNot, turEsigi, ilhamOnbellek
     // Okuma ve gözden geçirme
     case iskelet, okurGozu, sesliOkuma, yanki, kesikler
     // Ritüel ve atmosfer
@@ -13,7 +13,6 @@ enum Feature: String, CaseIterable {
         switch self {
         case .dokunma: return "Dokunma sözlüğü (fn Z ile geri alınanı bir daha düzeltme)"
         case .hizliNot: return "Hızlı notlar  ⟦x⟧ ⟦xx⟧ ⟦p⟧ ⟦?⟧"
-        case .kaliplar: return "Dinî kalıplar ve hazır kısaltmalar"
         case .turEsigi: return "Akıllı tur (yeterli yeni metin birikince düzelt)"
         case .ilhamOnbellek: return "İlham önbelleği (metin değişmediyse aynı ilham)"
         case .iskelet: return "İskelet  fn O"
@@ -33,7 +32,7 @@ enum Feature: String, CaseIterable {
 
     /// Menüde grup başlıkları için.
     static let groups: [(String, [Feature])] = [
-        ("Düzeltme", [.dokunma, .hizliNot, .kaliplar, .turEsigi, .ilhamOnbellek]),
+        ("Düzeltme", [.dokunma, .hizliNot, .turEsigi, .ilhamOnbellek]),
         ("Okuma", [.iskelet, .okurGozu, .sesliOkuma, .yanki, .kesikler]),
         ("Ritüel ve atmosfer", [.yarinSatiri, .esik, .temmet, .sayoZili, .yaprak, .vakitIsigi, .murekkepIzi]),
     ]
@@ -42,7 +41,7 @@ enum Feature: String, CaseIterable {
     /// ve öbür okuma araçları kapalı gelir, isteyen Özellikler'den açar.
     var defaultOn: Bool {
         switch self {
-        case .dokunma, .hizliNot, .kaliplar, .turEsigi, .ilhamOnbellek, .okurGozu: return true
+        case .dokunma, .hizliNot, .turEsigi, .ilhamOnbellek, .okurGozu: return true
         default: return false
         }
     }

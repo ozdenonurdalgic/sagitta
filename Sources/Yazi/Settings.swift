@@ -54,6 +54,8 @@ final class SettingsWindow: NSObject, NSWindowDelegate, NSToolbarDelegate {
                                                queue: .main) { [weak self] _ in self?.queueRefresh() }
         NotificationCenter.default.addObserver(forName: Feature.changed, object: nil,
                                                queue: .main) { [weak self] _ in self?.queueRefresh() }
+        NotificationCenter.default.addObserver(forName: Paket.changed, object: nil,
+                                               queue: .main) { [weak self] _ in self?.queueRefresh() }
     }
 
     func show(tab wanted: SettingsTab? = nil) {
@@ -166,6 +168,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate, NSToolbarDelegate {
                      Theme.autoLightName, Theme.autoDarkName, Theme.arabicFontTitle,
                      Zemin.seciliID, "\(Zemin.yogunluk)", "\(Zemin.hiz)"]
         parts += Feature.allCases.map { $0.isOn ? "1" : "0" }
+        parts += Paket.allCases.map { $0.isOn ? "1" : "0" }
         return parts.joined(separator: "|")
     }
 
@@ -998,7 +1001,7 @@ final class AyarGorunumSekme: SettingsPane {
             }
         }
 
-        section("Bismillah yazı tipi")
+        section("Bismillah yazı tipi · Dinî paket")
         popup(arabic, Theme.arabicFonts.map(\.title), #selector(arabicChanged))
         add(AyarUI.row([arabic, arabicNote], spacing: 12))
 
@@ -1049,6 +1052,7 @@ final class AyarGorunumSekme: SettingsPane {
         autoLight.selectItem(withTitle: Theme.autoLightName)
         autoDark.selectItem(withTitle: Theme.autoDarkName)
         arabic.selectItem(withTitle: Theme.arabicFontTitle)
+        arabic.isEnabled = Paket.dini.isOn
         arabicNote.stringValue = (Theme.arabicFonts.first { $0.title == Theme.arabicFontTitle } ?? Theme.arabicFonts[0]).note
         let zid = Zemin.seciliID
         for t in zeminTiles { t.isSelected = t.id == zid }
@@ -1327,7 +1331,7 @@ final class AyarClaudeSekme: SettingsPane {
         section("Kurallar")
         rules.onDelete = { [weak self] i in guard let self else { return }; self.confirmDelete(self.rules, i, "Bu kural silinsin mi?", (Rules.all.indices.contains(i) ? Rules.all[i].title : nil)) { Rules.remove(at: i) } }
         add(AyarKutu([rules, phrasesNote,
-                       AyarUI.note("Yeni kural: daktiloda ⌫ ile bir not aç ve “kural: /bs yazınca bismillahirrahmanirrahim” yaz.")]))
+                       AyarUI.note("Yeni kural: daktiloda ⌫ ile bir not aç ve “kural: /sy yazınca Saygılarımla” yaz.")]))
 
         section("Dokunma sözlüğü")
         touches.onDelete = { [weak self] i in guard let self else { return }; self.confirmDelete(self.touches, i, "Sözlükten silinsin mi?", (Touch.all.indices.contains(i) ? Touch.all[i].title : nil)) { Touch.remove(at: i) } }
@@ -1360,7 +1364,7 @@ final class AyarClaudeSekme: SettingsPane {
             : "Yazarken \(mins) dakikada bir, yeni metin varsa. fn S ile hemen; yazı değiştirirken ve çıkışta da."
 
         rules.set(Rules.all.map(\.title), empty: "Henüz kural yok.")
-        phrasesNote.stringValue = "Hazır kalıplar (\(Phrases.items.count) tane) silinmez; Özellikler'den " + (Feature.kaliplar.isOn ? "kapatılabilir." : "açılabilir (şu an kapalı).")
+        phrasesNote.stringValue = "Hazır kalıplar (\(Phrases.items.count) tane) Dinî paketle gelir, silinmez; Paketler'den " + (Paket.dini.isOn ? "kapatılabilir." : "açılabilir (şu an kapalı).")
         touches.set(Touch.all.map(\.title), empty: "Henüz boş.")
         touchOffNote.isHidden = Feature.dokunma.isOn
 
@@ -1539,13 +1543,13 @@ final class AyarSesSekme: SettingsPane {
 
 final class AyarOzellikSekme: SettingsPane {
     private var switches: [Feature: NSSwitch] = [:]
+    private var paketSwitches: [Paket: NSSwitch] = [:]
 
     /// Ayarlarda görünen kısa ad ve tek satırlık açıklama.
     static func info(_ f: Feature) -> (String, String) {
         switch f {
         case .dokunma: return ("Dokunma sözlüğü", "fn Z ile geri aldığın bir düzeltmeyi Claude bir daha yapmaz.")
         case .hizliNot: return ("Hızlı notlar", "⟦x⟧ son kelimeyi, ⟦xx⟧ son cümleyi, ⟦p⟧ paragrafı siler; ⟦?⟧ “buraya dön” işareti bırakır.")
-        case .kaliplar: return ("Dinî kalıplar ve kısaltmalar", "İnşallah, selamün aleyküm gibi kalıpları doğru yazar; /sav, /ra gibi kısaltmaları açar.")
         case .turEsigi: return ("Akıllı tur", "Yeterince yeni metin birikmeden düzeltme turu başlamaz; daha az token gider.")
         case .ilhamOnbellek: return ("İlham önbelleği", "Metin pek değişmediyse aynı ilhamı yeniden istemek yerine hatırlar.")
         case .iskelet: return ("İskelet", "fn O: paragrafların ilk cümleleri ve uzunlukları, ters bir taslak gibi.")
@@ -1565,7 +1569,17 @@ final class AyarOzellikSekme: SettingsPane {
     }
 
     override func build() {
-        add(AyarUI.note("Hepsi varsayılan olarak açık; kapattığın özellik sessizce geri çekilir.", width: Self.contentWidth))
+        section("Paketler")
+        add(AyarUI.note("Kişisel tercihe bağlı öğe grupları; hiçbiri zorunlu değil.", width: Self.contentWidth))
+        let pbox = AyarKutu(spacing: 12)
+        for p in Paket.allCases {
+            let (r, sw) = AyarUI.switchRow(p.title, p.detail, on: p.isOn, tag: Paket.allCases.firstIndex(of: p) ?? 0,
+                                           target: self, action: #selector(togglePaket(_:)))
+            paketSwitches[p] = sw
+            pbox.add(r)
+        }
+        add(pbox)
+        add(AyarUI.note("Kapattığın özellik sessizce geri çekilir.", width: Self.contentWidth))
         for (g, list) in Feature.groups {
             section(g)
             let box = AyarKutu(spacing: 12)
@@ -1582,6 +1596,11 @@ final class AyarOzellikSekme: SettingsPane {
 
     override func refresh() {
         for (f, sw) in switches { sw.state = f.isOn ? .on : .off }
+        for (p, sw) in paketSwitches { sw.state = p.isOn ? .on : .off }
+    }
+
+    @objc private func togglePaket(_ sw: NSSwitch) {
+        Paket.allCases[sw.tag].isOn = sw.state == .on
     }
 
     @objc private func toggle(_ sw: NSSwitch) {

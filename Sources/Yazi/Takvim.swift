@@ -41,29 +41,35 @@ enum Takvim {
 /// Temmet (bitiş) satırı.
 enum TemmetSatiri {
     static let prefix = "Temmet · "
+    /// Dinî paket kapalıyken bitiş satırı "Son" ile başlar, hicri tarih yer almaz.
+    static let plainPrefix = "Son · "
+    static let prefixes = [prefix, plainPrefix]
 
-    static func make(date: Date, words: Int, tz: TimeZone = .current) -> String {
+    static func make(date: Date, words: Int, tz: TimeZone = .current, dini: Bool = true) -> String {
         var parts = [Takvim.miladi(date, tz: tz)]
-        let h = Takvim.hicri(date, tz: tz)
+        let h = dini ? Takvim.hicri(date, tz: tz) : ""
         if !h.isEmpty { parts.append(h) }
         parts.append("\(Takvim.sayi(words)) kelime")
-        return prefix + parts.joined(separator: " · ")
+        return (dini ? prefix : plainPrefix) + parts.joined(separator: " · ")
     }
 
-    static func isTemmet(_ paragraph: String) -> Bool { paragraph.hasPrefix(prefix) }
+    static func isTemmet(_ paragraph: String) -> Bool { prefixes.contains { paragraph.hasPrefix($0) } }
 
     /// Metindeki (son) Temmet paragrafının aralığı, satır sonu dahil.
     static func range(in ns: NSString) -> NSRange? {
-        var search = NSRange(location: 0, length: ns.length)
         var found: NSRange? = nil
-        while search.length > 0 {
-            let r = ns.range(of: prefix, options: [.literal], range: search)
-            if r.location == NSNotFound { break }
-            if r.location == 0 || ns.character(at: r.location - 1) == 10 {
-                found = ns.paragraphRange(for: NSRange(location: r.location, length: 0))
+        for pfx in prefixes {
+            var search = NSRange(location: 0, length: ns.length)
+            while search.length > 0 {
+                let r = ns.range(of: pfx, options: [.literal], range: search)
+                if r.location == NSNotFound { break }
+                if r.location == 0 || ns.character(at: r.location - 1) == 10 {
+                    let p = ns.paragraphRange(for: NSRange(location: r.location, length: 0))
+                    if found == nil || p.location > found!.location { found = p }
+                }
+                let next = r.upperBound
+                search = NSRange(location: next, length: ns.length - next)
             }
-            let next = r.upperBound
-            search = NSRange(location: next, length: ns.length - next)
         }
         return found
     }

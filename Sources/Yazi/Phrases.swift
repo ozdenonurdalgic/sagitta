@@ -1,7 +1,7 @@
 import Foundation
 
 /// Hazır kalıplar: dinî ifadelerin doğru yazımı ve birkaç kısaltma. Kurallar gibi yerelde
-/// uygulanır (token harcamaz), kurallar.json'a yazılmaz, silinemez; Özellikler'den kapatılır.
+/// uygulanır (token harcamaz), kurallar.json'a yazılmaz, silinemez; Dinî paketle gelir (Paket.dini).
 enum Phrases {
     struct Item {
         /// Düzenli ifade (büyük/küçük harfe duyarsız). Kısaltmalarda birebir metin.

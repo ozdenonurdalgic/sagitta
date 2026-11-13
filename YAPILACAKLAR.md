@@ -205,6 +205,14 @@ Sağlık uyarıları: seri sayacı yok; fren/ritüeller hiç zorunlu olmasın; y
   yerelleştirme altyapısı yok), ~5900 kelime belge (KILAVUZ, LISANS, SURUM_NOTLARI…), Claude promptları (dile göre:
   Azerice düzeltme ə/ğ/ı/ö/ş/ü/ç; İngilizce yazım), bismillah/dinî kalıplar dile göre. Plan kullanıcıya sunuldu, onay bekliyor.
 
+## SAGITTA TURU (13 Kasım, onaylı plan: Docs/tasarim/plan-sagitta.md)
+- Ad Yazı → Sagitta (Latince "ok", entropinin oku), İleri mod (eski daktilo, varsayılan açık), Paketler (Dinî paket:
+  sihirbazda sorulur, boş gelir; eski kurulumda açık). Sıra: 1 paket → 2 İleri mod → 3 ad/logo. Sonra çeviri (AZ/EN, ajanlar).
+- FELSEFE (kullanıcı, 13 Kasım — ürün bununla yayılacak): geriye bakmak yok, yalnızca ileri yönlü bir akış, hayat gibi.
+  Hatalar o an değil, ileride düzeltilir; akışta (flow) çalışmaya uygun. Arkanı sürekli toparlayan biri var (Claude).
+  Tanıtım turu bunu GÖSTERMELİ; hoş geldin, KILAVUZ, README, Hakkında da bu dille. Entropinin oku → Sagitta.
+- DURUM: 1 (Paketler) BİTTİ: Paketler.swift, Ayarlar→Özellikler'in başında + menü, sihirbazda 'paketler' adımı, newDocument/Tutorial/Phrases/Temmet ('Son · ', hicrisiz) bağlı, KILAVUZ. Sıradaki: 2 İleri mod.
+
 ## MÜZİK — yeniden yapıldı (12 Kasım, ana oturum devraldı, Fable kullanılmadı)
 - main'de, derlendi, testler geçti; KURULDU (12 Kasım, kullanıcı kurdu), henüz dinlenmedi. Ayrıntı: Resources/Muzik/DURUM.md.
 - fn M aç/kapat (varsayılan kapalı), Yazı → Müzik: Otomatik / 5 ruh hâli, ses düzeyi, yağmur, "Duyguyu Claude seçsin".

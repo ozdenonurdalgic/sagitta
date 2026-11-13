@@ -36,7 +36,7 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
     static let shared = KurulumPenceresi()
 
     enum Adim: Int, CaseIterable {
-        case hosgeldin, lisans, claude, gizlilik, odak, gorunum, klavye, hazir
+        case hosgeldin, lisans, claude, gizlilik, odak, gorunum, paketler, klavye, hazir
     }
 
     private var pencere: PastelPencere?
@@ -191,6 +191,7 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
         case .gizlilik: icerik = gizlilikSayfasi()
         case .odak: icerik = odakSayfasi()
         case .gorunum: icerik = gorunumSayfasi()
+        case .paketler: icerik = paketlerSayfasi()
         case .klavye: icerik = klavyeSayfasi()
         case .hazir: icerik = hazirSayfasi()
         }
@@ -255,15 +256,25 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
 
     // a. Hoş geldin
     private func hosgeldinSayfasi() -> NSView {
-        let b = NSTextField(labelWithString: Theme.bismillah)
-        b.font = NSFont(name: "DiwanMishafi", size: 34) ?? NSFont(name: "GeezaPro", size: 28) ?? .systemFont(ofSize: 28)
-        b.textColor = Theme.lavender
-        b.alignment = .center
+        // Dinî paket seçiliyse bismillah, değilse uygulamanın simgesi.
+        let b: NSView
+        if Paket.dini.isOn {
+            let l = NSTextField(labelWithString: Theme.bismillah)
+            l.font = NSFont(name: "DiwanMishafi", size: 34) ?? NSFont(name: "GeezaPro", size: 28) ?? .systemFont(ofSize: 28)
+            l.textColor = Theme.lavender
+            l.alignment = .center
+            b = l
+        } else {
+            let iv = NSImageView(image: NSApp.applicationIconImage ?? NSImage())
+            iv.widthAnchor.constraint(equalToConstant: 72).isActive = true
+            iv.heightAnchor.constraint(equalToConstant: 72).isActive = true
+            b = iv
+        }
         b.translatesAutoresizingMaskIntoConstraints = false
         Pastel.belirt(b, after: 0.3, duration: 2.0)
         let t = baslik("Yazı'ya hoş geldin", ortala: true)
         let m1 = metin("Yazı, Türkçe yazanlar için sakin bir yazı masası. Sen yaz; Yazı, yazım hatalarını ve eksik harfleri arkadan sessizce düzeltir.", ortala: true)
-        let m2 = metin("Her yazı bismillah ile açılır. Yazı senin yerine asla yazmaz: cümleni tamamlamaz, metin önermez. Yalnızca harflerini düzeltir, istersen bir soru sorar ve kenara çekilir.", ortala: true)
+        let m2 = metin("Yazı senin yerine asla yazmaz: cümleni tamamlamaz, metin önermez. Yalnızca harflerini düzeltir, istersen bir soru sorar ve kenara çekilir.", ortala: true)
         let s = soluk("Birkaç küçük adımda her şeyi hazırlayalım.", ortala: true)
         [t, m1, m2, s].forEach { Pastel.belirt($0, after: 0.15, duration: 0.9) }
         let y = Pastel.yigin([b, t, m1, m2, s], spacing: 14, alignment: .centerX)
@@ -633,6 +644,31 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
         KeySound.shared.preview()
     }
 
+    // f2. Paketler: kişisel tercihe bağlı gruplar. Hiçbiri önceden işaretli gelmez (eski kurulumda
+    // dinî öğeler zaten açıktı, orada açık görünür).
+    private func paketlerSayfasi() -> NSView {
+        let t = baslik("Paketler")
+        let m = metin("İstersen Sagitta'ya kişisel bir katman ekleyebilirsin. Hiçbiri zorunlu değil; sonra Ayarlar → Özellikler'den açıp kapatırsın.", boy: 14.5)
+        var satirlar: [NSView] = []
+        for (i, p) in Paket.allCases.enumerated() {
+            let b = NSButton(checkboxWithTitle: "", target: self, action: #selector(paketDegisti(_:)))
+            b.attributedTitle = NSAttributedString(string: "  " + p.title, attributes: [
+                .font: Pastel.font(15), .foregroundColor: Theme.ink])
+            b.state = p.isOn ? .on : .off
+            b.tag = i
+            b.translatesAutoresizingMaskIntoConstraints = false
+            let d = soluk(p.detail)
+            satirlar.append(Pastel.yigin([b, d], spacing: 4))
+        }
+        let y = Pastel.yigin([t, m] + satirlar, spacing: 14)
+        y.setCustomSpacing(22, after: m)
+        return y
+    }
+
+    @objc private func paketDegisti(_ b: NSButton) {
+        Paket.allCases[b.tag].isOn = b.state == .on
+    }
+
     // g. Klavye
     private func klavyeSayfasi() -> NSView {
         let t = baslik("Klavye")
@@ -671,6 +707,8 @@ final class KurulumPenceresi: NSObject, NSWindowDelegate {
     }
 
     private func bitir(tur: Bool) {
+        // Paket seçimi açıkça yazılsın: "kurulum tamam" olunca varsayılan değişmesin.
+        for p in Paket.allCases { p.isOn = p.isOn }
         Onboarding.kurulumTamam = true
         pencere?.close()
         if tur { Tween.after(0.45) { Onboarding.showTutorial() } }

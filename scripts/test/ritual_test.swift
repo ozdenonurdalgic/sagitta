@@ -72,11 +72,10 @@ if CommandLine.arguments.count > 1, let s = try? String(contentsOfFile: CommandL
     let real = MurekkepSayim.parse(s)
     print("gerçek günlük:", real.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " "))
 }
-print(fails == 0 ? "HEPSİ GEÇTİ" : "\(fails) HATA"); exit(fails == 0 ? 0 : 1)
 
 // Dinî paket kapalı: "Son · " öneki, hicri yok, yine Temmet sayılır.
 let sade = TemmetSatiri.make(date: d, words: 12, tz: ist, dini: false)
 expect(sade.hasPrefix("Son · ") && !sade.contains("1448"), "sade bitiş satırı: \(sade)")
 expect(TemmetSatiri.isTemmet(sade), "sade satır bitiş sayılır")
 expect(TemmetSatiri.range(in: ("metin\n" + sade) as NSString) != nil, "sade satır bulunur")
-if fails > 0 { exit(1) }
+print(fails == 0 ? "HEPSİ GEÇTİ" : "\(fails) HATA"); exit(fails == 0 ? 0 : 1)

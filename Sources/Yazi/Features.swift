@@ -1,6 +1,6 @@
 import AppKit
 
-/// Açılıp kapanabilen özellikler (Yazı → Özellikler). Hepsi varsayılan olarak açık.
+/// Açılıp kapanabilen özellikler (Yazı → Özellikler). Daktilo zili dışında hepsi varsayılan olarak açık.
 enum Feature: String, CaseIterable {
     // Düzeltme hattı
     case dokunma, hizliNot, kaliplar, turEsigi, ilhamOnbellek
@@ -38,8 +38,11 @@ enum Feature: String, CaseIterable {
         ("Ritüel ve atmosfer", [.yarinSatiri, .esik, .temmet, .sayoZili, .yaprak, .vakitIsigi, .murekkepIzi]),
     ]
 
+    /// Varsayılan durum: daktilo zili kullanıcı isteğiyle kapalı gelir, gerisi açık.
+    var defaultOn: Bool { self != .sayoZili }
+
     var isOn: Bool {
-        get { UserDefaults.standard.object(forKey: "ozellik." + rawValue) as? Bool ?? true }
+        get { UserDefaults.standard.object(forKey: "ozellik." + rawValue) as? Bool ?? defaultOn }
         nonmutating set {
             UserDefaults.standard.set(newValue, forKey: "ozellik." + rawValue)
             NotificationCenter.default.post(name: Feature.changed, object: self)

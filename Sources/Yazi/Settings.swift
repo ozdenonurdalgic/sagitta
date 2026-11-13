@@ -1488,6 +1488,10 @@ final class AyarSesSekme: SettingsPane {
         volume.target = self
         volume.action = #selector(volumeChanged)
         add(AyarUI.row([volume, AyarUI.button("Dinle", self, #selector(listen))], spacing: 14))
+        let (ur, usw) = AyarUI.switchRow("Her tuşta aynı ses", "Harf, boşluk, Enter ve silme aynı tek sesi çıkarır; bırakma sesi yoktur.",
+                                         on: KeySound.shared.uniform, tag: 0, target: self, action: #selector(toggleUniform(_:)))
+        uniformSwitch = usw
+        add(AyarKutu([ur]))
 
         section("Daktilo sesleri")
         let info = AyarOzellikSekme.info(.sayoZili)
@@ -1504,6 +1508,7 @@ final class AyarSesSekme: SettingsPane {
         volume.selectedSegment = vi
         volume.isEnabled = id != KeySound.off
         bell.state = Feature.sayoZili.isOn ? .on : .off
+        uniformSwitch?.state = KeySound.shared.uniform ? .on : .off
     }
 
     private func choose(_ id: String) {
@@ -1522,6 +1527,12 @@ final class AyarSesSekme: SettingsPane {
     @objc private func listen() { KeySound.shared.preview() }
 
     @objc private func toggleBell(_ sw: NSSwitch) { Feature.sayoZili.isOn = sw.state == .on }
+
+    private var uniformSwitch: NSSwitch?
+    @objc private func toggleUniform(_ sw: NSSwitch) {
+        KeySound.shared.uniform = sw.state == .on
+        KeySound.shared.preview()
+    }
 }
 
 // MARK: - Özellikler

@@ -43,6 +43,13 @@ final class KeySound {
         get { UserDefaults.standard.string(forKey: "tusSesi") ?? "eg-oreo" }
         set { UserDefaults.standard.set(newValue, forKey: "tusSesi"); load() }
     }
+    /// Her tuşta aynı tek ses (bırakma sesi yok, boşluk/Enter/sil farkı yok). Varsayılan açık:
+    /// amaç mekanik klavye ya da daktilo taklidi değil, sakin bir dokunuş hissi.
+    var uniform: Bool {
+        get { UserDefaults.standard.object(forKey: "tusSesiTek") as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: "tusSesiTek") }
+    }
+
     var volumeName: String {
         get { UserDefaults.standard.string(forKey: "tusSesiDuzey") ?? "Kısık" }
         set { UserDefaults.standard.set(newValue, forKey: "tusSesiDuzey"); applyVolume() }
@@ -123,6 +130,11 @@ final class KeySound {
         guard !buffers.isEmpty else { return }
         let down = e.type == .keyDown
         if down && e.isARepeat { return }
+        if uniform {
+            guard down, let b = buffers["harf0_d"] ?? buffers.first(where: { $0.key.hasSuffix("_d") })?.value else { return }
+            play(b, gain: 1)
+            return
+        }
         guard let base = name(for: e.keyCode, down: down),
               let b = buffers[base + (down ? "_d" : "_u")] else { return }
         play(b, gain: down ? 1 : 0.7)
@@ -141,6 +153,10 @@ final class KeySound {
     func preview() {
         guard !buffers.isEmpty else { return }
         let seq: [(UInt16, Double)] = [(0, 0), (1, 0.13), (2, 0.24), (49, 0.40), (3, 0.58), (4, 0.69), (5, 0.82), (36, 1.05)]
+        if uniform, let b = buffers["harf0_d"] ?? buffers.first(where: { $0.key.hasSuffix("_d") })?.value {
+            for (_, t) in seq { DispatchQueue.main.asyncAfter(deadline: .now() + t) { [self] in play(b, gain: 1) } }
+            return
+        }
         for (code, t) in seq {
             DispatchQueue.main.asyncAfter(deadline: .now() + t) { [self] in
                 if let n = name(for: code, down: true), let b = buffers[n + "_d"] { play(b, gain: 1) }

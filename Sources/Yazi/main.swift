@@ -79,6 +79,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         Zemin.secili = Zemin(rawValue: id)
     }
 
+    @objc func toggleUniformSound(_ sender: NSMenuItem) {
+        KeySound.shared.uniform.toggle()
+        KeySound.shared.preview()
+    }
+
     @objc func chooseKeyVolume(_ sender: NSMenuItem) {
         guard let v = sender.representedObject as? String else { return }
         KeySound.shared.volumeName = v
@@ -174,6 +179,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             item.state = (item.representedObject as? String) == KeySound.shared.packID ? .on : .off
         } else if item.action == #selector(chooseZemin(_:)) {
             item.state = (item.representedObject as? String) == Zemin.seciliID ? .on : .off
+        } else if item.action == #selector(toggleUniformSound(_:)) {
+            item.state = KeySound.shared.uniform ? .on : .off
         } else if item.action == #selector(chooseKeyVolume(_:)) {
             item.state = (item.representedObject as? String) == KeySound.shared.volumeName ? .on : .off
         }
@@ -397,6 +404,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     it.representedObject = v
                     it.target = self
                 }
+                s.addItem(.separator())
+                s.addItem(withTitle: "Her tuşta aynı ses", action: #selector(toggleUniformSound(_:)), keyEquivalent: "").target = self
             }
             submenu("Özellikler", in: m) { fm in
                 for (i, (g, list)) in Feature.groups.enumerated() {

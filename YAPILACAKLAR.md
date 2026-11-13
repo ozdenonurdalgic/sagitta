@@ -172,6 +172,6 @@ Sağlık uyarıları: seri sayacı yok; fren/ritüeller hiç zorunlu olmasın; y
 - Dört parça + zeminler main'de (9ab6ea8): menüler/Ayarlar/Hakkında/Dışa aktar/package_dmg.sh · kurulum sihirbazı/lisans/
   tanıtım turu/Kılavuz/Docs · 13 OFL yazı tipi + Amiri, 18 tema, 13 tuş sesi · 16 zemin (Zemin.swift, ZeminCizim.swift).
 - Geliştirici adı yerleştirildi; [E-posta], [Şehir] boş; lisans avukata gösterilmeli. build/ 17 MB. Worktree'ler temizlendi.
-- KURULMADI: kullanıcı `! cd ~/Yazi && ./build.sh --install` ile kurar. İlk açılışta kurulum sihirbazı çıkar (kurulumTamam yok).
+- KURULDU (12 Kasım, kullanıcı kurdu). İlk açılışta kurulum sihirbazı çıkar (kurulumTamam yok).
 - Hiçbiri ekranda denenmedi → kullanıcı denemesinden gelecek geri bildirimleri bekle. Ayar noktaları: zemin boyutları
   ZeminCizici içindeki D/unit/countScale; açık temada gece göğü/ateşböceği çok soluk (bilinçli).

@@ -114,6 +114,7 @@ Phrases and abbreviations come with the Faith pack and turn off with it.
 - **The editor's question:** in Reader's Eye, **fn I** brings three lines from a calm editor instead of inspiration: the sentence where the piece really begins, the place where interest drops, and “What is this piece's one-sentence claim?”. It quotes only your own sentences and never suggests new ones.
 - **Echo map:** in Reader's Eye, word roots repeated close to each other are underlined with a faint lavender line.
 - **fn B · Read aloud:** reads your piece in the best macOS voice available; the sentence being read softly lights up and fades. It starts from the cursor's paragraph (from the beginning in Forward mode or if you're at the end). **Space** pauses, fn B or Esc stops. For a nicer voice, download an enhanced voice from System Settings → Accessibility → Spoken Content.
+- **fn 3 · Deep reading:** the last paragraphs of your piece appear as two copies side by side. Cross your eyes gently until the two dots above become three, and the text gains depth: the current sentence (the last one in Forward mode, the cursor's sentence in free mode) is in front, its paragraph a little behind, older paragraphs further and further back; ⟦notes⟧ float in their own layer in front of the text. If Claude corrects a word meanwhile, that word steps forward for a moment and settles back. It starts flat and deepens slowly once your eyes have settled. ↑ ↓ and the scroll wheel scroll; any other key takes you back to writing, and the key you pressed is typed. While you write the text always stays flat; this is a separate reading moment. With “Deep reading on its own” on in Features, it opens by itself after half a minute untouched (instead of the Depth backdrop's gaze moment). Staring long tires the eyes, and not everyone can see it.
 - **Cuttings notebook:** in free mode, passages longer than 80 characters that you delete or replace are quietly saved. In Sagitta → Cuttings Notebook, click one to copy it to the clipboard.
 
 ## Music
@@ -188,6 +189,7 @@ For the full list: Help → [Keyboard Shortcuts](yazi:KISAYOLLAR).
 - **fn O** · skeleton
 - **fn R** · Reader's Eye
 - **fn B** · read aloud, stop
+- **fn 3** · deep reading (cross-eyed)
 - **fn M** · play music, stop
 - **Space** · pause and resume reading aloud
 

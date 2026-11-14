@@ -1598,6 +1598,7 @@ final class AyarOzellikSekme: SettingsPane {
         case .sesliOkuma: return (L("Sesli okuma"), L("fn B: yazıyı Türkçe bir sesle okur; okunan cümle hafifçe belirir."))
         case .yanki: return (L("Yankı haritası"), L("Okur Gözü'nde yakın aralıkta tekrar eden kelimelerin altı soluk çizilir."))
         case .kesikler: return (L("Kesikler defteri"), L("Uzun silmeler kaybolmaz; Kesikler Defteri'nden geri alırsın."))
+        case .derinOkuma: return (L("Derin okuma kendiliğinden"), L("fn 3 her zaman açar; bu açıksa yarım dakika dokunmayınca da açılır: yazı yan yana iki kopya olur, şaşı bakınca derinleşir."))
         case .yarinSatiri: return (L("Yarın satırı"), L("Kapanırken “Yarın nereden devam edeceksin?” diye tek satır sorar."))
         case .esik: return (L("Eşik"), L("Açılışta metinden önce bismillah ve dünkü satır belirir, sonra sessizce çekilir."))
         case .temmet: return (L("Temmet"), L("Yazıyı Bitir, sona tarihli ve kelime sayılı sakin bir bitiş satırı ekler."))
@@ -1691,6 +1692,7 @@ final class AyarKisayolSekme: SettingsPane {
             ("fn T", L("Odak: tam ekran ve Rahatsız Etme")),
             ("fn O", L("İskelet")),
             ("fn B", L("Sesli oku (boşluk duraklatır)")),
+            ("fn 3", L("Derin okuma (şaşı bakış)")),
             ("esc", L("Kartı kapat, sesli okumayı durdur")),
         ]),
         (L("İleri mod ve notlar"), [

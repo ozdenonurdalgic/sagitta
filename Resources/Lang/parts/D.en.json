@@ -1,4 +1,9 @@
 {
+ "Derin Okuma (şaşı bakış)": "Deep Reading (cross-eyed)",
+ "Derin okuma (şaşı bakış)": "Deep reading (cross-eyed)",
+ "Derin okuma kendiliğinden": "Deep reading on its own",
+ "Derin okuma kendiliğinden (yarım dakika dokunmayınca)": "Deep reading on its own (after half a minute untouched)",
+ "Derin okuma: şaşı bakınca yazı derinleşir": "Deep reading: cross your eyes and the text gains depth",
  "Derinlik": "Depth",
  "Gözlerini resmin arkasında uzak bir noktaya bırak (paralel) ya da hafifçe şaşılaştır. Üstteki iki nokta üç olunca beklemeye devam et: Sagitta'nın oku desenin içinden yükselir. Bir iki dakika yeter; göz yorulursa bırak.": "Let your eyes rest on a far point behind the picture (parallel), or cross them gently. When the two dots above become three, keep waiting: Sagitta's arrow rises out of the pattern. A minute or two is enough; stop if your eyes tire.",
  "Mola": "Break",
@@ -7,7 +12,10 @@
  "Paralel bakış": "Parallel view",
  "Yan yana iki pencerede yavaş süzülen ışıklar. Yarım dakika yazmayınca yazı çekilir, pencereler öne çıkar: gözlerini hafifçe şaşılaştırıp üstteki iki noktayı üçe indirince ortada derinlik belirir. Bir tuşa basınca yazı geri gelir.": "Lights drifting slowly in two windows side by side. When you stop writing for half a minute, the text steps back and the windows come forward: cross your eyes gently until the two dots above become three, and depth appears in the middle. Press any key and your writing returns.",
  "Yeni desen": "New pattern",
+ "derin okuma için henüz yazı yok": "nothing written yet for deep reading",
+ "fn 3 her zaman açar; bu açıksa yarım dakika dokunmayınca da açılır: yazı yan yana iki kopya olur, şaşı bakınca derinleşir.": "fn 3 always opens it; with this on it also opens after half a minute untouched: your writing becomes two copies side by side and gains depth when you cross your eyes.",
  "iki nokta üç olana dek şaşı bak · bir tuşa bas, yazıya dön": "cross your eyes until the two dots become three · press any key to return to your writing",
+ "iki nokta üç olana dek şaşı bak · ↑↓ kaydır · bir tuşa bas, yazıya dön": "cross your eyes until two dots become three · ↑↓ scroll · press a key to return to writing",
  "Şaşı bakış": "Cross-eyed view",
  "şaşı bakınca": "cross your eyes"
 }

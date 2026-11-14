@@ -241,6 +241,8 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
     let card = InspirationCard()
     /// Metnin arkasındaki canlı zemin (Zemin.swift).
     let zemin = ZeminView()
+    /// Derin okuma (fn 3, DerinOkuma.swift).
+    let derin = DerinOkumaView()
     var checkTimer: Timer?
     /// TextKit 1'de sahiplik zinciri metin deposundan başlar; boş bir kök tutulmazsa
     /// yerleşim yöneticisi hemen bellekten silinir.
@@ -343,6 +345,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
             card.widthAnchor.constraint(equalToConstant: 520),
         ])
         zemin.install(in: editorView, editor: self)
+        derin.install(in: editorView, editor: self)
         editorVC.view = editorView
 
         sidebar.onSelect = { [weak self] url in self?.switchTo(url) }
@@ -907,6 +910,7 @@ final class EditorController: NSWindowController, NSWindowDelegate, NSTextViewDe
                 delta += l - r.length
             }
             paint(fresh_, paper)
+            derin.duzeltildi(fresh_)
             // 3) Yeniler adaçayı renginde belirir, 4) sonra yavaşça mürekkebe döner.
             Tween.run(0.7, step: { t in
                 paint(fresh_, paper.blended(withFraction: t, of: fresh) ?? fresh)

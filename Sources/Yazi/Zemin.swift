@@ -258,7 +258,8 @@ final class ZeminView: NSView {
     /// ilk dokunuşta yazı hızla (~0,4 sn) geri gelir.
     private func bakisAni(_ z: ZeminCizici, real: Double) {
         guard let e = editor else { return }
-        let aktif = z.tur == .derinlik && !e.readerActive && e.window?.isKeyWindow == true
+        let aktif = z.tur == .derinlik && !e.readerActive && !e.derin.acik && !Feature.derinOkuma.isOn
+            && e.window?.isKeyWindow == true
             && CACurrentMediaTime() - sonEtkinlik > Self.bakisBekleme
         let hedef = aktif ? 1.0 : 0.0
         let once = odak

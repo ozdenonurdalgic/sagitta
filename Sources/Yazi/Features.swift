@@ -5,7 +5,7 @@ enum Feature: String, CaseIterable {
     // Düzeltme hattı
     case dokunma, hizliNot, turEsigi, ilhamOnbellek
     // Okuma ve gözden geçirme
-    case iskelet, okurGozu, sesliOkuma, yanki, kesikler
+    case iskelet, okurGozu, sesliOkuma, yanki, kesikler, derinOkuma
     // Ritüel ve atmosfer
     case yarinSatiri, esik, temmet, sayoZili, yaprak, vakitIsigi, murekkepIzi
 
@@ -20,6 +20,7 @@ enum Feature: String, CaseIterable {
         case .sesliOkuma: return L("Sesli okuma  fn B")
         case .yanki: return L("Yankı haritası (Okur Gözü'nde tekrarlar)")
         case .kesikler: return L("Kesikler defteri (uzun silmeler saklanır)")
+        case .derinOkuma: return L("Derin okuma kendiliğinden (yarım dakika dokunmayınca)")
         case .yarinSatiri: return L("Yarın için tek satır (kapanışta)")
         case .esik: return L("Eşik (açılış ritüeli)")
         case .temmet: return L("Temmet (bitiş satırı)")
@@ -33,7 +34,7 @@ enum Feature: String, CaseIterable {
     /// Menüde grup başlıkları için.
     static let groups: [(String, [Feature])] = [
         (L("Düzeltme"), [.dokunma, .hizliNot, .turEsigi, .ilhamOnbellek]),
-        (L("Okuma"), [.iskelet, .okurGozu, .sesliOkuma, .yanki, .kesikler]),
+        (L("Okuma"), [.iskelet, .okurGozu, .sesliOkuma, .yanki, .kesikler, .derinOkuma]),
         (L("Ritüel ve atmosfer"), [.yarinSatiri, .esik, .temmet, .sayoZili, .yaprak, .vakitIsigi, .murekkepIzi]),
     ]
 

@@ -114,6 +114,7 @@ Açıq qeyd varkən avtomatik tur gözləyir; fn S, yazı dəyişmək və ya ç�
 - **Redaktorun sualı:** Oxucu Gözü-ndə **fn I** ilham əvəzinə sakit bir redaktorun üç sətrini gətirir: yazının əslində başladığı cümlə, marağın düşdüyü yer və “Bu yazının bir cümləlik iddiası nədir?”. Yalnız sənin cümlələrini xatırladır, yeni cümlə təklif etmir.
 - **Əks-səda xəritəsi:** Oxucu Gözü-ndə bir-birinə yaxın yerlərdə təkrarlanan söz köklərinin altında solğun lavanda xətt görünür.
 - **fn B · Səsli oxu:** yazını macOS-un ən yaxşı səsi ilə oxuyur; oxunan cümlə yüngülcə işıqlanıb sönür. Kursorun olduğu abzasdan başlayır (İrəli rejimdə və ya sondasansa, əvvəldən). **Boşluq** fasilə verir, fn B və ya Esc dayandırır. Daha gözəl səs üçün Sistem Parametrləri → Əlçatanlıq → Danışıq məzmunu bölməsindən təkmil bir səs yükləyə bilərsən.
+- **fn 3 · Dərin oxu:** yazının son abzasları yan-yana iki surət kimi gəlir. Gözlərini bir az çəpləşdirib yuxarıdakı iki nöqtəni üçə endirəndə mətn dərinləşir: indiki cümlə (İrəli rejimdə son cümlə, sərbəst rejimdə kursorun cümləsi) ən öndə, onun abzası bir az geridə, köhnə abzaslar getdikcə daha geridə; ⟦qeydlər⟧ mətnin önündə ayrıca bir qatda süzülür. Bu vaxt Claude bir sözü düzəltsə, o söz bir anlıq önə çıxıb yerinə oturur. Əvvəl düz gəlir, gözlər oturanda yavaş-yavaş dərinləşir. ↑ ↓ və təkər sürüşdürür; başqa bir düyməyə basanda yazıya qayıdırsan, basdığın düymə yazılır. Yazarkən mətn həmişə düz qalır; bu ayrıca bir oxu anıdır. Xüsusiyyətlər bölməsində “Dərin oxu öz-özünə” açıqdırsa, yarım dəqiqə toxunmayanda özü açılır (Dərinlik fonunun baxış anının yerinə). Uzun baxmaq gözü yorur, hamı da görə bilməyə bilər.
 - **Kəsiklər dəftəri:** sərbəst rejimdə sildiyin və ya dəyişdirdiyin 80 simvoldan uzun parçalar səssizcə saxlanır. Sagitta → Kəsiklər dəftəri-ndə birinə klikləyəndə mübadilə buferinə köçürülür.
 
 ## Musiqi
@@ -186,6 +187,7 @@ Tam siyahı üçün Kömək → [Klaviatura qısayolları](yazi:KISAYOLLAR).
 - **fn O** · skelet
 - **fn R** · Oxucu Gözü
 - **fn B** · səsli oxu, dayandır
+- **fn 3** · dərin oxu (çəp baxış)
 - **fn M** · musiqi çal, bağla
 - **Boşluq** · səsli oxunu fasiləyə al, davam etdir
 

@@ -1,4 +1,9 @@
 {
+ "Derin Okuma (şaşı bakış)": "Dərin oxu (çəp baxış)",
+ "Derin okuma (şaşı bakış)": "Dərin oxu (çəp baxış)",
+ "Derin okuma kendiliğinden": "Dərin oxu öz-özünə",
+ "Derin okuma kendiliğinden (yarım dakika dokunmayınca)": "Dərin oxu öz-özünə (yarım dəqiqə toxunmayanda)",
+ "Derin okuma: şaşı bakınca yazı derinleşir": "Dərin oxu: çəp baxanda yazı dərinləşir",
  "Derinlik": "Dərinlik",
  "Gözlerini resmin arkasında uzak bir noktaya bırak (paralel) ya da hafifçe şaşılaştır. Üstteki iki nokta üç olunca beklemeye devam et: Sagitta'nın oku desenin içinden yükselir. Bir iki dakika yeter; göz yorulursa bırak.": "Gözlərini şəklin arxasında uzaq bir nöqtəyə burax (paralel) və ya bir az çəpləşdir. Yuxarıdakı iki nöqtə üç olanda gözləməyə davam et: Sagitta-nın oxu naxışın içindən qalxır. Bir-iki dəqiqə bəsdir; göz yorulsa, burax.",
  "Mola": "Fasilə",
@@ -7,7 +12,10 @@
  "Paralel bakış": "Paralel baxış",
  "Yan yana iki pencerede yavaş süzülen ışıklar. Yarım dakika yazmayınca yazı çekilir, pencereler öne çıkar: gözlerini hafifçe şaşılaştırıp üstteki iki noktayı üçe indirince ortada derinlik belirir. Bir tuşa basınca yazı geri gelir.": "Yan-yana iki pəncərədə yavaşca süzülən işıqlar. Yarım dəqiqə yazmayanda mətn geri çəkilir, pəncərələr önə çıxır: gözlərini bir az çəpləşdirib yuxarıdakı iki nöqtəni üçə endirəndə ortada dərinlik görünür. İstənilən düyməyə basanda yazı geri gəlir.",
  "Yeni desen": "Yeni naxış",
+ "derin okuma için henüz yazı yok": "dərin oxu üçün hələ yazı yoxdur",
+ "fn 3 her zaman açar; bu açıksa yarım dakika dokunmayınca da açılır: yazı yan yana iki kopya olur, şaşı bakınca derinleşir.": "fn 3 həmişə açır; bu açıqdırsa, yarım dəqiqə toxunmayanda da açılır: yazı yan-yana iki surət olur, çəp baxanda dərinləşir.",
  "iki nokta üç olana dek şaşı bak · bir tuşa bas, yazıya dön": "iki nöqtə üç olana qədər çəp bax · yazıya qayıtmaq üçün istənilən düyməyə bas",
+ "iki nokta üç olana dek şaşı bak · ↑↓ kaydır · bir tuşa bas, yazıya dön": "iki nöqtə üç olana qədər çəp bax · ↑↓ sürüşdür · bir düyməyə bas, yazıya qayıt",
  "Şaşı bakış": "Çəp baxış",
  "şaşı bakınca": "çəp baxanda"
 }

@@ -91,13 +91,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         NSWorkspace.shared.open(Muzik.shared.kodDosyasi)
     }
 
-    /// fn + S / I / Z / T / D / O / R / B / M. Standart ⌘ kısayollarına dokunmaz.
+    /// fn + S / I / Z / T / D / O / R / B / M / 3. Standart ⌘ kısayollarına dokunmaz.
     private func installKeys() {
         monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { [weak self] e in
             guard let ed = self?.editor else { return e }
             let f = e.modifierFlags.intersection(.deviceIndependentFlagsMask)
             if !f.contains(.command) { KeySound.shared.handle(e) }
             guard e.type == .keyDown else { return e }
+            // Derin okuma açıkken: fn 3 kapatır, oklar kaydırır, öbür tuşlar yazıya döndürür (tuş yazılır).
+            if e.keyCode == 20, f.contains(.function), f.intersection([.command, .control, .option]).isEmpty {
+                ed.derin.acKapa(); return nil
+            }
+            if ed.derin.acik, e.window === ed.window, ed.derin.tus(e) { return nil }
             // Zemin yazıya tepki versin (dalga kabarır, su halkası, mürekkep damlası); oklar ve kısayollar sayılmaz.
             if f.intersection([.command, .control, .function]).isEmpty, e.window === ed.window {
                 ed.zemin.nudge()
@@ -451,6 +456,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             m.addItem(.sectionHeader(title: L("Gözden geçirme")))
             m.addItem(hinted(L("İskelet"), "fn O", #selector(EditorController.toggleOutline(_:))))
             m.addItem(hinted(L("Sesli Oku"), "fn B", #selector(EditorController.toggleSpeech(_:))))
+            m.addItem(hinted(L("Derin Okuma (şaşı bakış)"), "fn 3", #selector(EditorController.toggleDerinOkuma(_:))))
             m.addItem(item(L("Kesikler Defteri"), #selector(EditorController.showCuts(_:))))
             m.addItem(.separator())
             m.addItem(.sectionHeader(title: L("Sözlükler")))

@@ -74,7 +74,10 @@ Hepsi tokensiz, Yazı → Özellikler'den tek tek kapanır. Kod: Ritual.swift (+
       pencereler+noktalar öne çıkar, ipucu satırı; ilk tuş/tık/kaydırmada geri (Zemin.swift bakisAni). Kullanıcı "tam ekran olmalı" dedi → bakış anında iki pencere
       büyüyüp bütün alanı iki yarıya böler (odak ile ara değer). KURULMADI.
       Seçimden sonra: kaybedeni kaldır ya da ikisini de tut (kullanıcıya sor).
-- 3D METİN / OKUMA ANI (kullanıcı "aklımızda tutalım" dedi, 14 Kasım; henüz istenmedi): yazının KENDİSİ derin görünsün.
+- 3D METİN / OKUMA ANI: YAPILDI (mac, 14 Kasım) → fn 3 · Derin Okuma (DerinOkuma.swift, DerinOkumaMantik.swift,
+  sınama scripts/test/derin_test.swift). Yan yana iki sütun; şu anki cümle önde, eski paragraflar geride, notlar ayrı katman,
+  Claude'un düzelttiği kelime sıçrar. Özellikler → "Derin okuma kendiliğinden" (30 sn; Derinlik zemininin bakış anının yerine).
+  KURULMADI, kullanıcı deneyecek. Windows'a taşınmadı. Eski not:
   Yöntem: yan yana çift (cross-eye) — aynı metin iki kopya, kelime/satır başına yatay kaydırma (Magic Eye içinde yazı okunmaz).
   Derinlik anlamla: şu anki cümle en önde, eski paragraflar geride, ⟦notlar⟧ ayrı katman, Claude'un düzelttiği kelime bir an öne çıkıp oturur.
   Sınırlar: şaşı bakarken yazmak zor, sütun daralır. Öneri: yazarken düz; 3D ayrı bir "okuma anı" (30 sn dokunmayınca ya da

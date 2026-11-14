@@ -77,6 +77,7 @@ enum Kisayollar {
             Kisayol(tus: "fn I", ne: L("Okur Gözü'nde editörün sorusu"), kurulumda: false),
             Kisayol(tus: "fn B", ne: L("Sesli oku, yine fn B ile durdur")),
             Kisayol(tus: L("Boşluk"), ne: L("Sesli okumayı duraklat")),
+            Kisayol(tus: "fn 3", ne: L("Derin okuma: şaşı bakınca yazı derinleşir")),
         ]),
         (L("Uygulama"), [
             Kisayol(tus: "⌘ N", ne: L("Yeni yazı")),

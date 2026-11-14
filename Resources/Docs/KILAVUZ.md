@@ -105,6 +105,7 @@ Kalıplar ve kısaltmalar Dinî paketle gelir ve onunla kapanır. Şapkalı keli
 - **Editörün sorusu:** Okur Gözü'nde **fn I**, ilham yerine sakin bir editörün üç satırını getirir: yazının gerçekte başladığı cümle, ilginin düştüğü yer ve “Bu yazının tek cümlelik iddiası ne?”. Yalnızca senin cümlelerini anar, yeni cümle önermez.
 - **Yankı haritası:** Okur Gözü'nde birbirine yakın yerlerde tekrar eden kelime köklerinin altı soluk lavanta bir çizgiyle belirir.
 - **fn B · Sesli okuma:** yazını macOS'un en iyi Türkçe sesiyle okur; okunan cümle hafifçe belirip söner. İmlecin paragrafından başlar (İleri modda ya da sondaysan baştan). **Boşluk** duraklatır, fn B ya da Esc durdurur. Daha güzel bir ses için Sistem Ayarları → Erişilebilirlik → Sesli İçerik'ten gelişmiş bir Türkçe ses indirebilirsin.
+- **fn 3 · Derin okuma:** yazının son paragrafları yan yana iki kopya olarak gelir. Gözlerini hafifçe şaşılaştırıp üstteki iki noktayı üçe indirince metin derinleşir: şu anki cümle (İleri modda son cümle, serbest modda imlecin cümlesi) en önde, onun paragrafı biraz geride, eski paragraflar giderek daha geride; ⟦notlar⟧ metnin önünde ayrı bir katmanda süzülür. Bu sırada Claude bir kelimeyi düzeltirse o kelime bir an öne çıkıp yerine oturur. Önce düz gelir, gözler oturunca yavaşça derinleşir. ↑ ↓ ve tekerlek kaydırır; başka bir tuşa basınca yazıya dönersin, bastığın tuş yazılır. Yazarken metin hep düz kalır; bu ayrı bir okuma anıdır. Özellikler'de “Derin okuma kendiliğinden” açıksa yarım dakika dokunmayınca kendisi açılır (Derinlik zemininin bakış anının yerine). Uzun bakmak gözü yorar, herkes de göremeyebilir.
 - **Kesikler defteri:** serbest modda 80 karakterden uzun sildiğin ya da değiştirdiğin parçalar sessizce saklanır. Sagitta → Kesikler Defteri'nde birine tıklayınca panoya kopyalanır.
 
 ## Müzik
@@ -177,6 +178,7 @@ Tam liste için Yardım → [Klavye Kısayolları](yazi:KISAYOLLAR).
 - **fn O** · iskelet
 - **fn R** · Okur Gözü
 - **fn B** · sesli oku, durdur
+- **fn 3** · derin okuma (şaşı bakış)
 - **fn M** · müzik çal, kapat
 - **Boşluk** · sesli okumayı duraklat, sürdür
 

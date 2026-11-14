@@ -16,6 +16,8 @@ Sagitta bu kompüterdə sənin quraşdırdığın Claude Code-u (`claude -p`) p�
 - **Düzəliş** (beş dəqiqədən bir, kifayət qədər yeni mətn yığılanda, fn S-də, yazı dəyişəndə və çıxışda): yalnız son yoxlamadan bəri **yeni yazılan və ya dəyişən hissə** (bir dəfəyə ən çox 12.000 simvol) və mənanı anlamaq üçün ondan dərhal əvvəlki ən çox 400 simvolluq kontekst. Yazdığın ümumi qaydalar da göstərişə əlavə olunur.
 - **Qeydlər** (⟦ … ⟧, İrəli rejimdə ⌫ ilə): qeydlər və onlardan əvvəlki ən çox 6.000 simvol. ⟦x⟧ ⟦xx⟧ ⟦p⟧ ⟦?⟧ heç göndərilmir; yerində işlənir.
 - **İlham** (yalnız fn I-yə basanda): kursordan əvvəl ən çox 3.000, sonra ən çox 500 simvol.
+- **Redaktorun sualı** (yalnız Oxucu Gözü-ndə fn I-yə basanda): yazının tamamı, ən çox 16.000 simvol, qeydlər çıxarılmış halda.
+- **Musiqi hissi** (yalnız Parametrlər → Səslər → Musiqi bölməsində “Hissi Claude seçsin” açıqdırsa; susmaya görə bağlıdır): musiqi çalarkən ən çox üç dəqiqədən bir, son bir dəqiqədə yazdığın mətn (Claude haiku-ya).
 - **Bağlantı testi** (quraşdırmada və ya parametrlərdə istəsən): üç sözlük bir cümlə.
 
 Heç göndərilməyənlər: bismillah sətri, “bura qayıt” işarələri, başqa yazıların, fayl adları, qaydalardan başqa parametrlərin, git tarixçən.

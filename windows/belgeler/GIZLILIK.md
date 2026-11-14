@@ -16,6 +16,8 @@ Sagitta, bu bilgisayarda senin kurduğun Claude Code'u (`claude -p`) pencere aç
 - **Düzeltme** (beş dakikada bir, yeterince yeni metin birikince, fn S'de, yazı değiştirirken ve çıkışta): yalnızca son kontrolden beri **yeni yazılan ya da değişen kısım** (bir seferde en çok 12.000 karakter) ve anlamı çözmek için hemen öncesinden en çok 400 karakterlik bağlam. Yazdığın genel kurallar da talimata eklenir.
 - **Notlar** (⟦ … ⟧, İleri modda ⌫ ile): notlar ve notlardan önceki en çok 6.000 karakter. ⟦x⟧ ⟦xx⟧ ⟦p⟧ ⟦?⟧ hiç gönderilmez; yerelde işlenir.
 - **İlham** (yalnızca fn I'ye bastığında): imlecin önünden en çok 3.000, ardından en çok 500 karakter.
+- **Editörün sorusu** (yalnızca Okur Gözü'nde fn I'ye bastığında): yazının tamamı, en çok 16.000 karakter, notlar çıkarılmış.
+- **Müzik duygusu** (yalnızca Ayarlar → Sesler → Müzik'te “Duyguyu Claude seçsin” açıksa; varsayılan kapalı): müzik çalarken en çok üç dakikada bir, son bir dakikada yazdığın metin (Claude haiku'ya).
 - **Bağlantı testi** (kurulumda ya da ayarlarda istersen): üç kelimelik bir cümle.
 
 Hiç gönderilmeyenler: bismillah satırı, “buraya dön” işaretleri, başka yazıların, dosya adları, kuralların listesi dışında kalan ayarların, git geçmişin.

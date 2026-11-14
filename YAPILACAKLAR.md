@@ -87,9 +87,11 @@ Hepsi tokensiz, Yazı → Özellikler'den tek tek kapanır. Kod: Ritual.swift (+
   isteğe bağlı Ctrl+Shift. Eşdeğerlik: tests/esdeger/calistir.sh (mac'te) 610 vaka 0 fark; `npm run denetle`.
   15 Kasım "windowsu tamamla": SIRAYLA taşınıyor. BİTTİ: Okur Gözü/iskelet/sesli okuma/yankı/kesikler (90dcb54), ritüeller+tuş sesleri (6f89e36).
   Zeminler (17 tür, Derinlik bakış anı, Mola kartı, Ayarlar önizlemeleri) bitti.
-Müzik (Tidal yorumlayıcısı, üretici, sentez, Çalan Kod, kendi kodun; mac ile 0 fark: windows/tests/esdeger/muzik) bitti. Yerel model (Apple) Windows'ta yok.
-SIRADA: dışa aktarma → odak/tam ekran → belgeler/kurulum/tur güncellemesi. Windows'ta henüz gerçek
-  çalıştırma yok: ilk geri bildirim arkadaştan / Actions çıktısından gelecek.
+  Müzik (Tidal yorumlayıcısı, üretici, sentez, Çalan Kod, kendi kodun; mac ile 0 fark: windows/tests/esdeger/muzik) bitti.
+  Dışa aktarma (.txt/.md/PDF yazdırma penceresiyle, Ctrl+Shift+E, Ctrl+P) bitti. Belgeler ×3 (yeni bölümler, kısayollar,
+  gizlilik: editörün sorusu + müzik duygusu), sihirbaz (Görünüm'e tuş sesi), tur (fn O/R/B adımları), CLAUDE.md haritası bitti.
+  BİLEREK YOK: yerel Apple modeli; Odak kısayolu (Windows 11 tam ekranda bildirimleri kendisi susturuyor, kılavuzda).
+  WINDOWS TAMAM. Henüz gerçek Windows'ta çalıştırma yok: ilk geri bildirim arkadaştan / Actions çıktısından gelecek.
   LISANS: windows/belgeler/*LISANS.md'de "Apple Mac bilgisayarlar" → "Mac ya da Windows bilgisayarlar" (avukata sor).
 - AKADEMİK MOD (kullanıcı istedi, 12 Kasım): denklemler dahil. Öneri: metinde LaTeX `$...$` (dosya düz .txt kalır),
   imleç dışındayken SwiftMath gibi yerel kütüphaneyle dizilmiş gösterim, içine girince kaynak; Claude düzeltme/not

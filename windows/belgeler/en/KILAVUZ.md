@@ -90,6 +90,54 @@ Instead of going back to fix something, you leave a note:
 
 **Hands-off list:** corrections you undo with fn Z (such as “teh → the”) are written to the list and never applied again. It is listed in Settings → Writing & Claude.
 
+## Reader's Eye and review
+
+- **fn O · Skeleton:** the first sentence of each paragraph, with a thin bar showing its length; a reverse outline of your piece. Click a line to glide there, and that sentence lights up for a moment. fn O or Esc closes it.
+- **fn R · Reader's Eye:** the text becomes read-only and is shown in a contrasting typeface (serif becomes sans, sans becomes serif), in a slightly narrower column. Click anywhere and leave a note with **⌫**; ⌫ again closes it. Notes are processed on fn S. Forward mode pauses while you're in Reader's Eye, and you return to the flow when you leave.
+- **The editor's question:** in Reader's Eye, **fn I** brings three lines from a calm editor instead of inspiration: the sentence where the piece really begins, the place where interest drops, and “What is this piece's one-sentence claim?”. It quotes only your own sentences and never suggests new ones.
+- **Echo map:** in Reader's Eye, word roots repeated close to each other are underlined with a faint lavender line.
+- **fn B · Read aloud:** reads your piece with a Windows voice installed on this computer; the sentence being read softly lights up and fades. Only on-device voices are used; the text goes nowhere. It starts from the cursor's paragraph (from the beginning in Forward mode or if you're at the end). **Space** pauses, fn B or Esc stops. If there's no voice for your writing language: Windows Settings → Time & language → Speech → Add voices.
+- **Cuttings notebook:** in free mode, passages longer than 80 characters that you delete or replace are quietly saved. In the menu → Cuttings Notebook, click one to copy it to the clipboard.
+
+Of the reading tools, Reader's Eye comes turned on; the skeleton, read aloud, echo map and cuttings notebook are turned on in Settings → Features.
+
+## Music
+
+- **fn M · Music:** music generated on your computer, playing softly behind you as you write. It's off by default; fn M turns it on, fn M again turns it off. Nothing is downloaded and no internet is needed.
+- **Written in Tidal code:** the music is a few lines in TidalCycles, the language used in live coding (`d2 $ every 4 rev $ n "<[0 ~ 2 4] [4 ~ 2 0]>" # s "piyano"`). Every 8 or 16 bars, Sagitta rewrites the program the way a live coder would: a new motif, a different chord progression, other transformations, now and then a key change. The mood stays recognisable, but the same music never plays twice; the seed is renewed each time it starts.
+- **Automatic:** your writing speed decides which lines play. When you write slowly, only a pad and a sparse melody; as you speed up, arpeggio, bass and a light rhythm come in. The feeling of what you wrote in the last minute also picks the mood: calm, melancholy, hopeful, joyful or deep. A change happens only at the start of a bar, and only after the same feeling is sensed twice in a row.
+- **Show Playing Code** (in the menu): shows the Tidal program playing right now, live; silent lines are marked.
+- **Play My Own Code** (Settings → Sounds → Music): write the music yourself. Open Code File… opens `.yazi\muzik.tidal` in Notepad (the first time it comes filled with the program that's playing); when you save, it plays from the next bar. `n` is the scale degree from the chord root (scales and chords come from the mood), `"k7"` is a chord; sounds: piyano, epiyano, pad, kalimba, bas, cin, bd, br, hh. If you add `-- enerji 0.5` at the end of a line, that line plays only at that writing speed.
+- **Settings → Sounds → Music:** you can fix the mood by hand, choose the volume (Whisper, Low, Medium, High) and turn off the rain texture. With “Let Claude pick the feeling” on, every few minutes the last minute's text goes to Claude haiku; when it's off (the default), the feeling is sensed only with a word list on your computer.
+- The Mac version's “let the local model suggest melodies” (Apple's on-device model) isn't available on Windows; the music plays from the generator.
+
+## Rituals
+
+All of them are optional, and none of them spends tokens. The Hijri date in the Temmet line is written only when the Faith pack is on; otherwise the line begins with “End · …”. They come turned off; turn them on one by one in Settings → Features.
+
+- **Threshold:** at launch the text is hidden; the bismillah (if the Faith pack is on and the piece begins with it) slowly appears, and below it the “tomorrow” line you left in recent days, or your last unfinished sentence. It steps aside on the first key, a click, or after a few seconds; your keystroke isn't swallowed.
+- **Tomorrow line:** when you quit, if you wrote in that session, it asks “Where will you pick up tomorrow?”. Enter saves it (an empty Enter skips), Esc skips; if you do nothing, it skips on its own.
+- **Temmet:** menu → Finish Piece (Temmet) places a faint, centred closing line at the end of the piece: “Temmet · 12 November 2026 · 2 Jumada al-Akhirah 1448 · 1,234 words”. Claude doesn't touch this line; a small mark appears next to the piece in the sidebar.
+- **Line-end bell and carriage:** in Forward mode, a small bell as you near the end of a line, and a carriage sound on Enter. It follows your key sound volume and stays silent if key sound is off.
+- **Leaf:** in Forward mode, every 250 words the paper slides, the old writing gently fades and “Leaf 3” appears in the corner.
+- **Hour light:** the paper's colour shifts very gently through the day: lavender at dawn, peach in the morning, straw in the afternoon, rose in the evening, violet at night. Not in dark themes.
+- **Ink trace:** watercolour spots for the last three weeks at the bottom of the sidebar; the day you write grows darker. No numbers, no streaks; today's spot breathes slowly while you write.
+
+## Look and sound
+
+- **Theme:** Settings → Appearance. Soft pastel themes and dark themes; Automatic follows Windows' light/dark setting. Changes happen with a soft fade.
+- **Font:** Settings → Appearance. Sagitta's own fonts (Literata, Lora…) and your Windows fonts.
+- **Backdrop:** Settings → Appearance → Backdrop (or Backdrop Settings… in the menu). An optional, very slow living backdrop behind the text (clouds, snow, night sky…); each has a small preview, and you can adjust its density and speed. The **Depth** backdrop is lights drifting in two windows side by side. While you write it stays faint; after half a minute without touching anything, the text slowly steps back and the windows and the two dots above them come forward. Then cross your eyes gently until the two dots above become three, and depth appears in the middle. Press any key and your writing returns at once; the text always stays flat. The backdrop stops while Sagitta is in the background, is nearly still if Windows' “Animation effects” is off, and fades in Reader's Eye.
+- **Break: Depth Card** (in the menu): an autostereogram (single-image stereogram) out of which Sagitta's arrow rises; choose parallel or cross-eyed viewing, and “New pattern” makes another one. Meant for a one- or two-minute eye break; staring long tires the eyes, and not everyone can see it.
+- **Size:** **Ctrl +** enlarges, **Ctrl -** shrinks, **Ctrl 0** returns to the default.
+- **Key sound** (Settings → Sounds): real mechanical keyboard recordings; different packs, four volumes (Whisper, Low, Medium, High) or Off. Picking a pack plays a short sample.
+
+## Export and print
+
+- **Ctrl+Shift+E · Export:** saves the open piece as plain text (.txt), Markdown (.md) or PDF. “Remove notes and ⟦?⟧ marks” is on by default. The piece itself stays as it is in the Yazilar folder; this is only a copy.
+- **PDF:** the Windows print dialog opens; choose **Save as PDF** (or **Microsoft Print to PDF**) as the printer.
+- **Ctrl+P · Print:** white paper, dark ink; the bismillah and the temmet stay centred.
+
 ## Packs
 
 Packs are groups of items that depend on personal preference; none of them is required. They're offered during setup with nothing pre-selected; later you turn them on and off in Settings → Features.
@@ -98,9 +146,11 @@ Packs are groups of items that depend on personal preference; none of them is re
 
 ## Features
 
-In Settings → Features every extra feature can be turned off one by one: Hands-off list, quick notes, Smart round, inspiration cache. Reader's Eye, music, backdrops and rituals will come to Windows in later versions.
+In Settings → Features every extra feature can be turned on and off one by one: Hands-off list, quick notes, Smart round, inspiration cache, the reading tools and the rituals. Music is turned on with fn M, the backdrop in Settings → Appearance.
 
-**Full screen (fn T or F11):** Sagitta goes full screen and the sidebar steps aside. If you want Windows' “Do not disturb”, you can turn it on yourself from the notification area.
+The Mac version's on-device Apple model isn't available on Windows; correction and inspiration work only with Claude Code.
+
+**Full screen (fn T or F11):** Sagitta goes full screen and the sidebar steps aside. Windows 11 silences notifications on its own for full-screen apps (Settings → System → Notifications → “Turn on do not disturb automatically”, on by default). You can also turn on “Do not disturb” yourself from the notification area.
 
 ## Keyboard shortcuts
 
@@ -112,6 +162,13 @@ In Settings → Features every extra feature can be turned off one by one: Hands
 - **fn T** or **F11** · full screen
 - **Esc** · close the card
 
+**Reading and music**
+
+- **fn O** · skeleton
+- **fn R** · Reader's Eye
+- **fn B** · read aloud (**Space** pauses)
+- **fn M** · music
+
 **Forward mode and notes**
 
 - **fn D** · Forward mode / free mode
@@ -121,6 +178,7 @@ In Settings → Features every extra feature can be turned off one by one: Hands
 **Window**
 
 - **Ctrl+N** new piece · **Ctrl+,** settings · **Ctrl+\\** sidebar · **Ctrl+F** find · **F1** this guide · **Ctrl+/** shortcut card
+- **Ctrl+Shift+E** export · **Ctrl+P** print
 
 ## Privacy
 

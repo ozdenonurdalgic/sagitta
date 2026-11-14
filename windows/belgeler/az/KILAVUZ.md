@@ -90,6 +90,54 @@ Geri qayıdıb düzəltmək əvəzinə qeyd qoyursan:
 
 **Toxunma lüğəti:** fn Z ilə geri qaytardığın düzəlişlər (“gun → gün” kimi) lüğətə yazılır və bir daha tətbiq olunmur. Parametrlər → Yazı və Claude bölməsində siyahılanır.
 
+## Oxucu Gözü və nəzərdən keçirmə
+
+- **fn O · Skelet:** hər abzasın ilk cümləsi və uzunluğunu göstərən nazik zolaq; yazının tərs planı. Bir sətrə klikləyəndə ora yumşaqca sürüşür və o cümlə bir anlıq işıqlanır. fn O və ya Esc bağlayır.
+- **fn R · Oxucu Gözü:** mətn yalnız oxunan olur və əks şriftlə (serifli şrift serifsizə, serifsiz seriflisə çevrilir), bir az dar sütunda göstərilir. Bir yerə klikləyib **⌫** ilə qeyd qoya bilərsən; yenə ⌫ bağlayır. Qeydlər fn S-də işlənir. Oxucu Gözü-nə girəndə İrəli rejim gözləməyə alınır, çıxanda axına qayıdırsan.
+- **Redaktorun sualı:** Oxucu Gözü-ndə **fn I** ilham əvəzinə sakit bir redaktorun üç sətrini gətirir: yazının əslində başladığı cümlə, marağın düşdüyü yer və “Bu yazının bir cümləlik iddiası nədir?”. Yalnız sənin cümlələrini xatırladır, yeni cümlə təklif etmir.
+- **Əks-səda xəritəsi:** Oxucu Gözü-ndə bir-birinə yaxın yerlərdə təkrarlanan söz köklərinin altında solğun lavanda xətt görünür.
+- **fn B · Səsli oxu:** yazını bu kompüterdəki Windows səsi ilə oxuyur; oxunan cümlə yüngülcə işıqlanıb sönür. Yalnız cihazdakı səslər işlədilir, mətn heç yerə getmir. Kursorun olduğu abzasdan başlayır (İrəli rejimdə və ya sondasansa, əvvəldən). **Boşluq** fasilə verir, fn B və ya Esc dayandırır. Yazı dilində səs yoxdursa: Windows Parametrləri → Vaxt və dil → Danışıq → Səs əlavə et.
+- **Kəsiklər dəftəri:** sərbəst rejimdə sildiyin və ya dəyişdirdiyin 80 simvoldan uzun parçalar səssizcə saxlanır. Menyu → Kəsiklər dəftəri-ndə birinə klikləyəndə mübadilə buferinə köçürülür.
+
+Oxu alətlərindən Oxucu Gözü açıq gəlir; skelet, səsli oxu, əks-səda xəritəsi və kəsiklər dəftəri Parametrlər → Xüsusiyyətlər bölməsindən açılır.
+
+## Musiqi
+
+- **fn M · Musiqi:** yazarkən arxada astaca çalan, kompüterində yaradılan musiqi. Susmaya görə bağlıdır; fn M açır, yenə fn M bağlayır. Heç nə yüklənmir, internet lazım deyil.
+- **Tidal kodu ilə yazılır:** musiqi canlı kodlaşdırmada işlədilən TidalCycles dilində yazılmış bir neçə sətirdən ibarətdir (`d2 $ every 4 rev $ n "<[0 ~ 2 4] [4 ~ 2 0]>" # s "piyano"`). Sagitta hər 8 və ya 16 taktdan bir, canlı kodlaşdıran biri kimi proqramı yenidən yazır: yeni motiv, başqa akkord ardıcıllığı, başqa çevrilmələr, arabir tonallıq dəyişməsi. Eyni əhval tanınır, amma eyni musiqi iki dəfə çalmır; hər açılışda toxum da yenilənir.
+- **Avtomatik:** yazma sürətin hansı sətirlərin çalacağını müəyyən edir. Yavaş yazanda yalnız pad və seyrək melodiya, sürətləndikcə arpecio, bas və yüngül ritm qoşulur. Son dəqiqədə yazdıqlarının hissi də əhvalı seçir: sakit, kədərli, ümidli, coşqun və ya dərin. Dəyişiklik yalnız takt əvvəlində və eyni hiss iki dəfə ardıcıl duyulanda olur.
+- **Çalınan kodu göstər** (menyuda): o an çalan Tidal proqramını canlı göstərir; susan sətirlər işarələnir.
+- **Öz kodumu çal** (Parametrlər → Səslər → Musiqi): musiqini özün yaz. Kod faylını aç… ilə `.yazi\muzik.tidal` Notepad-da açılır (ilk dəfə çalan proqramla dolu gəlir); yadda saxlayanda növbəti taktda çalır. `n` akkord kökündən qamma pilləsidir (qamma və akkordlar əhvaldan gəlir), `"k7"` akkorddur; səslər: piyano, epiyano, pad, kalimba, bas, cin, bd, br, hh. Sətrin sonuna `-- enerji 0.5` yazsan, sətir yalnız o yazma sürətində çalır.
+- **Parametrlər → Səslər → Musiqi:** əhvalı əl ilə sabitləyə, səs səviyyəsini (Pıçıltı, Alçaq, Orta, Yüksək) seçə, yağış fonunu bağlaya bilərsən. “Hissi Claude seçsin” açıqdırsa, bir neçə dəqiqədən bir son dəqiqənin mətni Claude haiku-ya gedir; bağlı olanda (susmaya görə) hiss yalnız kompüterindəki bir lüğətlə duyulur.
+- Mac versiyasındakı “yerli model melodiya təklif etsin” (Apple-ın cihazdakı modeli) Windows-da yoxdur; musiqi generatorla çalır.
+
+## Rituallar
+
+Hamısı istəyə bağlıdır, heç biri token xərcləmir. Təmmət sətrindəki hicri tarix yalnız Dini paket açıq olanda yazılır; bağlı olanda sətir “Son · …” ilə başlayır. Susmaya görə bağlı gəlirlər; Parametrlər → Xüsusiyyətlər bölməsindən bir-bir açılır.
+
+- **Astana:** açılışda mətn görünmür; bismillah (Dini paket açıqdırsa və yazı onunla başlayırsa) yavaş-yavaş görünür, altında son günlərdə qoyduğun “sabah” sətri və ya yarımçıq qalan son cümlə. İlk düymədə, klikdə və ya bir neçə saniyədən sonra çəkilir; basdığın düymə itmir.
+- **Sabah sətri:** çıxanda, həmin seansda yazmısansa, “Sabah haradan davam edəcəksən?” deyə soruşur. Enter yadda saxlayır (boş Enter keçir), Esc keçir; heç nəyə toxunmasan, öz-özünə keçir.
+- **Təmmət:** Menyu → Yazını Bitir (Təmmət) yazının sonuna solğun, ortada duran bir son sətir qoyur: “Təmmət · 12 noyabr 2026 · 2 Cəmadiyəlaxır 1448 · 1.234 söz”. Claude bu sətrə toxunmur; yan paneldə yazının yanında kiçik bir işarə görünür.
+- **Sətir sonu zəngi və karetka:** İrəli rejimdə sətrin sonuna yaxınlaşanda kiçik bir zəng, Enter-də karetka səsi. Düymə səsinin səviyyəsinə uyur; düymə səsi bağlıdırsa susur.
+- **Yarpaq:** İrəli rejimdə hər 250 sözdən bir kağız sürüşür, köhnə yazı yüngülcə sönür, küncdə “3-cü yarpaq” görünür.
+- **Vaxt işığı:** kağızın rəngi gün boyu çox yüngülcə dəyişir: dan yerində lavanda, səhərdə şaftalı, ikindidə saman, axşamda qızılgül, gecədə bənövşəyi. Tünd mövzuda yoxdur.
+- **Mürəkkəb izi:** yan panelin altında son üç həftənin akvarel ləkələri; yazdığın gün tündləşir. Rəqəm və seriya yoxdur; bugünkü ləkə yazarkən yavaş-yavaş nəfəs alır.
+
+## Görünüş və səslər
+
+- **Mövzu:** Parametrlər → Görünüş. Solğun pastel mövzular və tünd mövzular; Avtomatik Windows-un açıq/tünd parametrinə uyur. Keçidlər yumşaq solma ilə olur.
+- **Şrift:** Parametrlər → Görünüş. Sagitta-nın öz şriftləri (Literata, Lora…) və Windows şriftləri.
+- **Fon:** Parametrlər → Görünüş → Fon (və ya menyuda Fon parametrləri…). Mətnin arxasında çox yavaş axan, istəyə bağlı canlı fon (bulud, qar, gecə səması…); hər birinin kiçik önizləməsi var, sıxlığını və sürətini tənzimləyə bilərsən. **Dərinlik** fonu yan-yana iki pəncərədə süzülən işıqlardır. Yazarkən solğun durur; yarım dəqiqə toxunmayanda mətn yavaşca geri çəkilir, pəncərələr və üstlərindəki iki nöqtə önə çıxır. Onda gözlərini bir az çəpləşdirib yuxarıdakı iki nöqtəni üçə endirəndə ortada dərinlik görünür. İstənilən düyməyə basanda yazı dərhal geri gəlir; mətn həmişə düz qalır. Sagitta arxa planda olanda fon dayanır; Windows-da “Animasiya effektləri” bağlıdırsa, demək olar hərəkətsizdir, Oxucu Gözü-ndə solur.
+- **Fasilə: Dərinlik kartı** (menyuda): içindən Sagitta-nın oxu qalxan avtostereoqram (tək şəkilli stereoqram); paralel və ya çəp baxışa görə seçilir, “Yeni naxış” başqa naxış yaradır. Bir-iki dəqiqəlik göz fasiləsi üçündür; uzun baxmaq gözü yorur, hamı da görə bilməyə bilər.
+- **Ölçü:** **Ctrl +** böyüdür, **Ctrl -** kiçildir, **Ctrl 0** susmaya görə ölçüyə qaytarır.
+- **Düymə səsi** (Parametrlər → Səslər): əsl mexaniki klaviatura yazıları; müxtəlif paketlər, dörd səs səviyyəsi (Pıçıltı, Alçaq, Orta, Yüksək) və ya Bağlı. Paketi seçəndə qısa nümunə çalır.
+
+## İxrac və çap
+
+- **Ctrl+Shift+E · İxrac et:** açıq yazını düz mətn (.txt), Markdown (.md) və ya PDF kimi verir. “Qeydləri və ⟦?⟧ işarələrini çıxar” susmaya görə açıqdır. Yazının özü Yazilar qovluğunda olduğu kimi qalır; bu yalnız surətdir.
+- **PDF:** Windows-un çap pəncərəsi açılır; printer kimi **PDF kimi yadda saxla** (və ya **Microsoft Print to PDF**) seç.
+- **Ctrl+P · Çap et:** ağ kağız, tünd mürəkkəb; bismillah və təmmət ortada qalır.
+
 ## Paketlər
 
 Paketlər şəxsi zövqə bağlı element qruplarıdır; heç biri məcburi deyil. Quraşdırmada soruşulur, heç biri əvvəlcədən seçilmiş gəlmir; sonra Parametrlər → Xüsusiyyətlər bölməsində açıb-bağlayırsan.
@@ -98,9 +146,11 @@ Paketlər şəxsi zövqə bağlı element qruplarıdır; heç biri məcburi deyi
 
 ## Xüsusiyyətlər
 
-Parametrlər → Xüsusiyyətlər bölməsində hər əlavə xüsusiyyət bir-bir bağlana bilər: toxunma lüğəti, sürətli qeydlər, ağıllı tur, ilham keşi. Oxucu Gözü, musiqi, fonlar və rituallar Windows-a sonrakı versiyalarda gələcək.
+Parametrlər → Xüsusiyyətlər bölməsində hər əlavə xüsusiyyət bir-bir açılıb bağlana bilər: toxunma lüğəti, sürətli qeydlər, ağıllı tur, ilham keşi, oxu alətləri və rituallar. Musiqi fn M ilə, fon Parametrlər → Görünüş bölməsindən açılır.
 
-**Tam ekran (fn T və ya F11):** Sagitta tam ekrana keçir, yan panel çəkilir. Windows-un “Narahat etməyin” rejimini istəsən, bildiriş sahəsindən özün aça bilərsən.
+Mac versiyasındakı cihazdakı Apple modeli Windows-da yoxdur; düzəliş və ilham yalnız Claude Code ilə işləyir.
+
+**Tam ekran (fn T və ya F11):** Sagitta tam ekrana keçir, yan panel çəkilir. Windows 11 tam ekran tətbiqlərdə bildirişləri özü susdurur (Parametrlər → Sistem → Bildirişlər → “Narahat etməyin rejimini avtomatik aç”, susmaya görə açıqdır). İstəsən “Narahat etməyin” rejimini bildiriş sahəsindən özün də aça bilərsən.
 
 ## Klaviatura qısayolları
 
@@ -112,6 +162,13 @@ Parametrlər → Xüsusiyyətlər bölməsində hər əlavə xüsusiyyət bir-bi
 - **fn T** və ya **F11** · tam ekran
 - **Esc** · kartı bağla
 
+**Oxu və musiqi**
+
+- **fn O** · skelet
+- **fn R** · Oxucu Gözü
+- **fn B** · səsli oxu (**Boşluq** fasilə verir)
+- **fn M** · musiqi
+
 **İrəli rejim və qeydlər**
 
 - **fn D** · İrəli rejim / sərbəst rejim
@@ -121,6 +178,7 @@ Parametrlər → Xüsusiyyətlər bölməsində hər əlavə xüsusiyyət bir-bi
 **Pəncərə**
 
 - **Ctrl+N** yeni yazı · **Ctrl+,** parametrlər · **Ctrl+\\** yan panel · **Ctrl+F** axtar · **F1** bu bələdçi · **Ctrl+/** qısayol kartı
+- **Ctrl+Shift+E** ixrac · **Ctrl+P** çap
 
 ## Məxfilik
 

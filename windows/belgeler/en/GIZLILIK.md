@@ -16,6 +16,8 @@ Sagitta runs the Claude Code you installed on this computer (`claude -p`) withou
 - **Correction** (every five minutes once enough new text has built up, on fn S, when switching pieces and on quit): only the part **newly written or changed** since the last check (at most 12,000 characters at a time) and at most 400 characters of context just before it, to make sense of it. Your general rules are added to the instruction.
 - **Notes** (⟦ … ⟧, with ⌫ in Forward mode): the notes and at most 6,000 characters before them. ⟦x⟧ ⟦xx⟧ ⟦p⟧ ⟦?⟧ are never sent; they're handled locally.
 - **Inspiration** (only when you press fn I): at most 3,000 characters before the cursor and 500 after it.
+- **The editor's question** (only when you press fn I in Reader's Eye): the whole piece, at most 16,000 characters, with notes removed.
+- **Music feeling** (only if “Let Claude pick the feeling” is on in Settings → Sounds → Music; off by default): while music plays, at most once every three minutes, the text you typed in the last minute (to Claude haiku).
 - **Connection test** (if you ask for it in setup or settings): a three-word sentence.
 
 Never sent: the bismillah line, “come back here” marks, your other pieces, file names, settings other than your rules, your git history.

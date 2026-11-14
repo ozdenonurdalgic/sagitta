@@ -5,6 +5,7 @@ import { Claude } from "../claude.ts";
 import { type Dil, dilAdi, DilAyar, diller, kisayolOnEki, L } from "../dil.ts";
 import { paketAciklamasi, paketAcik, paketAyarla, paketBasligi, paketler } from "../ozellikler.ts";
 import { acikPaletler, gorunenAd, koyuPaletler, otomatik, Tema, temayiUygula, Yazi, yaziTipleri } from "../tema.ts";
+import { duzeyAdi, duzeyler, KAPALI, paketler as tusPaketleri, TusSesi } from "../ses.ts";
 import { yerel } from "../yerel.ts";
 import { baglantiyiDene } from "./ayarlar.ts";
 import { belgeOku } from "./belge.ts";
@@ -225,11 +226,34 @@ export function kurulumuAc(b: KurulumBaglanti, baslangic: Adim = "hosgeldin") {
           L(" bir gün; kalem kâğıda yavaşça dokunuyor. "),
           el("span", "not-ornek", L("⟦yavaşça yerine usulca⟧")),
         );
+        const ses = el("select", "secim");
+        for (const [id, ad] of [[KAPALI, L("Kapalı — sessiz yazış")], ...tusPaketleri().map((p) => [p.id, p.title])]) {
+          const o = el("option", "", ad);
+          o.value = id;
+          o.selected = id === TusSesi.packID;
+          ses.append(o);
+        }
+        ses.addEventListener("change", () => {
+          TusSesi.packID = ses.value;
+          void TusSesi.preview();
+        });
+        const duzey = el("select", "secim");
+        for (const [ad] of duzeyler) {
+          const o = el("option", "", duzeyAdi(ad));
+          o.value = ad;
+          o.selected = ad === TusSesi.volumeName;
+          duzey.append(o);
+        }
+        duzey.addEventListener("change", () => {
+          TusSesi.volumeName = duzey.value;
+          void TusSesi.preview();
+        });
         return [
           baslik(L("Görünüm")),
           soluk(L("Seçtiğin her şey hemen uygulanır; sonra Ayarlar'dan değiştirebilirsin.")),
           izgara,
           el("div", "kurulum-sira", [el("span", "etiket", L("Yazı tipi")), yazi]),
+          el("div", "kurulum-sira", [el("span", "etiket", L("Tuş sesi")), ses, duzey]),
           ornek,
         ];
       }

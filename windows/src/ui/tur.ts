@@ -6,7 +6,8 @@ import { Depo } from "../depo.ts";
 import { type Denetci, Oturum } from "../denetci.ts";
 import { DilAyar, L } from "../dil.ts";
 import * as Notes from "../notes.ts";
-import { paketAcik } from "../ozellikler.ts";
+import { acik, paketAcik } from "../ozellikler.ts";
+import { Okuma } from "../okur.ts";
 import { bismillah } from "../tema.ts";
 import { Touch, type TouchPair } from "../touch.ts";
 import { birlestir, yerel } from "../yerel.ts";
@@ -286,9 +287,38 @@ export class TanitimTuru {
       tamam: () => (claudeYok() ? L("Claude Code bağlı değil; ilham şimdilik gelmez.") : L("kartı okuyunca Esc ile kapatabilirsin.")),
       bekle: 4.5,
     });
+    if (acik("iskelet"))
+      a.push({
+        baslik: L("fn O · iskelet"),
+        metin: L("fn O yazının iskeletini gösterir: her paragrafın ilk cümlesi ve uzunluğu. Bir satıra tıklarsan oraya yumuşakça kayar. fn O ya da Esc kapatır."),
+        ipucu: () => (acik("iskelet") ? L("fn O bekleniyor…") : L("İskelet Özellikler'de kapalı; Atla ile geç")),
+        kosul: () => this.ed.okuma.listKind === "outline",
+        tamam: () => L("yazının kemikleri. Kapatmak için Esc."),
+        bekle: 3.0,
+      });
+    a.push({
+      baslik: L("fn R · Okur Gözü"),
+      metin: L("fn R metni salt okunur yapar ve başka bir yazı tipiyle gösterir: yazdığını okur gibi okursun. Bir yere tıklayıp ⌫ ile not bırakabilirsin; burada fn I, editörün sorusunu getirir. Çıkmak için yine fn R."),
+      ipucu: () => (acik("okurGozu") ? L("fn R bekleniyor…") : L("Okur Gözü Özellikler'de kapalı; Atla ile geç")),
+      kosul: () => this.ed.okuma.reader,
+      tamam: () => L("okur gözündesin. fn R ile dönersin."),
+      bekle: 3.0,
+    });
+    if (acik("sesliOkuma"))
+      a.push({
+        baslik: L("fn B · sesli okuma"),
+        metin: L("fn B yazını yazı dilindeki bir sesle okur; okunan cümle hafifçe belirir. Boşluk duraklatır, fn B ya da Esc durdurur."),
+        ipucu: () => {
+          if (!acik("sesliOkuma")) return L("Sesli okuma Özellikler'de kapalı; Atla ile geç");
+          return Okuma.yaziSesi() === null ? L("Yazı dilinde ses yüklü değil; Atla ile geç") : L("fn B bekleniyor…");
+        },
+        kosul: () => this.ed.okuma.speaking,
+        tamam: () => L("dinle. Durdurmak için fn B."),
+        bekle: 3.5,
+      });
     a.push({
       baslik: L("⌘, · Ayarlar"),
-      metin: L("Tema, yazı tipi ve bütün özellikler Ayarlar'da. Ctrl ile virgüle bas ya da düğmeyi kullan."),
+      metin: L("Tema, yazı tipi, tuş sesi ve bütün özellikler Ayarlar'da. Ctrl ile virgüle bas ya da düğmeyi kullan."),
       ipucu: () => L("⌘, bekleniyor…"),
       kosul: () => this.basildi("ayarlar") !== null,
       tamam: () => L("her şey burada; istediğin zaman."),

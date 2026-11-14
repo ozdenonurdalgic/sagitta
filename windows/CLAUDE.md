@@ -46,17 +46,25 @@ Rust side: `cd src-tauri && cargo test` (the real Claude test is `#[ignore]`d: `
 | `src/klavye.ts`              | `main.swift` menus                    | shortcuts (Alt+letter instead of fn)                   |
 | `src/tema.ts`, `ayarlar.ts`, `ozellikler.ts`, `dil.ts` | `Theme`, `Settings`, `Features`, `Paketler`, `Dil`.swift | palettes, fonts, settings keys, translations |
 | `src/ui/*`                   | `Pastel`, `Settings`, `Onboarding`, `Tutorial`, `Help`, `About` | windows, wizard, tour, docs |
+| `src/okuma.ts`, `src/okur.ts` | `ReadingLogic.swift`, `Reading*.swift` | skeleton, Reader's Eye, editor's question, echo map, read aloud (Windows voices), cuttings |
+| `src/rituel.ts`, `takvim.ts` | `Ritual.swift`, `Takvim.swift`, `Murekkep.swift` | threshold, tomorrow line, temmet (Hijri date), leaf, hour light, ink trace |
+| `src/ses.ts`                 | `KeySound.swift`, `Zil.swift`         | key sounds (Web Audio), line-end bell and carriage     |
+| `src/zemin-cizim.ts`, `zemin.ts` | `Zemin*.swift`, `Otostereogram.swift`, `MolaKarti.swift` | backdrops (canvas), Depth gaze moment, Break: Depth card |
+| `src/muzik/*`                | `Muzik*.swift`                        | Tidal interpreter, generator, mood, synth (Web Audio), own-code file |
+| `src/ui/disaaktar.ts`        | `Export.swift`                        | export .txt/.md/PDF (print dialog), print              |
 | `belgeler/`                  | `../Resources/Docs`                   | Windows-specific guide/privacy/license (tr, en/, az/)  |
 
-Not yet ported (later rounds): Reader's Eye (Reading*), music (Muzik*), backdrops (Zemin*, Otostereogram), rituals
-(Ritual, Takvim, Murekkep, MolaKarti, Zil), key sounds, Focus/Do Not Disturb, Export.
+Not ported on purpose: the on-device Apple model (local corrections, melody suggestions) and the macOS Focus shortcut.
+Windows 11 silences notifications for full-screen apps by itself; the guide says so.
 
 ## Rules
 
 1. **Logic parity with the mac app.** The files with the Swift counterpart listed above must behave identically. Strings are
    indexed in UTF-16 code units in both (JS strings = NSString), so ports can be line-by-line. On a Mac,
-   `tests/esdeger/calistir.sh` compares Swift and TS on ~600 generated cases; it must report `0 fark`. On Windows you can't
-   run it; then be conservative in `diff.ts` / `notes.ts`, and say so in the commit.
+   `tests/esdeger/calistir.sh` compares Swift and TS on ~600 generated cases; it must report `0 fark`.
+   `tests/esdeger/muzik/calistir.sh` does the same for the music generator and Tidal interpreter (same seed → same
+   program and events). On Windows you can't run them; then be conservative in `diff.ts`, `notes.ts` and `muzik/`, and
+   say so in the commit.
 2. **Same data format as the mac app.** `~/Yazilar/*.txt` (UTF-8, LF), helper files in `~/Yazilar/.yazi/`. Settings keys are
    the mac UserDefaults keys (see `src/ayarlar.ts`). A folder must work on both machines.
 3. **Don't edit `../Resources` or `../Sources`** from here (they belong to the mac app). Windows-only translations go to

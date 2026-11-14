@@ -90,6 +90,54 @@ Geri dönüp düzeltmek yerine not bırakırsın:
 
 **Dokunma sözlüğü:** fn Z ile geri aldığın düzeltmeler (“gun → gün” gibi) sözlüğe yazılır ve bir daha uygulanmaz. Ayarlar → Yazım & Claude'da listelenir.
 
+## Okur Gözü ve gözden geçirme
+
+- **fn O · İskelet:** her paragrafın ilk cümlesi ve uzunluğunu gösteren ince bir çubuk; yazının ters taslağı. Bir satıra tıklayınca oraya yumuşakça kayılır ve o cümle bir an belirir. fn O ya da Esc kapatır.
+- **fn R · Okur Gözü:** metin salt okunur olur ve karşıt bir yazı tipiyle (tırnaklıya tırnaksız, tırnaksıza tırnaklı), biraz daha dar bir sütunda gösterilir. Bir yere tıklayıp **⌫** ile not bırakabilirsin; yine ⌫ kapatır. Notlar fn S'de işlenir. Okur Gözü'ne girerken İleri mod beklemeye alınır, çıkınca akışa dönülür.
+- **Editörün sorusu:** Okur Gözü'nde **fn I**, ilham yerine sakin bir editörün üç satırını getirir: yazının gerçekte başladığı cümle, ilginin düştüğü yer ve “Bu yazının tek cümlelik iddiası ne?”. Yalnızca senin cümlelerini anar, yeni cümle önermez.
+- **Yankı haritası:** Okur Gözü'nde birbirine yakın yerlerde tekrar eden kelime köklerinin altı soluk lavanta bir çizgiyle belirir.
+- **fn B · Sesli okuma:** yazını Windows'un bu bilgisayardaki sesiyle okur; okunan cümle hafifçe belirip söner. Yalnızca cihazdaki sesler kullanılır, metin hiçbir yere gitmez. İmlecin paragrafından başlar (İleri modda ya da sondaysan baştan). **Boşluk** duraklatır, fn B ya da Esc durdurur. Yazı dilinde ses yoksa: Windows Ayarlar → Saat ve dil → Konuşma → Ses ekle.
+- **Kesikler defteri:** serbest modda 80 karakterden uzun sildiğin ya da değiştirdiğin parçalar sessizce saklanır. Menü → Kesikler Defteri'nde birine tıklayınca panoya kopyalanır.
+
+Okuma araçlarından Okur Gözü açık gelir; iskelet, sesli okuma, yankı haritası ve kesikler defteri Ayarlar → Özellikler'den açılır.
+
+## Müzik
+
+- **fn M · Müzik:** yazarken arkada usulca çalan, bilgisayarında üretilen bir müzik. Varsayılan olarak kapalıdır; fn M açar, yine fn M kapatır. Hiçbir şey indirilmez, internet gerekmez.
+- **Tidal koduyla yazılır:** müzik, canlı kodlamada kullanılan TidalCycles diliyle yazılmış birkaç satırdan oluşur (`d2 $ every 4 rev $ n "<[0 ~ 2 4] [4 ~ 2 0]>" # s "piyano"`). Sagitta her 8 ya da 16 ölçüde bir, canlı kodlayan biri gibi programı yeniden yazar: yeni bir motif, başka bir akor dizisi, başka dönüşümler, ara sıra ton kayması. Aynı ruh hâli tanınır kalır ama aynı müzik iki kez çalmaz; her açılışta tohum da yenilenir.
+- **Otomatik:** yazma hızın hangi satırların çalacağını belirler. Yavaş yazarken yalnızca pad ve seyrek bir ezgi, hızlandıkça arpej, bas ve hafif ritim girer. Son dakikada yazdıklarının duygusu da ruh hâlini seçer: sakin, hüzünlü, umutlu, coşkulu ya da derin. Değişiklik ancak ölçü başında ve iki kez üst üste aynı duygu sezilince olur.
+- **Çalan Kodu Göster** (menüde): o an çalan Tidal programını canlı gösterir; susan satırlar işaretlidir.
+- **Kendi Kodumu Çal** (Ayarlar → Sesler → Müzik): müziği kendin yaz. Kod Dosyasını Aç… ile `.yazi\muzik.tidal` Not Defteri'nde açılır (ilk seferde çalan programla dolu gelir); kaydettiğinde bir sonraki ölçüde çalar. `n` akor kökünden gam derecesidir (gam ve akorlar ruh hâlinden gelir), `"k7"` akor; sesler: piyano, epiyano, pad, kalimba, bas, cin, bd, br, hh. Satır sonuna `-- enerji 0.5` yazarsan satır yalnızca o yazma hızında çalar.
+- **Ayarlar → Sesler → Müzik:** ruh hâlini elle sabitleyebilir, ses düzeyini (Fısıltı, Kısık, Orta, Yüksek) seçebilir, yağmur dokusunu kapatabilirsin. “Duyguyu Claude seçsin” açıksa birkaç dakikada bir son dakikanın metni Claude haiku'ya gider; kapalıyken (varsayılan) duygu yalnızca bilgisayarındaki bir sözlükle sezilir.
+- Mac sürümündeki “yerel model ezgi önersin” (Apple'ın cihaz içi modeli) Windows'ta yoktur; müzik üreticiyle çalar.
+
+## Ritüeller
+
+Hepsi isteğe bağlıdır, hiçbiri token harcamaz. Temmet satırındaki hicri tarih yalnızca Dinî paket açıkken yazılır; kapalıyken satır “Son · …” diye başlar. Varsayılan olarak kapalı gelirler; Ayarlar → Özellikler'den tek tek açılır.
+
+- **Eşik:** açılışta metin görünmez; bismillah (Dinî paket açıksa ve yazı onunla başlıyorsa) yavaşça belirir, altında son günlerde bıraktığın “yarın” satırı ya da yarım kalan son cümle. İlk tuşta, tıkta ya da birkaç saniye sonra çekilir; tuşun yutulmaz.
+- **Yarın satırı:** çıkarken, o oturumda yazdıysan, “Yarın nereden devam edeceksin?” diye sorar. Enter kaydeder (boş Enter geçer), Esc geçer; dokunmazsan kendiliğinden geçer.
+- **Temmet:** Menü → Yazıyı Bitir (Temmet), yazının sonuna soluk, ortalı bir bitiş satırı koyar: “Temmet · 12 Kasım 2026 · 2 Cemaziyelahir 1448 · 1.234 kelime”. Claude bu satıra dokunmaz; kenar çubuğunda yazının yanında küçük bir işaret belirir.
+- **Satır sonu zili ve şaryo:** İleri modda satır sonuna yaklaşınca küçük bir zil, Enter'da şaryo sesi. Tuş sesinin düzeyine uyar; tuş sesi kapalıysa susar.
+- **Yaprak:** İleri modda her 250 kelimede bir kâğıt kayar, eski yazı hafifçe söner, köşede “3. yaprak” belirir.
+- **Vakit ışığı:** kâğıdın rengi gün boyu çok hafifçe kayar: seherde lavanta, kuşlukta şeftali, ikindide saman, akşamda gül, gecede menekşe. Koyu temada yoktur.
+- **Mürekkep izi:** kenar çubuğunun altında son üç haftanın suluboya lekeleri; yazdığın gün koyulaşır. Sayı ve seri yoktur; bugünkü leke yazarken yavaşça nefes alır.
+
+## Görünüm ve sesler
+
+- **Tema:** Ayarlar → Görünüm. Soluk pastel temalar ve koyu temalar; Otomatik, Windows'un açık/koyu ayarına uyar. Geçişler yumuşak bir solmayla olur.
+- **Yazı tipi:** Ayarlar → Görünüm. Sagitta'nın kendi yazı tipleri (Literata, Lora…) ve Windows'un yazı tipleri.
+- **Zemin:** Ayarlar → Görünüm → Zemin (ya da menüde Zemin Ayarları…). Metnin arkasında çok yavaş akan, isteğe bağlı bir canlı zemin (bulut, kar, gece göğü…); her birinin küçük bir önizlemesi var, yoğunluğunu ve hızını ayarlayabilirsin. **Derinlik** zemini yan yana iki pencerede süzülen ışıklardır. Yazarken soluk durur; yarım dakika dokunmayınca yazı yavaşça çekilir, pencereler ve üstlerindeki iki nokta belirginleşir. O zaman gözlerini hafifçe şaşılaştırıp üstteki iki noktayı üçe indirince ortada derinlik belirir. Bir tuşa basınca yazı hemen geri gelir; metin hep düz kalır. Zemin, Sagitta arka plandayken durur; Windows'ta “Animasyon efektleri” kapalıysa neredeyse durağandır, Okur Gözü'nde solar.
+- **Mola: Derinlik Kartı** (menüde): içinden Sagitta'nın okunun yükseldiği bir otostereogram (tek resimli stereogram); paralel ya da şaşı bakışa göre seçilir, “Yeni desen” başka bir desen üretir. Bir iki dakikalık göz molası içindir; uzun bakmak gözü yorar, herkes de göremeyebilir.
+- **Boyut:** **Ctrl +** büyütür, **Ctrl -** küçültür, **Ctrl 0** varsayılana döner.
+- **Tuş sesi** (Ayarlar → Sesler): gerçek mekanik klavye kayıtları; farklı paketler, dört ses düzeyi (Fısıltı, Kısık, Orta, Yüksek) ya da Kapalı. Paketi seçince kısa bir örnek çalar.
+
+## Dışa aktarma ve yazdırma
+
+- **Ctrl+Shift+E · Dışa Aktar:** açık yazıyı düz metin (.txt), Markdown (.md) ya da PDF olarak verir. “Notları ve ⟦?⟧ işaretlerini çıkar” varsayılan olarak açıktır. Yazının kendisi Yazilar klasöründe olduğu gibi kalır; bu yalnızca bir kopyadır.
+- **PDF:** Windows'un yazdırma penceresi açılır; yazıcı olarak **PDF olarak kaydet** (ya da **Microsoft Print to PDF**) seç.
+- **Ctrl+P · Yazdır:** beyaz kâğıt, koyu mürekkep; bismillah ve temmet ortada kalır.
+
 ## Paketler
 
 Paketler kişisel tercihe bağlı öğe gruplarıdır; hiçbiri zorunlu değil. Kurulumda sorulur, hiçbiri önceden işaretli gelmez; sonra Ayarlar → Özellikler'den açıp kapatırsın.
@@ -98,9 +146,11 @@ Paketler kişisel tercihe bağlı öğe gruplarıdır; hiçbiri zorunlu değil. 
 
 ## Özellikler
 
-Ayarlar → Özellikler'de her ek özellik tek tek kapatılabilir: dokunma sözlüğü, hızlı notlar, akıllı tur, ilham önbelleği. Okur Gözü, müzik, zeminler ve ritüeller Windows'a sonraki sürümlerde gelecek.
+Ayarlar → Özellikler'de her ek özellik tek tek açılıp kapatılabilir: dokunma sözlüğü, hızlı notlar, akıllı tur, ilham önbelleği, okuma araçları ve ritüeller. Müzik fn M ile, zemin Ayarlar → Görünüm'den açılır.
 
-**Tam ekran (fn T ya da F11):** Sagitta tam ekrana geçer, kenar çubuğu çekilir. Windows'ta “Rahatsız etmeyin”i istersen bildirim simgesinden kendin açabilirsin.
+Mac sürümündeki cihaz içi Apple modeli Windows'ta yoktur; düzeltme ve ilham yalnızca Claude Code ile çalışır.
+
+**Tam ekran (fn T ya da F11):** Sagitta tam ekrana geçer, kenar çubuğu çekilir. Windows 11, tam ekran uygulamalarda bildirimleri kendiliğinden susturur (Ayarlar → Sistem → Bildirimler → “Rahatsız etmeyin'i otomatik aç” altında, varsayılan olarak açık). Ayrıca istersen bildirim simgesinden “Rahatsız etmeyin”i kendin açabilirsin.
 
 ## Klavye kısayolları
 
@@ -112,6 +162,13 @@ Ayarlar → Özellikler'de her ek özellik tek tek kapatılabilir: dokunma sözl
 - **fn T** ya da **F11** · tam ekran
 - **Esc** · kartı kapat
 
+**Okuma ve müzik**
+
+- **fn O** · iskelet
+- **fn R** · Okur Gözü
+- **fn B** · sesli oku (**Boşluk** duraklatır)
+- **fn M** · müzik
+
 **İleri mod ve notlar**
 
 - **fn D** · İleri mod / serbest mod
@@ -121,6 +178,7 @@ Ayarlar → Özellikler'de her ek özellik tek tek kapatılabilir: dokunma sözl
 **Pencere**
 
 - **Ctrl+N** yeni yazı · **Ctrl+,** ayarlar · **Ctrl+\\** kenar çubuğu · **Ctrl+F** bul · **F1** bu kılavuz · **Ctrl+/** kısayol kartı
+- **Ctrl+Shift+E** dışa aktar · **Ctrl+P** yazdır
 
 ## Gizlilik
 

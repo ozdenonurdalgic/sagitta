@@ -35,6 +35,8 @@ import {
 import { Touch, touchTitle } from "../touch.ts";
 import { pencere as sistem, yerel } from "../yerel.ts";
 import { el } from "./parcalar.ts";
+import { KAPALI_ZEMIN, ZeminAyar, zeminRengi } from "../zemin.ts";
+import { type Zemin, zeminBasligi, ZeminCizici, zeminler, zeminNotu } from "../zemin-cizim.ts";
 import { dugme, PastelPencere, sor } from "./pencere.ts";
 
 export type Sekme = "genel" | "gorunum" | "claude" | "sesler" | "ozellikler" | "kisayollar";
@@ -46,6 +48,9 @@ export interface AyarBaglanti {
 }
 
 let acikPencere: AyarlarPenceresi | null = null;
+/** Zemin önizlemeleri: hangi renk ve yoğunlukla çizildiler (değişmediyse yeniden çizilmez). */
+const onizlemeler = new Map<string, HTMLCanvasElement>();
+let onizlemeAnahtari = "";
 
 export function ayarlariAc(b: AyarBaglanti, sekme: Sekme = "genel") {
   if (acikPencere?.p.acik) {
@@ -290,6 +295,7 @@ class AyarlarPenceresi {
       el("div", "tema-izgara", acikPaletler().map(karo)),
       el("h4", "ayar-alt", L("Koyu")),
       el("div", "tema-izgara", koyuPaletler().map(karo)),
+      ...this.zeminBolumu(),
       bolum(L("Yazı tipi")),
       kutu(
         sira(yazi),
@@ -305,6 +311,95 @@ class AyarlarPenceresi {
         ),
         ornek,
         not(L("Ctrl + ve Ctrl - ile de büyütüp küçültebilirsin; Ctrl 0 varsayılana döner.")),
+      ),
+    ];
+  }
+
+  // MARK: Zemin
+
+  private zeminBolumu(): Node[] {
+    const secili = ZeminAyar.seciliID;
+    const renk = zeminRengi();
+    const k = ZeminAyar.yogunluk;
+    const anahtar = renk.anahtar + k;
+    if (onizlemeAnahtari !== anahtar) {
+      onizlemeAnahtari = anahtar;
+      onizlemeler.clear();
+    }
+    const bekleyen: [Zemin, HTMLCanvasElement][] = [];
+    const karo = (id: string, baslik: string, notu: string) => {
+      const d = el("button", "zemin-karo" + (secili === id ? " secili" : ""));
+      d.type = "button";
+      d.title = notu;
+      const c = el("canvas", "zemin-onizleme");
+      c.width = 188;
+      c.height = 118;
+      if (id !== KAPALI_ZEMIN) {
+        const hazir = onizlemeler.get(id);
+        if (hazir) c.getContext("2d")!.drawImage(hazir, 0, 0);
+        else bekleyen.push([id as Zemin, c]);
+      }
+      d.append(c, el("div", "zemin-ad", baslik));
+      d.addEventListener("click", () => {
+        if (ZeminAyar.seciliID === id) return;
+        ZeminAyar.secili = id === KAPALI_ZEMIN ? null : (id as Zemin);
+        this.yenile();
+      });
+      return d;
+    };
+    const izgara = el("div", "zemin-izgara", [karo(KAPALI_ZEMIN, L("Kapalı"), L("Düz kâğıt; hiçbir şey kıpırdamaz."))]);
+    for (const z of zeminler) izgara.append(karo(z, zeminBasligi(z), zeminNotu(z)));
+    // Önizlemeler birer birer çizilir (pencere açılırken takılmasın).
+    const sonraki = () => {
+      const is = bekleyen.shift();
+      if (!is) return;
+      const [z, c] = is;
+      if (!c.isConnected && !izgara.isConnected) return;
+      ZeminCizici.onizleme(z, renk, k, c);
+      const kopya = el("canvas");
+      kopya.width = c.width;
+      kopya.height = c.height;
+      kopya.getContext("2d")!.drawImage(c, 0, 0);
+      onizlemeler.set(z, kopya);
+      setTimeout(sonraki, 0);
+    };
+    setTimeout(sonraki, 30);
+    const z = ZeminAyar.secili;
+    const kaydirac = (deger: number, a: number, b: number, degisti: (v: number) => void, birakinca: () => void) => {
+      const i = el("input", "kaydirac");
+      i.type = "range";
+      i.min = String(a);
+      i.max = String(b);
+      i.step = "0.01";
+      i.value = String(deger);
+      i.disabled = !z;
+      i.addEventListener("input", () => degisti(Number(i.value)));
+      i.addEventListener("change", birakinca);
+      return i;
+    };
+    return [
+      bolum(L("Zemin")),
+      izgara,
+      not(z ? `${zeminBasligi(z)}: ${zeminNotu(z)}` : L("Zemin kapalı: düz kâğıt.")),
+      kutu(
+        sira(
+          el("span", "etiket", L("Yoğunluk")),
+          // Önizlemeler bırakınca yeniden çizilir.
+          kaydirac(k, 0.3, 1.6, (v) => (ZeminAyar.yogunluk = v), () => this.yenile()),
+          dugme(L("Varsayılan"), "sessiz", () => {
+            ZeminAyar.yogunluk = 1;
+            this.yenile();
+          }),
+        ),
+        sira(
+          el("span", "etiket", L("Hız")),
+          kaydirac(ZeminAyar.hiz, 0.3, 2.5, (v) => (ZeminAyar.hiz = v), () => {}),
+          dugme(L("Varsayılan"), "sessiz", () => {
+            ZeminAyar.hiz = 1;
+            this.yenile();
+          }),
+        ),
+        not(L("Zemin, pencere arka plandayken durur; “Hareketi azalt” açıksa neredeyse durağandır, Okur Gözü'nde solar.")),
       ),
     ];
   }

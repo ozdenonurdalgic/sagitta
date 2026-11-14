@@ -19,6 +19,7 @@ import { el } from "./ui/parcalar.ts";
 import { pencereAcik, ustPencereyiKapat } from "./ui/pencere.ts";
 import { TanitimTuru } from "./ui/tur.ts";
 import { pencere, yerel } from "./yerel.ts";
+import { molaKartiniAc } from "./zemin.ts";
 
 async function ac() {
   await yerel.hazirla();
@@ -37,7 +38,10 @@ async function ac() {
   ed.kur(kok);
   const tur = new TanitimTuru(ed);
 
-  const gorunumDegisti = () => void ed.kenariYenile();
+  const gorunumDegisti = () => {
+    void ed.kenariYenile();
+    ed.zemin.temaDegisti();
+  };
   const ayarBag = {
     kurulumuAc: () => kurulumuAc(kurulumBag),
     durum: (m: string) => ed.status.show(m),
@@ -144,6 +148,9 @@ async function ac() {
       ...(acik("sesliOkuma") ? [{ baslik: L("Sesli Oku"), ipucu: on + "B", tik: () => calistir("sesliOku") }] : []),
       ...(acik("kesikler") ? [{ baslik: L("Kesikler Defteri"), tik: () => calistir("kesikler") }] : []),
       ...(acik("temmet") ? [{ baslik: L("Yazıyı Bitir (Temmet)"), tik: () => void ed.rituel.finishPiece() }] : []),
+      { ayrac: true, baslik: "" },
+      { baslik: L("Zemin Ayarları…"), tik: () => ayarlar("gorunum") },
+      { baslik: L("Mola: Derinlik Kartı…"), tik: molaKartiniAc },
       { baslik: L("Tam ekran"), ipucu: "F11", tik: () => calistir("tamEkran") },
       { baslik: L("Kenar çubuğunu gizle ya da göster"), ipucu: "Ctrl+\\", tik: kenariAcKapa },
       { ayrac: true, baslik: "" },
@@ -189,6 +196,8 @@ async function ac() {
     if (!(e.target as HTMLElement | null)?.closest?.(".cm-content")) return;
     if (["Shift", "Control", "Alt", "Meta", "CapsLock", "Tab", "Escape"].includes(e.key) || e.key.startsWith("Arrow") || /^F\d+$/.test(e.key)) return;
     TusSesi.handle(e.code, down, e.repeat);
+    // Zemin yazıya tepki versin (dalga kabarır, su halkası, mürekkep damlası).
+    if (down) ed.zemin.nudge();
   };
   window.addEventListener("keydown", (e) => tusSesi(e, true));
   window.addEventListener("keyup", (e) => tusSesi(e, false));

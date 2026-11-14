@@ -1544,3 +1544,150 @@ kbd {
   color: var(--soluk);
   margin: 12px 8px 4px;
 }
+
+/* MARK: Zemin (mac: ZeminView) */
+
+.zemin {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--kagit);
+}
+.zemin-fx,
+.zemin-kap {
+  position: absolute;
+  inset: 0;
+}
+.zemin-low,
+.zemin-high {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: auto;
+}
+.zemin-ipucu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--soluk);
+  opacity: 0;
+}
+html.zemin-acik .sayfa,
+html.zemin-acik .cm-editor {
+  background: transparent;
+}
+/* Bakış anında yazı inline opaklıkla solar; geçiş zemin döngüsünde. */
+.cm-editor {
+  transition: none;
+}
+
+.zemin-izgara {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 6px 10px;
+  margin-bottom: 8px;
+}
+.zemin-karo {
+  border: none;
+  background: transparent;
+  padding: 4px;
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  transition: background 0.3s;
+}
+.zemin-karo:hover {
+  background: var(--kenar);
+}
+.zemin-karo.secili {
+  background: var(--secim);
+}
+.zemin-onizleme {
+  width: 100%;
+  aspect-ratio: 94 / 59;
+  border-radius: 9px;
+  background: var(--kagit);
+  border: 0.6px solid color-mix(in srgb, var(--soluk) 35%, transparent);
+}
+.zemin-ad {
+  margin-top: 4px;
+  font-size: 11px;
+  text-align: center;
+  color: var(--murekkep);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.zemin-karo.secili .zemin-ad {
+  font-weight: 600;
+}
+
+/* MARK: Mola kartı */
+
+.mola .pencere-govde {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.mola-baslik {
+  font-size: 24px;
+  font-family: var(--govde);
+}
+.mola-metin {
+  margin: 0 0 6px;
+  max-width: 640px;
+  color: var(--soluk);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.mola-noktalar {
+  position: relative;
+  width: 640px;
+  max-width: 100%;
+  height: 12px;
+}
+.mola-noktalar span {
+  position: absolute;
+  top: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--vurgu);
+  left: calc(50% - var(--aralik) / 2 - 4px);
+}
+.mola-noktalar span + span {
+  left: calc(50% + var(--aralik) / 2 - 4px);
+}
+.mola-gorsel {
+  border-radius: 10px;
+  max-width: 100%;
+}
+.bolumlu {
+  display: inline-flex;
+  border-radius: 9px;
+  background: var(--kenar);
+  padding: 2px;
+  margin-right: auto;
+}
+.bolumlu-oge {
+  border: none;
+  background: transparent;
+  padding: 5px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  color: var(--murekkep);
+  font: inherit;
+  font-size: 13px;
+}
+.bolumlu-oge.secili {
+  background: var(--kagit);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}

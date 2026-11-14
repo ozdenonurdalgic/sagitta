@@ -20,6 +20,7 @@ import { baslik, DurumYazisi, el, IlhamKarti, KenarCubugu } from "./ui/parcalar.
 import { dosyaAdi, pencere } from "./yerel.ts";
 import { Okuma } from "./okur.ts";
 import { excludingTemmet, Rituel, sparingTemmet } from "./rituel.ts";
+import { ZeminGorunumu } from "./zemin.ts";
 
 type BatchKind = "duzeltme" | "not";
 
@@ -81,6 +82,7 @@ export class Denetci {
   ayarlariAc: () => void = () => {};
   readonly okuma = new Okuma(this);
   readonly rituel = new Rituel(this);
+  zemin!: ZeminGorunumu;
   private ilhamOnbellek: Record<string, { baglam: string; ilham: string }> = {};
 
   get typewriter(): boolean {
@@ -94,6 +96,8 @@ export class Denetci {
     this.sayfa.append(this.editorKap, this.status.kok, this.card.kok);
     kok.append(this.kenar.kok, this.sayfa);
     this.view = editorYarat(this.editorKap);
+    this.zemin = new ZeminGorunumu({ okur: () => this.okuma.reader, yazi: this.view.dom });
+    this.sayfa.prepend(this.zemin.kok);
     kancalariKur({
       ileri: () => this.typewriter,
       hizliNot: () => acik("hizliNot"),

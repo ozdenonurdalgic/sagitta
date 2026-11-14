@@ -22,6 +22,8 @@ import { pencere, yerel } from "./yerel.ts";
 import { molaKartiniAc } from "./zemin.ts";
 import { Muzik } from "./muzik/muzik.ts";
 import { calanKoduGoster, muzikAcKapa } from "./ui/muzik.ts";
+import { DisaAktarAyar, disaAktar, temizle, yazdir } from "./ui/disaaktar.ts";
+import { baslik } from "./ui/parcalar.ts";
 
 async function ac() {
   await yerel.hazirla();
@@ -107,6 +109,18 @@ async function ac() {
       case "muzik":
         ed.status.show(muzikAcKapa(), 3);
         break;
+      case "disaAktar":
+      case "yazdir": {
+        const s = ed.current;
+        if (!s) break;
+        void ed.flushSave(s).then(() => {
+          const metin = ed.view.state.doc.toString();
+          const ad = baslik(temizle(metin)).replace(/\s+/g, " ");
+          if (e === "yazdir") yazdir(metin, DisaAktarAyar.notsuz, ad);
+          else disaAktar(metin, ad, (m) => ed.status.show(m, 3));
+        });
+        break;
+      }
       case "yeniYazi":
         void ed.newDocument();
         break;
@@ -140,6 +154,8 @@ async function ac() {
     const on = kisayolOnEki();
     return [
       { baslik: L("Yeni Yazı"), ipucu: "Ctrl+N", tik: () => calistir("yeniYazi") },
+      { baslik: L("Dışa Aktar…"), ipucu: "Ctrl+Shift+E", tik: () => calistir("disaAktar") },
+      { baslik: L("Yazdır…"), ipucu: "Ctrl+P", tik: () => calistir("yazdir") },
       { baslik: L("Yazılar Klasörünü Göster"), tik: () => void yerel.klasoruGoster(Depo.kok) },
       { ayrac: true, baslik: "" },
       { baslik: L("Şimdi düzelt"), ipucu: on + "S", tik: () => calistir("duzelt") },

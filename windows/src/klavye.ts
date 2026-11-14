@@ -15,6 +15,8 @@ export type Eylem =
   | "sesliOku" // B
   | "muzik" // M
   | "kesikler"
+  | "disaAktar"
+  | "yazdir"
   | "yeniYazi"
   | "ayarlar"
   | "kilavuz"
@@ -82,7 +84,9 @@ export function klavyeyiKur(calistir: (e: Eylem) => void, esc: () => boolean, bo
         else if (e.key === "-" || e.code === "NumpadSubtract") eylem = "kucult";
         else if (e.key === "0" || e.code === "Numpad0") eylem = "olagan";
         else if (e.code === "KeyW") eylem = "kapat";
+        else if (e.code === "KeyP") eylem = "yazdir";
       }
+      if (ctrl && e.shiftKey && e.code === "KeyE") eylem = "disaAktar";
       if (!e.ctrlKey && !e.altKey && !e.shiftKey) {
         if (e.key === "F1") eylem = "kilavuz";
         else if (e.key === "F11") eylem = "tamEkran";

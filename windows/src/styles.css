@@ -1722,3 +1722,64 @@ html.zemin-acik .cm-editor {
 .kod-yorum {
   color: var(--soluk);
 }
+
+/* MARK: Dışa aktarma ve baskı (mac: Export.swift) */
+
+.secenek-listesi {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0 14px;
+}
+.secenek {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.secenek input {
+  accent-color: var(--vurgu);
+}
+.baski {
+  display: none;
+}
+@page {
+  margin: 72pt 78pt;
+}
+@media print {
+  html.baskida body > *:not(.baski) {
+    display: none !important;
+  }
+  html.baskida,
+  html.baskida body {
+    background: #fff !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+  html.baskida .baski {
+    display: block;
+    font-family: var(--govde);
+    font-size: 12.5pt;
+    line-height: 1.42;
+    color: #3a3c3b;
+  }
+  .baski p {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+  .baski .baski-bismillah {
+    font-family: "Amiri", "Traditional Arabic", "Arabic Typesetting", serif;
+    font-size: 1.5em;
+    text-align: center;
+    color: #7e6fa0;
+    direction: rtl;
+    margin-bottom: 18pt;
+  }
+  .baski .baski-temmet {
+    text-align: center;
+    color: #8a8c88;
+    margin-top: 12pt;
+  }
+}

@@ -175,6 +175,14 @@ export const pencere = {
       }
     });
   },
+  /** Kayıt penceresi (Windows'un kendi penceresi); tarayıcı denemesinde sahte bir yol. */
+  async kayitYeri(baslik: string, ad: string, uzanti: string): Promise<string | null> {
+    if (!tauriIcinde) return "/ev/Belgeler/" + ad;
+    const { save } = await import("@tauri-apps/plugin-dialog");
+    const ev = await yerel.evDizini().catch(() => "");
+    const r = await save({ title: baslik, defaultPath: ev ? birlestir(ev, "Documents", ad) : ad, filters: [{ name: uzanti.toUpperCase(), extensions: [uzanti] }] });
+    return typeof r === "string" ? r : null;
+  },
   async klasorSec(baslik: string): Promise<string | null> {
     if (!tauriIcinde) return null;
     const { open } = await import("@tauri-apps/plugin-dialog");

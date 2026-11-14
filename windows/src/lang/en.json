@@ -44,5 +44,6 @@
  "Tema, yazı tipi ve bütün özellikler Ayarlar'da. Ctrl ile virgüle bas ya da düğmeyi kullan.": "Theme, font and every feature live in Settings. Press Ctrl and comma, or use the button.",
  "Gerisi Sagitta Kılavuzu'nda (F1); kısayol kartı da orada. Bu deneme yazısı silinsin mi?": "The rest is in the Sagitta Guide (F1), along with the shortcut card. Delete this practice piece?",
  "Yazı dilinde ses yok: Windows Ayarlar → Saat ve dil → Konuşma → Ses ekle": "No voice for your writing language: Windows Settings → Time & language → Speech → Add voices",
- "Zemin, pencere arka plandayken durur; “Hareketi azalt” açıksa neredeyse durağandır, Okur Gözü'nde solar.": "The backdrop pauses while the window is in the background; with “Reduce motion” on it is almost still, and it fades in Reader's Eye."
+ "Zemin, pencere arka plandayken durur; “Hareketi azalt” açıksa neredeyse durağandır, Okur Gözü'nde solar.": "The backdrop pauses while the window is in the background; with “Reduce motion” on it is almost still, and it fades in Reader's Eye.",
+ "PDF için yazdırma penceresi açılır: yazıcı olarak “PDF olarak kaydet”i seç.": "For PDF the print window opens: choose “Save as PDF” as the printer."
 }

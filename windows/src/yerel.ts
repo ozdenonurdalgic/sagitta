@@ -124,6 +124,7 @@ export const yerel = {
     sahte.sakla();
   },
   klasoruGoster: (yol: string) => (tauriIcinde ? invoke<void>("klasoru_goster", { yol }) : Promise.resolve()),
+  metniAc: (yol: string) => (tauriIcinde ? invoke<void>("metni_ac", { yol }) : Promise.resolve()),
   ac: (hedef: string) => (tauriIcinde ? invoke<void>("ac", { hedef }) : Promise.resolve(void window.open(hedef))),
   yenidenBaslat: () => (tauriIcinde ? invoke<void>("yeniden_baslat") : Promise.resolve(location.reload())),
   cik: () => (tauriIcinde ? invoke<void>("cik") : Promise.resolve()),

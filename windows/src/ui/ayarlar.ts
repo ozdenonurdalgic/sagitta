@@ -33,6 +33,9 @@ import {
   yaziTuruAdi,
 } from "../tema.ts";
 import { Touch, touchTitle } from "../touch.ts";
+import { duyguAdi, duygular } from "../muzik/duygu.ts";
+import { Muzik, muzikDuzeyleri } from "../muzik/muzik.ts";
+import { calanKoduGoster, kodDosyasiniAc } from "./muzik.ts";
 import { pencere as sistem, yerel } from "../yerel.ts";
 import { el } from "./parcalar.ts";
 import { KAPALI_ZEMIN, ZeminAyar, zeminRengi } from "../zemin.ts";
@@ -511,6 +514,42 @@ class AyarlarPenceresi {
         not(L("Zil yerelde üretilir ve tuş sesi düzeyine uyar; tuş sesi “Kapalı”yken o da susar.")),
       ),
       not(L("Tuş sesleri gerçek mekanik klavye kayıtlarıdır (Mechvibes, MIT lisansı).")),
+      ...this.muzikBolumu(),
+    ];
+  }
+
+  // MARK: Müzik
+
+  private muzikBolumu(): Node[] {
+    const ruh = secim(
+      [["otomatik", L("Otomatik (yazma hızı ve duygudan)")] as [string, string], ...duygular.map((d) => [d, duyguAdi(d)] as [string, string])],
+      Muzik.mod,
+      (v) => {
+        Muzik.mod = v;
+        if (!Muzik.acik) Muzik.acik = true;
+        this.yenile();
+      },
+    );
+    const duzey = secim(muzikDuzeyleri.map(([a]) => [a, duzeyAdi(a)] as [string, string]), Muzik.duzeyAdi, (v) => (Muzik.duzeyAdi = v));
+    return [
+      bolum(L("Müzik")),
+      kutu(
+        anahtar(L("Müzik Çal"), L("Müzik çal, yine fn M ile kapat"), Muzik.acik, (v) => {
+          Muzik.acik = v;
+        }),
+        sira(el("span", "etiket", L("Ruh hâli")), ruh),
+        sira(el("span", "etiket", L("Ses düzeyi")), duzey),
+        anahtar(L("Yağmur dokusu"), "", Muzik.yagmur, (v) => (Muzik.yagmur = v)),
+        anahtar(L("Duyguyu Claude seçsin (haiku, birkaç dakikada bir)"), "", Muzik.claudeDuygu, (v) => (Muzik.claudeDuygu = v)),
+      ),
+      el("h4", "ayar-alt", L("Tidal kodu")),
+      kutu(
+        anahtar(L("Kendi Kodumu Çal"), "", Muzik.kendiKod, (v) => {
+          Muzik.kendiKod = v;
+          if (v && !Muzik.acik) Muzik.acik = true;
+        }),
+        sira(dugme(L("Çalan Kodu Göster"), "ikincil", calanKoduGoster), dugme(L("Kod Dosyasını Aç…"), "ikincil", () => void kodDosyasiniAc())),
+      ),
     ];
   }
 

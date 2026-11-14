@@ -439,6 +439,22 @@ fn ac(hedef: String) {
     }
 }
 
+/// Düz metin dosyasını düzenleyicide açar (Windows'ta Not Defteri: .tidal uzantısını tanımaz).
+#[tauri::command]
+fn metni_ac(yol: String) {
+    if cfg!(windows) {
+        let mut c = Command::new("notepad.exe");
+        c.arg(&yol);
+        let _ = c.spawn();
+    } else {
+        let mut c = Command::new(if cfg!(target_os = "macos") { "open" } else { "xdg-open" });
+        if cfg!(target_os = "macos") {
+            c.arg("-t");
+        }
+        let _ = c.arg(&yol).spawn();
+    }
+}
+
 #[tauri::command]
 fn simdi() -> f64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as f64).unwrap_or(0.0)
@@ -460,7 +476,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
             ev_dizini, oku, yaz, ekle, var_mi, klasor_olustur, sil, listele, git_var, git, git_cikti, claude_bul, claude,
-            ayar_oku, ayar_yaz, klasoru_goster, ac, simdi, yeniden_baslat, cik
+            ayar_oku, ayar_yaz, klasoru_goster, ac, metni_ac, simdi, yeniden_baslat, cik
         ])
         .run(tauri::generate_context!())
         .expect("Sagitta başlatılamadı");

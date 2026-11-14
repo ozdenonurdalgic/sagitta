@@ -20,6 +20,8 @@ import { pencereAcik, ustPencereyiKapat } from "./ui/pencere.ts";
 import { TanitimTuru } from "./ui/tur.ts";
 import { pencere, yerel } from "./yerel.ts";
 import { molaKartiniAc } from "./zemin.ts";
+import { Muzik } from "./muzik/muzik.ts";
+import { calanKoduGoster, muzikAcKapa } from "./ui/muzik.ts";
 
 async function ac() {
   await yerel.hazirla();
@@ -103,6 +105,7 @@ async function ac() {
         void ed.okuma.showCuts();
         break;
       case "muzik":
+        ed.status.show(muzikAcKapa(), 3);
         break;
       case "yeniYazi":
         void ed.newDocument();
@@ -149,6 +152,8 @@ async function ac() {
       ...(acik("kesikler") ? [{ baslik: L("Kesikler Defteri"), tik: () => calistir("kesikler") }] : []),
       ...(acik("temmet") ? [{ baslik: L("Yazıyı Bitir (Temmet)"), tik: () => void ed.rituel.finishPiece() }] : []),
       { ayrac: true, baslik: "" },
+      { baslik: L("Müzik Çal"), ipucu: on + "M", isaretli: () => Muzik.acik, tik: () => calistir("muzik") },
+      { baslik: L("Çalan Kodu Göster"), tik: calanKoduGoster },
       { baslik: L("Zemin Ayarları…"), tik: () => ayarlar("gorunum") },
       { baslik: L("Mola: Derinlik Kartı…"), tik: molaKartiniAc },
       { baslik: L("Tam ekran"), ipucu: "F11", tik: () => calistir("tamEkran") },
@@ -197,12 +202,16 @@ async function ac() {
     if (["Shift", "Control", "Alt", "Meta", "CapsLock", "Tab", "Escape"].includes(e.key) || e.key.startsWith("Arrow") || /^F\d+$/.test(e.key)) return;
     TusSesi.handle(e.code, down, e.repeat);
     // Zemin yazıya tepki versin (dalga kabarır, su halkası, mürekkep damlası).
-    if (down) ed.zemin.nudge();
+    if (down) {
+      ed.zemin.nudge();
+      Muzik.yazildi(e);
+    }
   };
   window.addEventListener("keydown", (e) => tusSesi(e, true));
   window.addEventListener("keyup", (e) => tusSesi(e, false));
 
   await pencere.kapanisiYakala(() => ed.finishAll());
+  Muzik.hazirla();
   await ed.openInitial();
   await pencere.goster();
   ed.view.focus();

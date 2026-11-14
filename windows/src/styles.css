@@ -1691,3 +1691,34 @@ html.zemin-acik .cm-editor {
   background: var(--kagit);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
+
+/* MARK: Çalan Kod (mac: MuzikKodPenceresi) */
+
+.calan-kod .pencere-govde {
+  padding: 0;
+}
+.kod-metin {
+  margin: 0;
+  padding: 14px 18px;
+  max-height: 60vh;
+  overflow: auto;
+  font-family: "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--murekkep);
+  background: color-mix(in srgb, var(--kenar) 60%, var(--kagit));
+  border-radius: 10px;
+  user-select: text;
+}
+.kod-dize {
+  color: color-mix(in srgb, var(--taze) 80%, var(--murekkep));
+}
+.kod-ad {
+  color: var(--vurgu);
+  font-weight: 600;
+}
+.kod-yorum {
+  color: var(--soluk);
+}

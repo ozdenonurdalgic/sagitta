@@ -1,0 +1,485 @@
+// Ayarlar penceresi (mac: Settings.swift). Sekmeler: Genel, Görünüm, Yazım & Claude, Özellikler, Kısayollar.
+import { Ayar } from "../ayarlar.ts";
+import { Claude, ClaudeHatasi } from "../claude.ts";
+import { Depo, klasorAnahtari } from "../depo.ts";
+import { type Dil, dilAdi, DilAyar, diller, kisayolOnEki, L } from "../dil.ts";
+import {
+  acik,
+  type Ozellik,
+  ozellikAyarla,
+  ozellikBasligi,
+  ozellikler,
+  paketAciklamasi,
+  paketAcik,
+  paketAyarla,
+  paketBasligi,
+  paketler,
+} from "../ozellikler.ts";
+import { items as kaliplar, kalipBasligi } from "../phrases.ts";
+import { Rules, ruleTitle } from "../rules.ts";
+import {
+  acikPaletler,
+  gorunenAd,
+  koyuPaletler,
+  otomatik,
+  type Palet,
+  Tema,
+  temayiUygula,
+  varsayilanPunto,
+  Yazi,
+  yaziTipleri,
+  type YaziTuru,
+  yaziTuruAdi,
+} from "../tema.ts";
+import { Touch, touchTitle } from "../touch.ts";
+import { pencere as sistem, yerel } from "../yerel.ts";
+import { el } from "./parcalar.ts";
+import { dugme, PastelPencere, sor } from "./pencere.ts";
+
+export type Sekme = "genel" | "gorunum" | "claude" | "ozellikler" | "kisayollar";
+
+export interface AyarBaglanti {
+  kurulumuAc(): void;
+  durum(metin: string): void;
+  gorunumDegisti(): void;
+}
+
+let acikPencere: AyarlarPenceresi | null = null;
+
+export function ayarlariAc(b: AyarBaglanti, sekme: Sekme = "genel") {
+  if (acikPencere?.p.acik) {
+    acikPencere.sec(sekme);
+    return;
+  }
+  acikPencere = new AyarlarPenceresi(b, sekme);
+}
+
+const bolum = (baslik: string) => el("h3", "ayar-bolum", baslik);
+const not = (metin: string) => el("p", "ayar-not", metin);
+const kutu = (...icerik: (Node | string)[]) => el("div", "ayar-kutu", icerik);
+const sira = (...icerik: (Node | string)[]) => el("div", "ayar-sira", icerik);
+
+function anahtar(baslik: string, aciklama: string, deger: boolean, degisti: (v: boolean) => void): HTMLElement {
+  const l = el("label", "anahtar-satir");
+  const metin = el("div", "anahtar-metin", [el("div", "anahtar-baslik", baslik)]);
+  if (aciklama) metin.append(el("div", "anahtar-aciklama", aciklama));
+  const i = el("input");
+  i.type = "checkbox";
+  i.className = "anahtar";
+  i.checked = deger;
+  i.addEventListener("change", () => degisti(i.checked));
+  l.append(metin, i);
+  return l;
+}
+
+function secim<T extends string>(secenekler: [T, string][], deger: T, degisti: (v: T) => void): HTMLSelectElement {
+  const s = el("select", "secim");
+  for (const [v, ad] of secenekler) {
+    const o = el("option", "", ad);
+    o.value = v;
+    o.selected = v === deger;
+    s.append(o);
+  }
+  s.addEventListener("change", () => degisti(s.value as T));
+  return s;
+}
+
+class AyarlarPenceresi {
+  readonly p = new PastelPencere(L("Ayarlar"), { genislik: 720, sinif: "ayarlar" });
+  private sekmeler = el("div", "sekmeler");
+  private icerik = el("div", "sekme-icerik");
+  private secili: Sekme;
+
+  constructor(
+    private b: AyarBaglanti,
+    sekme: Sekme,
+  ) {
+    this.secili = sekme;
+    const adlar: [Sekme, string][] = [
+      ["genel", L("Genel")],
+      ["gorunum", L("Görünüm")],
+      ["claude", L("Yazım & Claude")],
+      ["ozellikler", L("Özellikler")],
+      ["kisayollar", L("Kısayollar")],
+    ];
+    for (const [k, ad] of adlar) {
+      const d = el("button", "sekme", ad);
+      d.type = "button";
+      d.dataset.sekme = k;
+      d.addEventListener("click", () => this.sec(k));
+      this.sekmeler.append(d);
+    }
+    this.p.govde.append(this.sekmeler, this.icerik);
+    this.p.onClose = () => {
+      acikPencere = null;
+    };
+    this.sec(sekme);
+    this.p.ac();
+  }
+
+  sec(k: Sekme) {
+    this.secili = k;
+    for (const d of this.sekmeler.children) (d as HTMLElement).classList.toggle("secili", (d as HTMLElement).dataset.sekme === k);
+    this.icerik.classList.add("sonuk");
+    setTimeout(() => {
+      this.icerik.replaceChildren(...this.kur(k));
+      this.icerik.classList.remove("sonuk");
+    }, 140);
+  }
+
+  private yenile() {
+    this.icerik.replaceChildren(...this.kur(this.secili));
+  }
+
+  private kur(k: Sekme): Node[] {
+    switch (k) {
+      case "genel":
+        return this.genel();
+      case "gorunum":
+        return this.gorunum();
+      case "claude":
+        return this.claude();
+      case "ozellikler":
+        return this.ozellikler();
+      case "kisayollar":
+        return this.kisayollar();
+    }
+  }
+
+  // MARK: Genel
+
+  private genel(): Node[] {
+    const yeniden = dugme(L("Şimdi Yeniden Başlat"), "ikincil", () => void yerel.yenidenBaslat());
+    const dilNotu = not("");
+    const dilGuncelle = () => {
+      const bekliyor = DilAyar.seciliArayuz !== DilAyar.arayuz;
+      dilNotu.textContent = bekliyor ? L("Yeni arayüz dili Sagitta yeniden açılınca geçerli olur.") : "";
+      yeniden.hidden = !bekliyor;
+    };
+    const dilSecenek = diller.map((d) => [d, dilAdi[d]] as [Dil, string]);
+    const arayuz = secim(dilSecenek, DilAyar.seciliArayuz, (d) => {
+      DilAyar.seciliArayuz = d;
+      dilGuncelle();
+    });
+    const yazi = secim(dilSecenek, DilAyar.yazi, (d) => {
+      DilAyar.yazi = d;
+    });
+    dilGuncelle();
+
+    const klasor = el("div", "klasor-yolu", Depo.kok);
+    const secili = Ayar.str(klasorAnahtari);
+    const klasorNotu = not(secili && secili !== Depo.kok ? L("Yeni klasör Sagitta yeniden açılınca kullanılacak. Şu an açık olan: %@", Depo.kok) : "");
+    const klasoruAyarla = async (yol: string | null) => {
+      if (yol === null) return;
+      Ayar.set(klasorAnahtari, yol === (await Depo.varsayilanKok()) ? null : yol);
+      if (yol === Depo.kok) return this.yenile();
+      if (await sor(L("Sagitta yeniden başlatılsın mı?"), L("Yazılar bundan sonra “%@” klasöründen açılacak. Şimdiki yazıların kaydedilir ve eski klasörde kalır.", yol), L("Yeniden Başlat"), L("Sonra")))
+        await yerel.yenidenBaslat();
+      else this.yenile();
+    };
+
+    return [
+      bolum(L("Dil")),
+      kutu(
+        sira(el("span", "etiket", L("Arayüz dili")), arayuz),
+        sira(el("span", "etiket", L("Yazı dili")), yazi),
+        not(L("Arayüz dili menüleri, ayarları ve kılavuzu değiştirir; Sagitta yeniden açılınca geçerli olur. Yazı dili, Claude'un hangi dilin kurallarıyla düzelttiğini belirler ve hemen geçerlidir.")),
+        dilNotu,
+        yeniden,
+      ),
+      bolum(L("Yazılar klasörü")),
+      kutu(
+        klasor,
+        sira(
+          dugme(L("Değiştir…"), "ikincil", async () => void klasoruAyarla(await sistem.klasorSec(L("Yazıların duracağı klasörü seç.")))),
+          dugme(L("Gezgin'de Göster"), "ikincil", () => void yerel.klasoruGoster(Depo.kok)),
+          dugme(L("Varsayılana Dön"), "sessiz", async () => void klasoruAyarla(await Depo.varsayilanKok())),
+        ),
+        not(L("Her yazı bu klasörde düz bir .txt dosyasıdır; klasör aynı zamanda sessiz bir git deposudur. Klasörü değiştirince Sagitta yeniden başlar; eski yazılar oldukları yerde kalır, taşınmaz.")),
+        klasorNotu,
+      ),
+      bolum(L("Kaydetme")),
+      kutu(
+        el("p", "", L("Yazdıkların, yazmayı bıraktıktan bir iki saniye sonra kendiliğinden kaydedilir. Düzeltme turlarında, başka yazıya geçince ve çıkışta klasöre bir git kaydı (commit) düşülür; böylece her yazının eski hâllerine dönülebilir.")),
+        not(L("Kaydet düğmesi yok, gerek de yok.")),
+      ),
+      bolum(L("Kurulum")),
+      kutu(sira(dugme(L("Kurulum Sihirbazı…"), "ikincil", () => this.b.kurulumuAc()))),
+    ];
+  }
+
+  // MARK: Görünüm
+
+  private gorunum(): Node[] {
+    const uygula = () => {
+      temayiUygula();
+      this.b.gorunumDegisti();
+    };
+    const karo = (p: Palet | null) => {
+      const ad = p ? p.name : otomatik;
+      const d = el("button", "tema-karo" + (Tema.ad === ad ? " secili" : ""));
+      d.type = "button";
+      const ornek = el("div", "tema-ornek");
+      const renkler = p ?? Tema.palet;
+      ornek.style.background = renkler.paper;
+      ornek.style.color = renkler.ink;
+      ornek.style.borderColor = renkler.faint;
+      const nokta = el("span", "tema-nokta");
+      nokta.style.background = renkler.accent;
+      ornek.append(el("span", "tema-aa", "Aa"), nokta);
+      d.append(ornek, el("div", "tema-ad", gorunenAd(ad)), el("div", "tema-tanim", p ? L(p.note) : L("Otomatik (açık/koyu sisteme uyar)")));
+      d.addEventListener("click", () => {
+        Tema.ad = ad;
+        uygula();
+        this.yenile();
+      });
+      return d;
+    };
+    const otoSecenek = (liste: Palet[]) => liste.map((p) => [p.name, gorunenAd(p.name)] as [string, string]);
+    const oto = kutu(
+      not(L("Otomatik, sistemin açık/koyu görünümüne uyar. Hangi iki temanın kullanılacağını seç:")),
+      sira(el("span", "etiket", L("Açıkken")), secim(otoSecenek(acikPaletler()), Tema.otomatikAcik, (v) => ((Tema.otomatikAcik = v), uygula()))),
+      sira(el("span", "etiket", L("Koyuken")), secim(otoSecenek(koyuPaletler()), Tema.otomatikKoyu, (v) => ((Tema.otomatikKoyu = v), uygula()))),
+    );
+    oto.hidden = Tema.ad !== otomatik;
+
+    const yazi = el("select", "secim");
+    for (const tur of ["serif", "sans", "mono"] as YaziTuru[]) {
+      const g = el("optgroup");
+      g.label = yaziTuruAdi(tur);
+      for (const y of yaziTipleri().filter((y) => y.kind === tur)) {
+        const o = el("option", "", `${y.title}  ·  ${y.note}${y.bundled ? "" : "  · Windows"}`);
+        o.value = y.title;
+        o.selected = y.title === Yazi.ad;
+        g.append(o);
+      }
+      yazi.append(g);
+    }
+    yazi.addEventListener("change", () => {
+      Yazi.ad = yazi.value;
+      uygula();
+      ornek.style.fontFamily = "var(--govde)";
+    });
+    const punto = el("input", "kaydirac");
+    punto.type = "range";
+    punto.min = "14";
+    punto.max = "30";
+    punto.step = "1";
+    punto.value = String(Yazi.punto);
+    const puntoYazi = el("span", "etiket-deger", String(Yazi.punto));
+    punto.addEventListener("input", () => {
+      Yazi.punto = Number(punto.value);
+      puntoYazi.textContent = punto.value;
+      uygula();
+    });
+    const ornek = el(
+      "div",
+      "yazi-ornek",
+      L("Sabahın ilk ışığında masaya oturdum. Çayın buğusu cama vurdu; kalem, söyleyeceklerini benden önce biliyor gibiydi. Yazmak, biraz da beklemeyi öğrenmekmiş."),
+    );
+
+    return [
+      bolum(L("Tema")),
+      el("div", "tema-izgara", [karo(null)]),
+      oto,
+      el("h4", "ayar-alt", L("Açık")),
+      el("div", "tema-izgara", acikPaletler().map(karo)),
+      el("h4", "ayar-alt", L("Koyu")),
+      el("div", "tema-izgara", koyuPaletler().map(karo)),
+      bolum(L("Yazı tipi")),
+      kutu(
+        sira(yazi),
+        sira(
+          el("span", "etiket", L("Boyut")),
+          punto,
+          puntoYazi,
+          dugme(L("Varsayılan"), "sessiz", () => {
+            Yazi.punto = varsayilanPunto;
+            uygula();
+            this.yenile();
+          }),
+        ),
+        ornek,
+        not(L("Ctrl + ve Ctrl - ile de büyütüp küçültebilirsin; Ctrl 0 varsayılana döner.")),
+      ),
+    ];
+  }
+
+  // MARK: Yazım & Claude
+
+  private claude(): Node[] {
+    const durum = el("div", "claude-durum");
+    const sonuc = not("");
+    const ciz = () => {
+      durum.replaceChildren(
+        Claude.yol
+          ? el("span", "iyi", "● " + L("Claude Code bulundu: %@", Claude.yol))
+          : el("span", "kotu", "● " + L("Claude Code bu bilgisayarda bulunamadı")),
+      );
+    };
+    ciz();
+    const dene = dugme(L("Bağlantıyı dene"), "ikincil", async () => {
+      await Claude.bul();
+      ciz();
+      sonuc.textContent = L("deneniyor…");
+      sonuc.textContent = await baglantiyiDene();
+    });
+
+    const kuralListesi = el("div", "liste");
+    const kurallariCiz = () => {
+      kuralListesi.replaceChildren(
+        ...(Rules.all.length
+          ? Rules.all.map((r, i) =>
+              el("div", "liste-satir", [
+                el("span", "", ruleTitle(r)),
+                dugme(L("Sil"), "sessiz", () => {
+                  Rules.remove(i);
+                  kurallariCiz();
+                }),
+              ]),
+            )
+          : [not(L("Henüz kural yok"))]),
+      );
+    };
+    kurallariCiz();
+    const dokunmaListesi = el("div", "liste");
+    const dokunmaCiz = () => {
+      dokunmaListesi.replaceChildren(
+        ...(Touch.all.length
+          ? Touch.all.map((p, i) =>
+              el("div", "liste-satir", [
+                el("span", "", touchTitle(p)),
+                dugme(L("Sil"), "sessiz", () => {
+                  Touch.remove(i);
+                  dokunmaCiz();
+                }),
+              ]),
+            )
+          : [not(L("Henüz yok (fn Z ile geri alınanlar buraya yazılır)"))]),
+      );
+    };
+    dokunmaCiz();
+
+    const out: Node[] = [
+      bolum(L("Claude Code")),
+      kutu(
+        durum,
+        not(L("Düzeltme ve ilham için Sagitta, bu bilgisayardaki Claude Code'u görünmeden çalıştırır. Kendi Claude aboneliğin kullanılır; Sagitta ayrıca ücret almaz, API anahtarı istemez.")),
+        sira(dene, dugme(L("Kurulum Sihirbazı…"), "sessiz", () => this.b.kurulumuAc())),
+        sonuc,
+      ),
+      bolum(L("Kurallar")),
+      kutu(kuralListesi, not(L("Yeni kural: İleri modda ⌫ ile not aç → “kural: /sy yazınca …”"))),
+      bolum(L("Dokunma sözlüğü")),
+      kutu(dokunmaListesi, not(L("Silmek için tıkla: Claude bunu yine düzeltebilir"))),
+    ];
+    if (paketAcik("dini")) {
+      out.push(bolum(L("Hazır kalıplar (Dinî paket)")), kutu(el("div", "liste", kaliplar.map((k) => el("div", "liste-satir soluk", kalipBasligi(k))))));
+    }
+    return out;
+  }
+
+  // MARK: Özellikler ve paketler
+
+  private ozellikler(): Node[] {
+    return [
+      bolum(L("Özellikler")),
+      kutu(...ozellikler.map((o: Ozellik) => anahtar(ozellikBasligi(o), "", acik(o), (v) => ozellikAyarla(o, v)))),
+      bolum(L("Paketler")),
+      kutu(
+        ...paketler.map((p) =>
+          anahtar(paketBasligi(p), paketAciklamasi(p), paketAcik(p), (v) => {
+            paketAyarla(p, v);
+            this.b.gorunumDegisti();
+          }),
+        ),
+        not(L("İstersen Sagitta'ya kişisel bir katman ekleyebilirsin. Hiçbiri zorunlu değil; sonra Ayarlar → Özellikler'den açıp kapatırsın.")),
+      ),
+      not(L("Okur Gözü, müzik, zeminler ve ritüeller Windows'a sonraki sürümlerde gelecek.")),
+    ];
+  }
+
+  // MARK: Kısayollar
+
+  private kisayollar(): Node[] {
+    const tus = secim<"alt" | "ctrlshift">(
+      [
+        ["alt", L("Alt + harf (önerilen)")],
+        ["ctrlshift", L("Ctrl + Shift + harf")],
+      ],
+      Ayar.str("kisayolTusu") === "ctrlshift" ? "ctrlshift" : "alt",
+      (v) => {
+        Ayar.set("kisayolTusu", v);
+        this.yenile();
+      },
+    );
+    return [
+      bolum(L("Sagitta kısayolları")),
+      kutu(
+        sira(el("span", "etiket", L("Kısayol tuşu")), tus),
+        not(L("Mac'teki fn tuşunun yerine. Ctrl+Alt kullanılmaz: Türkçe klavyede AltGr ile aynıdır (@, ₺, € yazılamaz olurdu).")),
+      ),
+      kisayolTablosu(),
+    ];
+  }
+}
+
+/** Kısayol listesi (ayarlarda ve Yardım → Kısayollar'da). */
+export function kisayolTablosu(): HTMLElement {
+  const on = kisayolOnEki();
+  const gruplar: [string, [string, string][]][] = [
+    [
+      L("Yazarken"),
+      [
+        [on + "S", L("Şimdi düzelt")],
+        [on + "I", L("İlham ver")],
+        [on + "Z", L("Claude'un son düzeltmesini geri al")],
+        [on + "T " + L("ya da") + " F11", L("Tam ekran")],
+        ["Esc", L("Kartı kapat")],
+      ],
+    ],
+    [
+      L("İleri mod ve notlar"),
+      [
+        [on + "D", L("İleri mod / serbest mod")],
+        ["⌫", L("İleri modda not aç, yine ⌫ ile kapat")],
+        ["⟦x⟧", L("Son kelimeyi sil")],
+        ["⟦xx⟧", L("Son cümleyi sil")],
+        ["⟦p⟧", L("Burada yeni paragraf")],
+        ["⟦?⟧", L("“Buraya dön” işareti")],
+      ],
+    ],
+    [
+      L("Pencere"),
+      [
+        ["Ctrl+N", L("Yeni Yazı")],
+        ["Ctrl+,", L("Ayarlar…")],
+        ["Ctrl+\\", L("Kenar çubuğunu gizle ya da göster")],
+        ["Ctrl+F", L("Bul…")],
+        ["Ctrl + / Ctrl − / Ctrl+0", L("Yazıyı büyüt, küçült, varsayılana döndür")],
+        ["F1", L("Sagitta Kılavuzu")],
+      ],
+    ],
+  ];
+  const t = el("div", "kisayol-tablo");
+  for (const [baslik, satirlar] of gruplar) {
+    t.append(el("h4", "ayar-alt", baslik));
+    for (const [tus, ne] of satirlar) t.append(el("div", "kisayol-satir", [el("kbd", "", tus), el("span", "", ne)]));
+  }
+  return t;
+}
+
+/** Claude'a üç kelimelik küçük bir istek (en hafif model) gönderip sonucu anlatır. */
+export async function baglantiyiDene(): Promise<string> {
+  try {
+    const r = await Claude.run("haiku", "Reply with exactly: ok", "ping", undefined, 60);
+    Claude.logUsage("deneme", r);
+    return L("Bağlantı kuruldu. Claude yanıt verdi.");
+  } catch (e) {
+    if (e instanceof ClaudeHatasi && e.tur === "bulunamadi") return L("Claude Code bulunamadı.");
+    const m = String((e as Error).message ?? e).toLowerCase();
+    if (m.includes("login") || m.includes("auth") || m.includes("credential")) return L("Claude Code'a giriş yapılmamış görünüyor: bir terminalde claude yazıp giriş yap.");
+    if (m.includes("limit")) return L("Claude kullanım sınırına ulaşılmış görünüyor; biraz sonra yeniden dene.");
+    return L("Bağlantı kurulamadı. Bir terminalde claude yazıp giriş yaptığından emin ol.") + " (" + String((e as Error).message ?? e).slice(0, 160) + ")";
+  }
+}

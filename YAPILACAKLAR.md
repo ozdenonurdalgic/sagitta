@@ -74,9 +74,20 @@ Hepsi tokensiz, Yazı → Özellikler'den tek tek kapanır. Kod: Ritual.swift (+
       pencereler+noktalar öne çıkar, ipucu satırı; ilk tuş/tık/kaydırmada geri (Zemin.swift bakisAni). Kullanıcı "tam ekran olmalı" dedi → bakış anında iki pencere
       büyüyüp bütün alanı iki yarıya böler (odak ile ara değer). KURULMADI.
       Seçimden sonra: kaybedeni kaldır ya da ikisini de tut (kullanıcıya sor).
-- WINDOWS SÜRÜMÜ (kullanıcı istedi, 12 Kasım): mac 1.0 bitip denendikten sonra ayrı proje. Öneri: Tauri + CodeMirror 6
-  (küçük, CSS ile yumuşak geçişler, ileride mac/Linux da). Taşınacak: düzeltme hattı, notlar/kurallar, diff, claude -p.
-  Farklar: fn yok → Ctrl+Alt kısayolları; Odaklanma Yardımı. Açık soru: Windows makinesi mi, GitHub Actions mı?
+- 3D METİN / OKUMA ANI (kullanıcı "aklımızda tutalım" dedi, 14 Kasım; henüz istenmedi): yazının KENDİSİ derin görünsün.
+  Yöntem: yan yana çift (cross-eye) — aynı metin iki kopya, kelime/satır başına yatay kaydırma (Magic Eye içinde yazı okunmaz).
+  Derinlik anlamla: şu anki cümle en önde, eski paragraflar geride, ⟦notlar⟧ ayrı katman, Claude'un düzelttiği kelime bir an öne çıkıp oturur.
+  Sınırlar: şaşı bakarken yazmak zor, sütun daralır. Öneri: yazarken düz; 3D ayrı bir "okuma anı" (30 sn dokunmayınca ya da
+  kısayolla son paragraflar tam ekranda çift olarak), tuşla dönüş; Okur Gözü'ne seçenek. Başlangıç: Derinlik zemininin bakış anı.
+- WINDOWS SÜRÜMÜ (14 Kasım: ÇEKİRDEK BİTTİ, windows/ klasörü). Tauri 2 + TS + CodeMirror 6; arkadaş Windows 11'de
+  Claude Code yardımıyla derleyecek: windows/WINDOWS_DERLEME.md (adım adım), windows/CLAUDE.md (harita, kurallar).
+  GitHub: özel depo ozdenonurdalgic/sagitta; .github/workflows/windows.yml her gönderimde NSIS .exe + .msi üretir
+  (Actions → Artifacts). Taşınan: düzeltme hattı, notlar/hızlı notlar, kurallar, dokunma, kalıplar/Dinî paket, ilham,
+  İleri mod, temalar/yazı tipleri, ayarlar, sihirbaz, tur, belgeler (TR/EN/AZ). Kısayollar: sol Alt+harf (AltGr hariç),
+  isteğe bağlı Ctrl+Shift. Eşdeğerlik: tests/esdeger/calistir.sh (mac'te) 610 vaka 0 fark; `npm run denetle`.
+  Sonraki turlar: Okur Gözü, müzik, zeminler, ritüeller, tuş sesleri, dışa aktarma. Windows'ta henüz gerçek
+  çalıştırma yok: ilk geri bildirim arkadaştan / Actions çıktısından gelecek.
+  LISANS: windows/belgeler/*LISANS.md'de "Apple Mac bilgisayarlar" → "Mac ya da Windows bilgisayarlar" (avukata sor).
 - AKADEMİK MOD (kullanıcı istedi, 12 Kasım): denklemler dahil. Öneri: metinde LaTeX `$...$` (dosya düz .txt kalır),
   imleç dışındayken SwiftMath gibi yerel kütüphaneyle dizilmiş gösterim, içine girince kaynak; Claude düzeltme/not
   işleme `$...$` içine dokunmasın. Ara çözüm: Unicode semboller + kural kısayolları (/int → ∫, /pi → π).

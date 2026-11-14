@@ -1,0 +1,180 @@
+// Sagitta (Windows) açılışı: ayarlar → dil → tema → yazılar klasörü → editör → sihirbaz.
+// Mac'teki karşılığı main.swift (AppDelegate).
+import { Ayar } from "./ayarlar.ts";
+import { Claude } from "./claude.ts";
+import { Depo } from "./depo.ts";
+import { Denetci } from "./denetci.ts";
+import { DilAyar, kisayolOnEki, L } from "./dil.ts";
+import { type Eylem, klavyeyiKur } from "./klavye.ts";
+import { Rules } from "./rules.ts";
+import { Tema, temayiUygula, varsayilanPunto, Yazi, yaziYuzleriniKur } from "./tema.ts";
+import { Touch } from "./touch.ts";
+import { ayarlariAc, type Sekme } from "./ui/ayarlar.ts";
+import { belgeyiGoster, hakkindaGoster, kisayollariGoster } from "./ui/belge.ts";
+import { kurulumuAc, kurulumTamam, lisansKabulEdildi } from "./ui/kurulum.ts";
+import { Menu } from "./ui/menu.ts";
+import { el } from "./ui/parcalar.ts";
+import { pencereAcik, ustPencereyiKapat } from "./ui/pencere.ts";
+import { TanitimTuru } from "./ui/tur.ts";
+import { pencere, yerel } from "./yerel.ts";
+
+async function ac() {
+  await yerel.hazirla();
+  await Ayar.yukle();
+  await DilAyar.yukle();
+  yaziYuzleriniKur();
+  temayiUygula(false);
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+    if (Tema.ad === "Otomatik") temayiUygula();
+  });
+  await Depo.hazirla();
+  await Promise.all([Rules.yukle(), Touch.yukle(), Claude.bul()]);
+
+  const kok = document.getElementById("uygulama")!;
+  const ed = new Denetci();
+  ed.kur(kok);
+  const tur = new TanitimTuru(ed);
+
+  const gorunumDegisti = () => void ed.kenariYenile();
+  const ayarBag = {
+    kurulumuAc: () => kurulumuAc(kurulumBag),
+    durum: (m: string) => ed.status.show(m),
+    gorunumDegisti,
+  };
+  const kurulumBag = {
+    bitti: (t: boolean) => (t ? void tur.baslat() : ed.view.focus()),
+    gorunumDegisti,
+  };
+  const ayarlar = (s: Sekme = "genel") => {
+    tur.bildir("ayarlar");
+    ayarlariAc(ayarBag, s);
+  };
+  ed.ayarlariAc = () => ayarlar();
+
+  const kenariAcKapa = () => {
+    const gizli = !document.documentElement.classList.contains("kenar-gizli");
+    document.documentElement.classList.toggle("kenar-gizli", gizli);
+    Ayar.set("kenarGizli", gizli);
+  };
+  if (Ayar.bool("kenarGizli")) document.documentElement.classList.add("kenar-gizli");
+
+  const boyut = (d: number | null) => {
+    Yazi.punto = d === null ? varsayilanPunto : Yazi.punto + d;
+    temayiUygula(false);
+  };
+
+  const calistir = (e: Eylem) => {
+    if (pencereAcik() && !["ayarlar", "kilavuz", "kisayollar"].includes(e)) return;
+    switch (e) {
+      case "duzelt":
+        tur.bildir("fnS");
+        void ed.checkNow();
+        break;
+      case "ilham":
+        tur.bildir("fnI");
+        void ed.inspire();
+        break;
+      case "geriAl":
+        tur.bildir("fnZ");
+        void ed.undoClaude();
+        break;
+      case "tamEkran":
+        void ed.toggleFocusMode();
+        break;
+      case "ileriMod":
+        ed.toggleTypewriter();
+        break;
+      case "yeniYazi":
+        void ed.newDocument();
+        break;
+      case "ayarlar":
+        ayarlar();
+        break;
+      case "kilavuz":
+        void belgeyiGoster("KILAVUZ", L("Sagitta Kılavuzu"));
+        break;
+      case "kisayollar":
+        kisayollariGoster();
+        break;
+      case "kenar":
+        kenariAcKapa();
+        break;
+      case "buyut":
+        boyut(1);
+        break;
+      case "kucult":
+        boyut(-1);
+        break;
+      case "olagan":
+        boyut(null);
+        break;
+      case "kapat":
+        break;
+    }
+  };
+
+  const menu = new Menu(() => {
+    const on = kisayolOnEki();
+    return [
+      { baslik: L("Yeni Yazı"), ipucu: "Ctrl+N", tik: () => calistir("yeniYazi") },
+      { baslik: L("Yazılar Klasörünü Göster"), tik: () => void yerel.klasoruGoster(Depo.kok) },
+      { ayrac: true, baslik: "" },
+      { baslik: L("Şimdi düzelt"), ipucu: on + "S", tik: () => calistir("duzelt") },
+      { baslik: L("İlham ver"), ipucu: on + "I", tik: () => calistir("ilham") },
+      { baslik: L("Claude'un son düzeltmesini geri al"), ipucu: on + "Z", tik: () => calistir("geriAl") },
+      { baslik: L("İleri mod"), ipucu: on + "D", isaretli: () => ed.typewriter, tik: () => calistir("ileriMod") },
+      { baslik: L("Tam ekran"), ipucu: "F11", tik: () => calistir("tamEkran") },
+      { baslik: L("Kenar çubuğunu gizle ya da göster"), ipucu: "Ctrl+\\", tik: kenariAcKapa },
+      { ayrac: true, baslik: "" },
+      { baslik: L("Ayarlar…"), ipucu: "Ctrl+,", tik: () => ayarlar() },
+      { baslik: L("Kurallar ve dokunma sözlüğü…"), tik: () => ayarlar("claude") },
+      { ayrac: true, baslik: "" },
+      { baslik: L("Sagitta Kılavuzu"), ipucu: "F1", tik: () => calistir("kilavuz") },
+      { baslik: L("Klavye kısayolları"), ipucu: "Ctrl+/", tik: kisayollariGoster },
+      { baslik: L("Tanıtım Turu"), tik: () => void tur.baslat() },
+      { baslik: L("Kurulum Sihirbazı…"), tik: () => kurulumuAc(kurulumBag) },
+      { ayrac: true, baslik: "" },
+      { baslik: L("Gizlilik"), tik: () => void belgeyiGoster("GIZLILIK", L("Gizlilik")) },
+      { baslik: L("Sürüm Notları"), tik: () => void belgeyiGoster("SURUM_NOTLARI", L("Sürüm Notları")) },
+      { baslik: L("Sagitta Hakkında"), tik: hakkindaGoster },
+    ];
+  });
+  const yeni = el("button", "kenar-yeni", "+");
+  yeni.type = "button";
+  yeni.title = L("Yeni Yazı") + " (Ctrl+N)";
+  yeni.addEventListener("click", () => calistir("yeniYazi"));
+  ed.kenar.ust.append(menu.dugme, el("div", "kenar-ad", "Sagitta"), yeni);
+  // Kenar çubuğu gizliyken menü düğmesi sayfanın köşesinde kalsın.
+  const koseMenu = el("button", "kose-menu");
+  koseMenu.type = "button";
+  koseMenu.title = L("Kenar çubuğunu gizle ya da göster");
+  koseMenu.innerHTML = menu.dugme.innerHTML;
+  koseMenu.addEventListener("click", kenariAcKapa);
+  ed.sayfa.append(koseMenu);
+
+  klavyeyiKur(calistir, () => {
+    if (menu.acikMi) {
+      menu.kapat();
+      return true;
+    }
+    if (ustPencereyiKapat()) return true;
+    if (ed.dismissCard()) return true;
+    return tur.esc();
+  });
+
+  await pencere.kapanisiYakala(() => ed.finishAll());
+  await ed.openInitial();
+  await pencere.goster();
+  ed.view.focus();
+  if (!kurulumTamam() || !lisansKabulEdildi()) {
+    setTimeout(() => kurulumuAc(kurulumBag, kurulumTamam() ? "lisans" : "hosgeldin"), 600);
+  } else if (ed.typewriter) {
+    ed.status.show(L("İleri mod: yalnızca ileri · ⌫ not açar · fn D serbest"), 4);
+  }
+}
+
+ac().catch((e) => {
+  console.error(e);
+  document.body.textContent = "Sagitta açılamadı: " + String(e);
+  void pencere.goster();
+});

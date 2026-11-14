@@ -1,0 +1,52 @@
+# Her gönderimde Sagitta'nın Windows kurulum dosyasını derler.
+# Çıktı: Actions → çalışma → Artifacts → "Sagitta-Windows" (NSIS .exe ve .msi).
+name: Windows
+
+on:
+  push:
+    paths: ["windows/**", "Resources/**", ".github/workflows/windows.yml"]
+  pull_request:
+    paths: ["windows/**", "Resources/**"]
+  workflow_dispatch:
+
+jobs:
+  derle:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: windows/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: windows/src-tauri
+
+      - name: Bağımlılıklar
+        run: npm ci
+
+      - name: Denetim (tür, testler, çeviriler)
+        run: npm run denetle
+
+      - name: Kurulum dosyası
+        run: npm run tauri build
+
+      - name: Rust testleri
+        working-directory: windows/src-tauri
+        run: cargo test   # dist/ artık var (generate_context! ister)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sagitta-Windows
+          path: |
+            windows/src-tauri/target/release/bundle/nsis/*.exe
+            windows/src-tauri/target/release/bundle/msi/*.msi
+          if-no-files-found: error

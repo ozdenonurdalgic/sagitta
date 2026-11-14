@@ -8,6 +8,7 @@ import { DilAyar, kisayolOnEki, L } from "./dil.ts";
 import { type Eylem, klavyeyiKur } from "./klavye.ts";
 import { acik } from "./ozellikler.ts";
 import { Rules } from "./rules.ts";
+import { TusSesi } from "./ses.ts";
 import { Tema, temayiUygula, varsayilanPunto, Yazi, yaziYuzleriniKur } from "./tema.ts";
 import { Touch } from "./touch.ts";
 import { ayarlariAc, type Sekme } from "./ui/ayarlar.ts";
@@ -142,6 +143,7 @@ async function ac() {
       ...(acik("iskelet") ? [{ baslik: L("İskelet"), ipucu: on + "O", tik: () => calistir("iskelet") }] : []),
       ...(acik("sesliOkuma") ? [{ baslik: L("Sesli Oku"), ipucu: on + "B", tik: () => calistir("sesliOku") }] : []),
       ...(acik("kesikler") ? [{ baslik: L("Kesikler Defteri"), tik: () => calistir("kesikler") }] : []),
+      ...(acik("temmet") ? [{ baslik: L("Yazıyı Bitir (Temmet)"), tik: () => void ed.rituel.finishPiece() }] : []),
       { baslik: L("Tam ekran"), ipucu: "F11", tik: () => calistir("tamEkran") },
       { baslik: L("Kenar çubuğunu gizle ya da göster"), ipucu: "Ctrl+\\", tik: kenariAcKapa },
       { ayrac: true, baslik: "" },
@@ -180,6 +182,16 @@ async function ac() {
     if (ed.dismissCard()) return true;
     return tur.esc();
   }, () => !pencereAcik() && ed.okuma.pauseSpeech());
+
+  // Tuş sesi: yazı alanındaki her basış ve bırakış (kısayollar ve pencereler hariç).
+  const tusSesi = (e: KeyboardEvent, down: boolean) => {
+    if (pencereAcik() || e.ctrlKey || e.metaKey || (e.altKey && !e.getModifierState("AltGraph"))) return;
+    if (!(e.target as HTMLElement | null)?.closest?.(".cm-content")) return;
+    if (["Shift", "Control", "Alt", "Meta", "CapsLock", "Tab", "Escape"].includes(e.key) || e.key.startsWith("Arrow") || /^F\d+$/.test(e.key)) return;
+    TusSesi.handle(e.code, down, e.repeat);
+  };
+  window.addEventListener("keydown", (e) => tusSesi(e, true));
+  window.addEventListener("keyup", (e) => tusSesi(e, false));
 
   await pencere.kapanisiYakala(() => ed.finishAll());
   await ed.openInitial();

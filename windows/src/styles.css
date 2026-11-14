@@ -216,8 +216,14 @@ html.tam-ekran .kose-menu {
   overflow-x: hidden;
 }
 
+/* Yazı sütunu ortada (CodeMirror'un flex-grow'u sütunu sola yaslıyordu). */
+.cm-scroller {
+  justify-content: center;
+}
 .cm-content {
+  flex: 0 1 660px !important;
   max-width: 660px;
+  min-width: 0;
   margin: 0 auto;
   padding: 90px 48px 45vh !important;
   caret-color: var(--vurgu);
@@ -1220,6 +1226,7 @@ kbd {
 }
 .editor-kap.okur .cm-content {
   max-width: 570px;
+  flex-basis: 570px !important;
 }
 
 /* Sesli okunan ya da iskeletten seçilen cümle: adaçayı zemin belirir, sonra söner. */
@@ -1334,4 +1341,206 @@ kbd {
   margin-top: 5px;
   border-radius: 1.5px;
   background: color-mix(in srgb, var(--taze) 55%, transparent);
+}
+
+/* MARK: Ritüeller */
+
+/* Eşik: açılışta yalnızca bismillah ve altında dünkü satır; sonra yazı yavaşça belirir. */
+.editor-kap.esik .cm-line:not(.cm-bismillah) {
+  opacity: 0;
+}
+.editor-kap.esik .cm-bismillah {
+  animation: esik-bismillah 2.2s var(--yavas);
+}
+@keyframes esik-bismillah {
+  from {
+    opacity: 0;
+  }
+}
+.editor-kap.esik .cm-cursorLayer {
+  display: none;
+}
+.editor-kap.esik-bitis .cm-line {
+  transition: opacity 1.4s var(--yavas);
+}
+.esik-satiri {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, calc(100% - 96px));
+  text-align: center;
+  font-family: var(--govde);
+  font-style: italic;
+  font-size: max(14px, calc(var(--punto) - 2.5px));
+  line-height: 1.3;
+  color: var(--soluk);
+  opacity: 0;
+  transition: opacity 1.8s var(--yavas);
+  pointer-events: none;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.esik-satiri.gorunur {
+  opacity: 0.85;
+}
+
+/* Temmet (bitiş) satırı: ortada; soluk, küçük, italik. */
+.cm-temmet {
+  text-align: center;
+  font-style: italic;
+  font-size: max(12px, calc(var(--punto) - 4px));
+  letter-spacing: 0.04em;
+  color: var(--soluk);
+  padding-top: 36px !important;
+}
+.cm-temmet-beliren {
+  animation: temmet-beliren 1.8s var(--yavas);
+}
+@keyframes temmet-beliren {
+  from {
+    color: var(--kagit);
+  }
+}
+.kenar-bitti {
+  color: var(--soluk);
+  opacity: 0.7;
+  font-size: 0.85em;
+}
+
+/* Yaprak: biten yaprak biraz söner, son satır üste yakın gelebilsin diye altta boşluk. */
+.editor-kap.yaprak-bosluk .cm-content {
+  padding-bottom: 75vh !important;
+}
+.cm-yaprak {
+  color: color-mix(in srgb, var(--murekkep) 62%, var(--kagit));
+}
+.cm-yaprak-yeni {
+  animation: yaprak-son 1.4s var(--yavas) forwards;
+}
+@keyframes yaprak-son {
+  to {
+    color: color-mix(in srgb, var(--murekkep) 62%, var(--kagit));
+  }
+}
+.cm-yaprak-don {
+  animation: yaprak-don 1s var(--yavas);
+}
+@keyframes yaprak-don {
+  from {
+    color: color-mix(in srgb, var(--murekkep) 62%, var(--kagit));
+  }
+}
+.yaprak-etiket {
+  position: absolute;
+  right: 24px;
+  bottom: 16px;
+  font-size: 12.5px;
+  color: var(--soluk);
+  opacity: 0;
+  transition: opacity 1.8s var(--yavas);
+  pointer-events: none;
+}
+.yaprak-etiket.gorunur {
+  opacity: 1;
+  transition-duration: 1.2s;
+}
+
+/* Mürekkep izi: kenar çubuğunun altında son üç haftanın lekeleri. */
+.kenar {
+  position: relative;
+}
+.murekkep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 40px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.4s var(--yavas);
+  background: linear-gradient(to bottom, transparent, var(--kenar) 35%);
+}
+.murekkep-acik .murekkep {
+  opacity: 1;
+}
+.murekkep-acik .kenar-liste {
+  padding-bottom: 44px;
+}
+.murekkep-gecmis {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.murekkep-bugun {
+  position: absolute;
+  top: 11px;
+  width: 22px;
+  height: 22px;
+  transition:
+    transform 1.6s ease-in-out,
+    opacity 1.6s ease-in-out;
+}
+.murekkep-bugun.nefes {
+  animation: murekkep-nefes 6.4s ease-in-out infinite;
+}
+@keyframes murekkep-nefes {
+  50% {
+    transform: scale(1.14);
+    opacity: 0.72;
+  }
+}
+
+/* Yarın için tek satır */
+.yarin-kart {
+  font-style: normal;
+  z-index: 8;
+}
+.yarin-soru {
+  color: var(--soluk);
+  font-style: italic;
+  margin-bottom: 8px;
+}
+.yarin-alan {
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-style: italic;
+  color: var(--murekkep);
+  caret-color: var(--vurgu);
+}
+
+/* Ayarlar → Sesler */
+.ses-satir {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--murekkep);
+  font: inherit;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.ses-satir:hover,
+.ses-satir.secili {
+  background: var(--secim);
+}
+.ses-isaret {
+  width: 12px;
+  color: var(--vurgu);
+  font-size: 9px;
+}
+.ses-kategori {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--soluk);
+  margin: 12px 8px 4px;
 }

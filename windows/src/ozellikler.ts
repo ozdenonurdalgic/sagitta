@@ -38,6 +38,28 @@ export function ozellikBasligi(o: Ozellik): string {
   }
 }
 
+/** Ayarlarda görünen kısa ad ve tek satırlık açıklama (mac: AyarOzellikSekme.info). */
+export function ozellikBilgisi(o: Ozellik): [string, string] {
+  switch (o) {
+    case "dokunma": return [L("Dokunma sözlüğü"), L("fn Z ile geri aldığın bir düzeltmeyi Claude bir daha yapmaz.")];
+    case "hizliNot": return [L("Hızlı notlar"), L("⟦x⟧ son kelimeyi, ⟦xx⟧ son cümleyi, ⟦p⟧ paragrafı siler; ⟦?⟧ “buraya dön” işareti bırakır.")];
+    case "turEsigi": return [L("Akıllı tur"), L("Yeterince yeni metin birikmeden düzeltme turu başlamaz; daha az token gider.")];
+    case "ilhamOnbellek": return [L("İlham önbelleği"), L("Metin pek değişmediyse aynı ilhamı yeniden istemek yerine hatırlar.")];
+    case "iskelet": return [L("İskelet"), L("fn O: paragrafların ilk cümleleri ve uzunlukları, ters bir taslak gibi.")];
+    case "okurGozu": return [L("Okur Gözü"), L("fn R: yazıyı salt okunur, başka bir yazı tipiyle okursun; not bırakabilirsin.")];
+    case "sesliOkuma": return [L("Sesli okuma"), L("fn B: yazıyı Türkçe bir sesle okur; okunan cümle hafifçe belirir.")];
+    case "yanki": return [L("Yankı haritası"), L("Okur Gözü'nde yakın aralıkta tekrar eden kelimelerin altı soluk çizilir.")];
+    case "kesikler": return [L("Kesikler defteri"), L("Uzun silmeler kaybolmaz; Kesikler Defteri'nden geri alırsın.")];
+    case "yarinSatiri": return [L("Yarın satırı"), L("Kapanırken “Yarın nereden devam edeceksin?” diye tek satır sorar.")];
+    case "esik": return [L("Eşik"), L("Açılışta metinden önce bismillah ve dünkü satır belirir, sonra sessizce çekilir.")];
+    case "temmet": return [L("Temmet"), L("Yazıyı Bitir, sona tarihli ve kelime sayılı sakin bir bitiş satırı ekler.")];
+    case "sayoZili": return [L("Satır sonu zili"), L("İleri modda satır sonu zili ve şaryo sesi.")];
+    case "yaprak": return [L("Yaprak"), L("İleri modda her 250 kelimede kâğıt kayar; sayfa hissi verir.")];
+    case "vakitIsigi": return [L("Vakit ışığı"), L("Kâğıdın rengi gün boyu seherden yatsıya çok hafifçe kayar.")];
+    case "murekkepIzi": return [L("Mürekkep izi"), L("Kenar çubuğunda son üç haftanın suluboya lekeleri; sayı ve seri yok.")];
+  }
+}
+
 /** Varsayılan (mac v1.1): düzeltme hattı ve Okur Gözü açık; ritüeller, süsler ve öbür okuma araçları kapalı. */
 const varsayilanAcik = new Set<Ozellik>(["dokunma", "hizliNot", "turEsigi", "ilhamOnbellek", "okurGozu"]);
 

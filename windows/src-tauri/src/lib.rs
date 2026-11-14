@@ -210,6 +210,24 @@ async fn git(klasor: String, args: Vec<String>) -> i32 {
     .unwrap_or(-1)
 }
 
+/// git'i çalıştırır ve çıktısını döner (mürekkep izi için `git log`). Başarısızsa boş.
+#[tauri::command]
+async fn git_cikti(klasor: String, args: Vec<String>) -> String {
+    tauri::async_runtime::spawn_blocking(move || {
+        let _k = GIT_KILIDI.lock().unwrap_or_else(|e| e.into_inner());
+        let Some(g) = git_yolu() else { return String::new() };
+        let mut c = Command::new(g);
+        c.arg("-C").arg(&klasor).args(&args).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null());
+        sessiz(&mut c);
+        match c.output() {
+            Ok(o) => String::from_utf8_lossy(&o.stdout).into_owned(),
+            Err(_) => String::new(),
+        }
+    })
+    .await
+    .unwrap_or_default()
+}
+
 // MARK: - Claude Code
 
 /// Çalıştırılacak komut: ya doğrudan claude(.exe), ya da npm ile kurulmuşsa node + cli.js
@@ -441,7 +459,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
-            ev_dizini, oku, yaz, ekle, var_mi, klasor_olustur, sil, listele, git_var, git, claude_bul, claude,
+            ev_dizini, oku, yaz, ekle, var_mi, klasor_olustur, sil, listele, git_var, git, git_cikti, claude_bul, claude,
             ayar_oku, ayar_yaz, klasoru_goster, ac, simdi, yeniden_baslat, cik
         ])
         .run(tauri::generate_context!())

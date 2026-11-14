@@ -185,6 +185,31 @@ export function yaziYuzleriniKur() {
   document.head.appendChild(st);
 }
 
+/** Vakit ışığı: kâğıt ve kenar rengine karışan çok hafif ton (rituel.ts ayarlar). Koyu temada yok. */
+let vakit: { r: number; g: number; b: number; amount: number } = { r: 0, g: 0, b: 0, amount: 0 };
+export function vakitTonunuAyarla(t: typeof vakit) {
+  vakit = t;
+  vakitUygula();
+}
+
+function karistir(hex: string, t: typeof vakit): string {
+  const n = parseInt(hex.slice(1), 16);
+  const k = (v: number, w: number) => Math.round(v * (1 - t.amount) + w * 255 * t.amount);
+  const r = k((n >> 16) & 255, t.r),
+    g = k((n >> 8) & 255, t.g),
+    b = k(n & 255, t.b);
+  return "#" + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+}
+
+/** Yalnızca kâğıt ve kenar rengini (vakit tonuyla) yeniden yazar. */
+function vakitUygula() {
+  const p = Tema.palet;
+  const r = document.documentElement;
+  const ton = !p.dark && vakit.amount > 0 ? vakit : null;
+  r.style.setProperty("--kagit", ton ? karistir(p.paper, ton) : p.paper);
+  r.style.setProperty("--kenar", ton ? karistir(p.sidebar, ton) : p.sidebar);
+}
+
 /** Temayı ve yazı tipini CSS değişkenlerine döker; her şey (editör, kenar, kartlar) bunları kullanır. */
 export function temayiUygula(yumusak = true) {
   const p = Tema.palet;
@@ -207,6 +232,7 @@ export function temayiUygula(yumusak = true) {
     "--punto": `${Yazi.punto + y.delta}px`,
   };
   for (const [k, d] of Object.entries(v)) r.style.setProperty(k, d);
+  vakitUygula();
   r.dataset.koyu = p.dark ? "1" : "0";
   r.style.colorScheme = p.dark ? "dark" : "light";
   void pencere.koyuTema(p.dark);

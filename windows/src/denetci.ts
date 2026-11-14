@@ -19,6 +19,7 @@ import { Baselines, Touch } from "./touch.ts";
 import { baslik, DurumYazisi, el, IlhamKarti, KenarCubugu } from "./ui/parcalar.ts";
 import { dosyaAdi, pencere } from "./yerel.ts";
 import { Okuma } from "./okur.ts";
+import { excludingTemmet, Rituel, sparingTemmet } from "./rituel.ts";
 
 type BatchKind = "duzeltme" | "not";
 
@@ -33,6 +34,8 @@ export class Oturum {
   pendingSince: number | null = null;
   saveTimer: ReturnType<typeof setTimeout> | null = null;
   lastSaved: string;
+  /** Açıldığı andaki metin (yarın satırı yalnızca bir şey yazıldıysa sorulur). */
+  readonly acilisMetni: string;
 
   constructor(
     readonly yol: string,
@@ -42,6 +45,7 @@ export class Oturum {
     this.state = durumYarat(metin);
     this._baseline = baseline;
     this.lastSaved = metin;
+    this.acilisMetni = metin;
   }
 
   get ad() {
@@ -76,6 +80,7 @@ export class Denetci {
   private zamanlayici: ReturnType<typeof setInterval> | null = null;
   ayarlariAc: () => void = () => {};
   readonly okuma = new Okuma(this);
+  readonly rituel = new Rituel(this);
   private ilhamOnbellek: Record<string, { baglam: string; ilham: string }> = {};
 
   get typewriter(): boolean {
@@ -94,10 +99,13 @@ export class Denetci {
       hizliNot: () => acik("hizliNot"),
       geriTusu: () => this.toggleNote(),
       engellendi: () => this.status.show(L("İleri modda yapıştırma yok, elle yaz · fn D serbest")),
-      degisti: () => {
+      degisti: (delta) => {
         if (this.current) this.scheduleSave(this.current);
         this.card.dim();
+        // Güncelleme bitince (CodeMirror güncelleme sırasında yeni işlem kabul etmez).
+        queueMicrotask(() => this.rituel.textChanged(delta));
       },
+      temmet: () => acik("temmet"),
       okur: () => this.okuma.okurDurumu(),
       okurGeri: () => this.okuma.toggleReaderNote(),
       okurEngellendi: () => this.okuma.blocked(),
@@ -105,12 +113,13 @@ export class Denetci {
       esle: (ch) => this.okuma.esle(ch),
     });
     this.okuma.kur();
+    void this.rituel.kur();
     this.ileriSinifi();
     this.kenar.onSelect = (yol) => void this.switchTo(yol);
     // Bir pencere (ayarlar, sihirbaz) kapanınca yazıya dönülsün.
     document.addEventListener("sagitta-pencere-kapandi", () => this.view.focus());
     Ayar.dinle((k) => {
-      if (k === "ozellik.hizliNot") this.view.dispatch({ effects: yenidenBicimle.of(null) });
+      if (k === "ozellik.hizliNot") this.yenidenBicimle();
     });
     void kalici.oku("ilham_onbellek.json").then((s) => {
       try {
@@ -121,6 +130,10 @@ export class Denetci {
     });
   }
 
+  yenidenBicimle() {
+    this.view.dispatch({ effects: yenidenBicimle.of(null) });
+  }
+
   // MARK: - Yazılar
 
   async openInitial() {
@@ -129,6 +142,7 @@ export class Denetci {
     await this.show(await this.session(yol));
     await this.kenariYenile();
     this.zamanlayici = setInterval(() => this.periodicCheck(), ARALIK);
+    void this.rituel.startThreshold();
   }
 
   async session(yol: string): Promise<Oturum> {
@@ -160,12 +174,16 @@ export class Denetci {
   async show(s: Oturum) {
     this.shownYol = s.yol;
     this.card.hide();
-    if (this.current && this.current !== s) this.okuma.leaveReadingModes();
+    if (this.current && this.current !== s) {
+      this.okuma.leaveReadingModes();
+      this.rituel.endThreshold();
+    }
     const swap = () => {
       if (this.current) this.current.state = this.view.state;
       this.view.setState(s.state);
       this.current = s;
       if (this.typewriter) this.imleciSonaKoy();
+      this.rituel.refreshYaprak();
       this.view.focus();
     };
     if (!this.current) {
@@ -210,7 +228,7 @@ export class Denetci {
     const list = await Depo.list();
     const basliklar = new Map<string, string>();
     for (const s of this.sessions.values()) basliklar.set(s.yol, baslik(this.metin(s).slice(0, 1200)));
-    this.kenar.doldur(list, this.current?.yol ?? null, basliklar);
+    this.kenar.doldur(list, this.current?.yol ?? null, basliklar, (yol) => this.rituel.bitti(dosyaAdi(yol)));
   }
 
   scheduleSave(s: Oturum) {
@@ -379,8 +397,12 @@ export class Denetci {
       return;
     }
     // Çok uzun bölge bir cümle sonunda kesilir; kalanı sonraki tura bekler.
-    const clipped = reg.len > 12000;
+    let clipped = reg.len > 12000;
     reg = Diff.clip(reg, ns, 12000);
+    // Temmet satırına Claude dokunmaz; ondan sonrası bekleyen kalır.
+    const beforeTemmet = son(reg);
+    reg = excludingTemmet(reg, ns);
+    if (son(reg) < beforeTemmet) clipped = true;
     if (quick) {
       // ⟦?⟧ içindeki "?" cümle sonu sayılmasın: işaret bölünmesin.
       reg = Notes.expand(reg, ns);
@@ -408,7 +430,7 @@ export class Denetci {
       let corrected = reply;
       if (kaliplar) corrected = applyPhrases(corrected);
       corrected = Notes.reinsert(marks, sendText, corrected);
-      let forward = Diff.changes(original, corrected, pre, post, preStart);
+      let forward = sparingTemmet(Diff.changes(original, corrected, pre, post, preStart), text);
       // Alt+Z ile geri alınmış çiftler bir daha uygulanmaz.
       if (acik("dokunma")) forward = forward.filter((c) => !Touch.contains(c.from, c.to));
       const [fixed, applied] = Diff.applyReporting(forward, text);
@@ -519,7 +541,7 @@ export class Denetci {
     const edits = Notes.parse(obj);
     const added = Rules.add(Rules.parse(obj));
     const simdi = this.metin(s);
-    const changes = Notes.changes(edits, sent, simdi);
+    const changes = sparingTemmet(Notes.changes(edits, sent, simdi), simdi);
     if (changes.length === 0) return true;
     // Silinen notların tersi üretilmez; düzenlemelerin tersi doğru bağlamla kurulur.
     const { applied, inverse } = await this.applyChanges(changes, s, (c) => !c.from.includes(Notes.open));
@@ -701,6 +723,8 @@ export class Denetci {
 
   /** Uygulama kapanırken: her şeyi kaydet, son kontrolü yap, commit et (en fazla 25 sn). */
   async finishAll() {
+    // Yarın için tek satır (açıksa): önce sorulur, sonra kapanış sürer.
+    await this.rituel.askTomorrow();
     if (this.zamanlayici) clearInterval(this.zamanlayici);
     const isler: Promise<void>[] = [];
     for (const s of this.sessions.values()) {

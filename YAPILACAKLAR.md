@@ -85,7 +85,8 @@ Hepsi tokensiz, Yazı → Özellikler'den tek tek kapanır. Kod: Ritual.swift (+
   (Actions → Artifacts). Taşınan: düzeltme hattı, notlar/hızlı notlar, kurallar, dokunma, kalıplar/Dinî paket, ilham,
   İleri mod, temalar/yazı tipleri, ayarlar, sihirbaz, tur, belgeler (TR/EN/AZ). Kısayollar: sol Alt+harf (AltGr hariç),
   isteğe bağlı Ctrl+Shift. Eşdeğerlik: tests/esdeger/calistir.sh (mac'te) 610 vaka 0 fark; `npm run denetle`.
-  Sonraki turlar: Okur Gözü, müzik, zeminler, ritüeller, tuş sesleri, dışa aktarma. Windows'ta henüz gerçek
+  15 Kasım "windowsu tamamla": SIRAYLA taşınıyor. BİTTİ: Okur Gözü/iskelet/sesli okuma/yankı/kesikler (90dcb54).
+  SIRADA: ritüeller (Ritual/Takvim/Murekkep/MolaKarti/Zil) → tuş sesleri → zeminler (+Derinlik) → müzik → dışa aktarma → belgeler. Windows'ta henüz gerçek
   çalıştırma yok: ilk geri bildirim arkadaştan / Actions çıktısından gelecek.
   LISANS: windows/belgeler/*LISANS.md'de "Apple Mac bilgisayarlar" → "Mac ya da Windows bilgisayarlar" (avukata sor).
 - AKADEMİK MOD (kullanıcı istedi, 12 Kasım): denklemler dahil. Öneri: metinde LaTeX `$...$` (dosya düz .txt kalır),

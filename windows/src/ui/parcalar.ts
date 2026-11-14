@@ -116,7 +116,7 @@ export class KenarCubugu {
     this.liste.setAttribute("role", "listbox");
   }
 
-  doldur(belgeler: BelgeBilgi[], secili: string | null, basliklar: Map<string, string>) {
+  doldur(belgeler: BelgeBilgi[], secili: string | null, basliklar: Map<string, string>, bitti: (yol: string) => boolean = () => false) {
     this.secili = secili;
     this.liste.replaceChildren(
       ...belgeler.map((b) => {
@@ -124,6 +124,7 @@ export class KenarCubugu {
         satir.type = "button";
         satir.setAttribute("role", "option");
         const ad = el("div", "kenar-baslik", basliklar.get(b.yol) ?? baslik(b.bas));
+        if (bitti(b.yol)) ad.append(el("span", "kenar-bitti", " ✓"));
         const tarih = el("div", "kenar-tarih", tarihBicimi(new Date(b.degisme), { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }));
         satir.append(ad, tarih);
         satir.addEventListener("click", () => this.onSelect(b.yol));

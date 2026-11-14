@@ -7,7 +7,7 @@ import {
   acik,
   type Ozellik,
   ozellikAyarla,
-  ozellikBasligi,
+  ozellikBilgisi,
   ozellikGruplari,
   paketAciklamasi,
   paketAcik,
@@ -15,6 +15,7 @@ import {
   paketBasligi,
   paketler,
 } from "../ozellikler.ts";
+import { duzeyAdi, duzeyler, KAPALI, type Kategori, kategoriAdi, paketler as tusPaketleri, TusSesi } from "../ses.ts";
 import { items as kaliplar, kalipBasligi } from "../phrases.ts";
 import { Rules, ruleTitle } from "../rules.ts";
 import {
@@ -36,7 +37,7 @@ import { pencere as sistem, yerel } from "../yerel.ts";
 import { el } from "./parcalar.ts";
 import { dugme, PastelPencere, sor } from "./pencere.ts";
 
-export type Sekme = "genel" | "gorunum" | "claude" | "ozellikler" | "kisayollar";
+export type Sekme = "genel" | "gorunum" | "claude" | "sesler" | "ozellikler" | "kisayollar";
 
 export interface AyarBaglanti {
   kurulumuAc(): void;
@@ -99,6 +100,7 @@ class AyarlarPenceresi {
       ["genel", L("Genel")],
       ["gorunum", L("Görünüm")],
       ["claude", L("Yazım & Claude")],
+      ["sesler", L("Sesler")],
       ["ozellikler", L("Özellikler")],
       ["kisayollar", L("Kısayollar")],
     ];
@@ -139,6 +141,8 @@ class AyarlarPenceresi {
         return this.gorunum();
       case "claude":
         return this.claude();
+      case "sesler":
+        return this.sesler();
       case "ozellikler":
         return this.ozellikler();
       case "kisayollar":
@@ -379,13 +383,49 @@ class AyarlarPenceresi {
     return out;
   }
 
+  // MARK: Sesler
+
+  private sesler(): Node[] {
+    const satir = (id: string, ad: string) => {
+      const b = el("button", "ses-satir" + (TusSesi.packID === id ? " secili" : ""), [el("span", "ses-isaret", TusSesi.packID === id ? "●" : ""), ad]);
+      b.type = "button";
+      b.addEventListener("click", () => {
+        TusSesi.packID = id;
+        void TusSesi.preview();
+        this.yenile();
+      });
+      return b;
+    };
+    const liste = kutu(satir(KAPALI, L("Kapalı — sessiz yazış")));
+    for (const k of ["Mekanik", "Daktilo", "Yumuşak"] as Kategori[]) {
+      liste.append(el("div", "ses-kategori", kategoriAdi(k)));
+      for (const p of tusPaketleri().filter((p) => p.category === k)) liste.append(satir(p.id, p.title));
+    }
+    const duzey = secim(duzeyler.map(([a]) => [a, duzeyAdi(a)] as [string, string]), TusSesi.volumeName, (v) => (TusSesi.volumeName = v));
+    return [
+      bolum(L("Tuş sesi")),
+      liste,
+      bolum(L("Ses düzeyi")),
+      kutu(
+        sira(duzey, dugme(L("Dinle"), "ikincil", () => void TusSesi.preview())),
+        anahtar(L("Her tuşta aynı ses"), L("Harf, boşluk, Enter ve silme aynı tek sesi çıkarır; bırakma sesi yoktur."), TusSesi.uniform, (v) => (TusSesi.uniform = v)),
+      ),
+      bolum(L("İleri mod sesleri")),
+      kutu(
+        anahtar(ozellikBilgisi("sayoZili")[0], ozellikBilgisi("sayoZili")[1], acik("sayoZili"), (v) => ozellikAyarla("sayoZili", v)),
+        not(L("Zil yerelde üretilir ve tuş sesi düzeyine uyar; tuş sesi “Kapalı”yken o da susar.")),
+      ),
+      not(L("Tuş sesleri gerçek mekanik klavye kayıtlarıdır (Mechvibes, MIT lisansı).")),
+    ];
+  }
+
   // MARK: Özellikler ve paketler
 
   private ozellikler(): Node[] {
     return [
       ...ozellikGruplari().flatMap(([ad, liste]) => [
         bolum(ad),
-        kutu(...liste.map((o: Ozellik) => anahtar(ozellikBasligi(o), "", acik(o), (v) => ozellikAyarla(o, v)))),
+        kutu(...liste.map((o: Ozellik) => anahtar(ozellikBilgisi(o)[0], ozellikBilgisi(o)[1], acik(o), (v) => ozellikAyarla(o, v)))),
       ]),
       bolum(L("Paketler")),
       kutu(

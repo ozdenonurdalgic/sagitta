@@ -110,6 +110,7 @@ export const yerel = {
   },
   gitVar: () => (tauriIcinde ? invoke<boolean>("git_var") : Promise.resolve(false)),
   git: (klasor: string, args: string[]) => (tauriIcinde ? invoke<number>("git", { klasor, args }) : Promise.resolve(0)),
+  gitCikti: (klasor: string, args: string[]) => (tauriIcinde ? invoke<string>("git_cikti", { klasor, args }) : Promise.resolve("")),
   claudeBul: () => (tauriIcinde ? invoke<string | null>("claude_bul") : Promise.resolve("(tarayıcıda sahte Claude)")),
   async claude(p: { model: string; sistem: string; girdi: string; efor?: string; sure?: number; calisma?: string }): Promise<string> {
     if (tauriIcinde) return invoke<string>("claude", p);

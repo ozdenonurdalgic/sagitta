@@ -17,6 +17,7 @@ import {
 } from "@codemirror/state";
 import { Decoration, type DecorationSet, EditorView, keymap, ViewPlugin, type ViewUpdate } from "@codemirror/view";
 import * as Notes from "./notes.ts";
+import { temmetAraligi } from "./takvim.ts";
 import { isBismillahSatiri } from "./tema.ts";
 
 /** Programın kendi değişiklikleri (Claude, notlar): İleri mod kilidine takılmaz. */
@@ -28,7 +29,10 @@ export interface EditorKancalari {
   hizliNot(): boolean;
   geriTusu(): void;
   engellendi(): void;
-  degisti(): void;
+  /** Yazarın değişikliği; `delta`: eklenen − silinen karakter. */
+  degisti(delta: number): void;
+  /** Temmet (bitiş) satırı biçimlensin mi. */
+  temmet(): boolean;
   /** Okur Gözü açıksa açık notun [⟦ konumu, son] aralığı (not yoksa null); kapalıysa undefined. */
   okur(): { not: [number, number] | null } | undefined;
   okurGeri(): void;
@@ -45,6 +49,7 @@ let kanca: EditorKancalari = {
   geriTusu: () => {},
   engellendi: () => {},
   degisti: () => {},
+  temmet: () => false,
   okur: () => undefined,
   okurGeri: () => {},
   okurEngellendi: () => {},
@@ -139,6 +144,7 @@ const ileriTuslari = keymap.of([
 const notDeco = Decoration.mark({ class: "cm-not" });
 const isaretDeco = Decoration.mark({ class: "cm-isaret" });
 const bismillahDeco = Decoration.line({ class: "cm-bismillah", attributes: { dir: "rtl" } });
+const temmetDeco = Decoration.line({ class: "cm-temmet" });
 
 function bicimle(state: EditorState): DecorationSet {
   const b = new RangeSetBuilder<Decoration>();
@@ -146,7 +152,12 @@ function bicimle(state: EditorState): DecorationSet {
   const ilk = doc.line(1);
   if (isBismillahSatiri(ilk.text)) b.add(ilk.from, ilk.from, bismillahDeco);
   const metin = doc.toString();
-  if (!Notes.has(metin)) return b.finish();
+  const t = kanca.temmet() ? temmetAraligi(metin) : null;
+  let temmetSatir = t ? doc.lineAt(t.loc) : null;
+  if (!Notes.has(metin)) {
+    if (temmetSatir && temmetSatir.from > 0) b.add(temmetSatir.from, temmetSatir.from, temmetDeco);
+    return b.finish();
+  }
   const n = Notes.scan(metin);
   const hizli = kanca.hizliNot();
   const hepsi = [...n.closed, ...(n.open ? [n.open] : [])];
@@ -154,8 +165,13 @@ function bicimle(state: EditorState): DecorationSet {
     if (r.len === 0) continue;
     const isaret = hizli && r !== n.open && Notes.kind(r, metin) === "marker";
     // Bismillah satırının dekorasyonu 0'da; aralıklar sırayla eklenir.
+    if (temmetSatir && temmetSatir.from > 0 && temmetSatir.from <= r.loc) {
+      b.add(temmetSatir.from, temmetSatir.from, temmetDeco);
+      temmetSatir = null;
+    }
     b.add(r.loc, r.loc + r.len, isaret ? isaretDeco : notDeco);
   }
+  if (temmetSatir && temmetSatir.from > 0) b.add(temmetSatir.from, temmetSatir.from, temmetDeco);
   return b.finish();
 }
 
@@ -216,12 +232,14 @@ const degisimDinleyici = ViewPlugin.fromClass(
       const kullanici = u.transactions.filter((t) => t.docChanged && !t.annotation(icDegisiklik));
       if (kullanici.length === 0) return;
       // Kesikler defteri: yazarın 80 karakterden uzun sildiği ya da değiştirdiği parça.
+      let delta = 0;
       for (const t of kullanici) {
-        t.changes.iterChanges((fromA, toA) => {
+        t.changes.iterChanges((fromA, toA, fromB, toB) => {
           if (toA - fromA >= 80) kanca.kesik(t.startState.doc.sliceString(fromA, toA));
+          delta += toB - fromB - (toA - fromA);
         });
       }
-      kanca.degisti();
+      kanca.degisti(delta);
     }
   },
 );

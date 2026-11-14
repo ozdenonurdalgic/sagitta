@@ -3,10 +3,11 @@ import { readFileSync } from "node:fs";
 import * as Diff from "../../src/diff.ts";
 import * as Notes from "../../src/notes.ts";
 import * as O from "../../src/okuma.ts";
+import * as T from "../../src/takvim.ts";
 
 const cases = JSON.parse(readFileSync(0, "utf8")) as { a: string; b: string; edits?: [string, string][] }[];
 const ch = (c: Diff.Change) => ({ before: c.before, from: c.from, to: c.to, after: c.after, hint: c.hint });
-const out = cases.map((c) => {
+const out = cases.map((c, i) => {
   const { a, b } = c;
   const r: Record<string, unknown> = {};
   r.hunks = Diff.hunks(a, b).map((h) => [h.o[0], h.o[1], h.c[0], h.c[1]]);
@@ -42,6 +43,19 @@ const out = cases.map((c) => {
   r.fold = O.fold(b);
   r.stripNotes = O.stripNotes(b);
   r.cuts = O.parseCuts(`=== 1 Ocak 2026, 10.00 ===\n${a}\n\n=== 2 Ocak 2026, 11.30 ===\n${b}\n\n`);
+  const tarih = new Date((1_700_000_000 + i * 86_400 * 37.3) * 1000);
+  const ist = "Europe/Istanbul";
+  r.temmet = T.temmetSatiri(tarih, i * 137, ist, i % 2 === 0);
+  const tr_ = T.temmetAraligi(b + "\n" + T.temmetSatiri(tarih, 3, ist) + "\nson");
+  r.temmetRange = tr_ ? [tr_.loc, tr_.len] : [];
+  r.sonCumle = T.sonCumle(b, 40);
+  r.kelime = T.kelimeSayisi(b);
+  r.body = T.govde(b);
+  const v = T.vakitler(tarih, 41.0 + (i % 7) * 3, 28.98 - (i % 5) * 20, ist);
+  r.vakit = [v.imsak, v.gunes, v.ogle, v.ikindi, v.aksam, v.yatsi, v.gunBasi].map((x) => Math.round(x));
+  const tn = T.VakitIsigi.ton(tarih.getTime() + i * 3700 * 1000, v);
+  r.ton = [tn.r, tn.g, tn.b, tn.amount].map((x) => Math.round(x * 1e9) / 1e9);
+  r.murekkep = T.murekkepSay(`gün: 2026-11-0${i % 9}\n+` + b + "\n+++ x\n-silinen\n");
   return r;
 });
 const sirala = (v: unknown): unknown =>

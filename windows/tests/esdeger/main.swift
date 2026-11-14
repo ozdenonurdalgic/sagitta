@@ -44,6 +44,20 @@ for c in cases {
     r["fold"] = ReadingLogic.fold(b)
     r["stripNotes"] = ReadingLogic.stripNotes(b)
     r["cuts"] = ReadingLogic.parseCuts("=== 1 Ocak 2026, 10.00 ===\n\(a)\n\n=== 2 Ocak 2026, 11.30 ===\n\(b)\n\n").map { [$0.0, $0.1] }
+    // Takvim
+    let i = out.count
+    let tarih = Date(timeIntervalSince1970: 1_700_000_000 + Double(i) * 86_400 * 37.3)
+    let ist = TimeZone(identifier: "Europe/Istanbul")!
+    r["temmet"] = TemmetSatiri.make(date: tarih, words: i * 137, tz: ist, dini: i % 2 == 0)
+    r["temmetRange"] = TemmetSatiri.range(in: (b + "\n" + TemmetSatiri.make(date: tarih, words: 3, tz: ist) + "\nson") as NSString).map { [$0.location, $0.length] } ?? []
+    r["sonCumle"] = Metin.lastSentence(b, limit: 40) ?? NSNull()
+    r["kelime"] = Metin.wordCount(b)
+    r["body"] = Metin.body(b)
+    let v = Gunes.vakitler(for: tarih, lat: 41.0 + Double(i % 7) * 3, lon: 28.98 - Double(i % 5) * 20, tz: ist)
+    r["vakit"] = [v.imsak, v.gunes, v.ogle, v.ikindi, v.aksam, v.yatsi, v.gunBasi].map { Int(($0.timeIntervalSince1970 * 1000).rounded()) }
+    let tn = VakitIsigi.ton(at: tarih.addingTimeInterval(Double(i) * 3700), v)
+    r["ton"] = [tn.r, tn.g, tn.b, tn.amount].map { ($0 * 1e9).rounded() / 1e9 }
+    r["murekkep"] = MurekkepSayim.parse("gün: 2026-11-0\(i % 9)\n+" + b + "\n+++ x\n-silinen\n")
     out.append(r)
 }
 let o = try! JSONSerialization.data(withJSONObject: out, options: [.sortedKeys])

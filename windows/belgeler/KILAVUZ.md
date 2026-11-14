@@ -97,6 +97,7 @@ Geri dönüp düzeltmek yerine not bırakırsın:
 - **Editörün sorusu:** Okur Gözü'nde **fn I**, ilham yerine sakin bir editörün üç satırını getirir: yazının gerçekte başladığı cümle, ilginin düştüğü yer ve “Bu yazının tek cümlelik iddiası ne?”. Yalnızca senin cümlelerini anar, yeni cümle önermez.
 - **Yankı haritası:** Okur Gözü'nde birbirine yakın yerlerde tekrar eden kelime köklerinin altı soluk lavanta bir çizgiyle belirir.
 - **fn B · Sesli okuma:** yazını Windows'un bu bilgisayardaki sesiyle okur; okunan cümle hafifçe belirip söner. Yalnızca cihazdaki sesler kullanılır, metin hiçbir yere gitmez. İmlecin paragrafından başlar (İleri modda ya da sondaysan baştan). **Boşluk** duraklatır, fn B ya da Esc durdurur. Yazı dilinde ses yoksa: Windows Ayarlar → Saat ve dil → Konuşma → Ses ekle.
+- **fn 3 · Derin okuma:** yazının son paragrafları yan yana iki kopya olarak gelir. Gözlerini hafifçe şaşılaştırıp üstteki iki noktayı üçe indirince metin derinleşir: şu anki cümle (İleri modda son cümle, serbest modda imlecin cümlesi) en önde, onun paragrafı biraz geride, eski paragraflar giderek daha geride; ⟦notlar⟧ metnin önünde ayrı bir katmanda süzülür. Bu sırada Claude bir kelimeyi düzeltirse o kelime bir an öne çıkıp yerine oturur. Önce düz gelir, gözler oturunca yavaşça derinleşir. ↑ ↓ ve tekerlek kaydırır; başka bir tuşa basınca yazıya dönersin, bastığın tuş yazılır. Yazarken metin hep düz kalır; bu ayrı bir okuma anıdır. Özellikler'de “Derin okuma kendiliğinden” açıksa yarım dakika dokunmayınca kendisi açılır (Derinlik zemininin bakış anının yerine). Uzun bakmak gözü yorar, herkes de göremeyebilir.
 - **Kesikler defteri:** serbest modda 80 karakterden uzun sildiğin ya da değiştirdiğin parçalar sessizce saklanır. Menü → Kesikler Defteri'nde birine tıklayınca panoya kopyalanır.
 
 Okuma araçlarından Okur Gözü açık gelir; iskelet, sesli okuma, yankı haritası ve kesikler defteri Ayarlar → Özellikler'den açılır.
@@ -167,6 +168,7 @@ Mac sürümündeki cihaz içi Apple modeli Windows'ta yoktur; düzeltme ve ilham
 - **fn O** · iskelet
 - **fn R** · Okur Gözü
 - **fn B** · sesli oku (**Boşluk** duraklatır)
+- **fn 3** · derin okuma (şaşı bakış)
 - **fn M** · müzik
 
 **İleri mod ve notlar**

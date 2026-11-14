@@ -14,6 +14,7 @@ export type Eylem =
   | "iskelet" // O
   | "sesliOku" // B
   | "muzik" // M
+  | "derinOkuma" // 3
   | "kesikler"
   | "disaAktar"
   | "yazdir"
@@ -38,6 +39,7 @@ export const harfler: Record<string, Eylem> = {
   KeyO: "iskelet",
   KeyB: "sesliOku",
   KeyM: "muzik",
+  Digit3: "derinOkuma",
 };
 
 export function klavyeyiKur(calistir: (e: Eylem) => void, esc: () => boolean, bosluk: () => boolean = () => false) {

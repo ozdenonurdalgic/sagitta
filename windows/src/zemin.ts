@@ -2,6 +2,7 @@
 // pastel zemin, Derinlik zemininin bakış anı ve Mola: Derinlik Kartı. Çizim zemin-cizim.ts'te.
 import { Ayar } from "./ayarlar.ts";
 import { L } from "./dil.ts";
+import { acik } from "./ozellikler.ts";
 import { Tema } from "./tema.ts";
 import { el } from "./ui/parcalar.ts";
 import { dugme, pencereAcik, PastelPencere } from "./ui/pencere.ts";
@@ -50,6 +51,8 @@ export function zeminRengi(): ZeminRenk {
 export interface ZeminBaglanti {
   /** Okur Gözü açık mı (zemin yarı yarıya solar). */
   okur(): boolean;
+  /** Derin okuma açık mı (bakış anı o sırada durur). */
+  derin(): boolean;
   /** Bakış anında soluklaşan yazı (CodeMirror). */
   yazi: HTMLElement;
 }
@@ -178,7 +181,7 @@ export class ZeminGorunumu {
   /** Derinlik: 30 sn dokunulmazsa yazı yavaşça (~3 sn) çekilir; ilk dokunuşta hızla geri gelir. */
   private bakisAni(z: ZeminCizici, real: number) {
     const aktif =
-      z.tur === "derinlik" && !this.b.okur() && !pencereAcik() && document.hasFocus() && performance.now() - this.sonEtkinlik > ZeminGorunumu.bakisBekleme * 1000;
+      z.tur === "derinlik" && !this.b.okur() && !this.b.derin() && !acik("derinOkuma") && !pencereAcik() && document.hasFocus() && performance.now() - this.sonEtkinlik > ZeminGorunumu.bakisBekleme * 1000;
     const hedef = aktif ? 1 : 0;
     const once = this.odak;
     const hiz = hedef > this.odak ? 0.35 : 2.5;

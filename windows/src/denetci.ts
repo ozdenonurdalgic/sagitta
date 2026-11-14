@@ -21,6 +21,7 @@ import { dosyaAdi, pencere } from "./yerel.ts";
 import { Okuma } from "./okur.ts";
 import { excludingTemmet, Rituel, sparingTemmet } from "./rituel.ts";
 import { ZeminGorunumu } from "./zemin.ts";
+import { DerinOkuma } from "./derin.ts";
 
 type BatchKind = "duzeltme" | "not";
 
@@ -83,6 +84,8 @@ export class Denetci {
   readonly okuma = new Okuma(this);
   readonly rituel = new Rituel(this);
   zemin!: ZeminGorunumu;
+  /** Derin okuma (fn 3, derin.ts). */
+  derin!: DerinOkuma;
   private ilhamOnbellek: Record<string, { baglam: string; ilham: string }> = {};
 
   get typewriter(): boolean {
@@ -96,8 +99,21 @@ export class Denetci {
     this.sayfa.append(this.editorKap, this.status.kok, this.card.kok);
     kok.append(this.kenar.kok, this.sayfa);
     this.view = editorYarat(this.editorKap);
-    this.zemin = new ZeminGorunumu({ okur: () => this.okuma.reader, yazi: this.view.dom });
+    this.zemin = new ZeminGorunumu({ okur: () => this.okuma.reader, derin: () => this.derin?.acik ?? false, yazi: this.view.dom });
     this.sayfa.prepend(this.zemin.kok);
+    this.derin = new DerinOkuma({
+      kaynak: () => {
+        const metin = this.view.state.doc.toString();
+        return { metin, imlec: this.typewriter ? metin.length : this.view.state.selection.main.head };
+      },
+      surum: () => this.view.state.doc,
+      okur: () => this.okuma.reader,
+      kartAcik: () => this.card.isShown,
+      kartiKapat: () => void this.dismissCard(),
+      durum: (m) => this.status.show(m),
+      yaziyaHazir: () => this.view.hasFocus && !this.view.composing,
+    });
+    this.editorKap.after(this.derin.kok);
     kancalariKur({
       ileri: () => this.typewriter,
       hizliNot: () => acik("hizliNot"),
@@ -632,6 +648,7 @@ export class Denetci {
     }
     // 3) Yeniler adaçayı renginde belirir, 4) sonra yavaşça mürekkebe döner (CSS animasyonu, 2,9 sn).
     this.view.dispatch({ effects: boyaEkle.of(taze) });
+    this.derin?.duzeltildi(taze.map((t) => ({ loc: t.from, len: t.to - t.from })));
     setTimeout(() => this.view.dispatch({ effects: boyaTemizle.of({ sinif: "cm-beliren" }) }), 3000);
     return { applied: p.map(([, c]) => c), inverse: ters(p, beforeText) };
   }

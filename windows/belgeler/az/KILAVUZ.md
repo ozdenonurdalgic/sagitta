@@ -97,6 +97,7 @@ Geri qayıdıb düzəltmək əvəzinə qeyd qoyursan:
 - **Redaktorun sualı:** Oxucu Gözü-ndə **fn I** ilham əvəzinə sakit bir redaktorun üç sətrini gətirir: yazının əslində başladığı cümlə, marağın düşdüyü yer və “Bu yazının bir cümləlik iddiası nədir?”. Yalnız sənin cümlələrini xatırladır, yeni cümlə təklif etmir.
 - **Əks-səda xəritəsi:** Oxucu Gözü-ndə bir-birinə yaxın yerlərdə təkrarlanan söz köklərinin altında solğun lavanda xətt görünür.
 - **fn B · Səsli oxu:** yazını bu kompüterdəki Windows səsi ilə oxuyur; oxunan cümlə yüngülcə işıqlanıb sönür. Yalnız cihazdakı səslər işlədilir, mətn heç yerə getmir. Kursorun olduğu abzasdan başlayır (İrəli rejimdə və ya sondasansa, əvvəldən). **Boşluq** fasilə verir, fn B və ya Esc dayandırır. Yazı dilində səs yoxdursa: Windows Parametrləri → Vaxt və dil → Danışıq → Səs əlavə et.
+- **fn 3 · Dərin oxu:** yazının son abzasları yan-yana iki surət kimi gəlir. Gözlərini bir az çəpləşdirib yuxarıdakı iki nöqtəni üçə endirəndə mətn dərinləşir: indiki cümlə (İrəli rejimdə son cümlə, sərbəst rejimdə kursorun cümləsi) ən öndə, onun abzası bir az geridə, köhnə abzaslar getdikcə daha geridə; ⟦qeydlər⟧ mətnin önündə ayrıca bir qatda süzülür. Bu vaxt Claude bir sözü düzəltsə, o söz bir anlıq önə çıxıb yerinə oturur. Əvvəl düz gəlir, gözlər oturanda yavaş-yavaş dərinləşir. ↑ ↓ və təkər sürüşdürür; başqa bir düyməyə basanda yazıya qayıdırsan, basdığın düymə yazılır. Yazarkən mətn həmişə düz qalır; bu ayrıca bir oxu anıdır. Xüsusiyyətlər bölməsində “Dərin oxu öz-özünə” açıqdırsa, yarım dəqiqə toxunmayanda özü açılır (Dərinlik fonunun baxış anının yerinə). Uzun baxmaq gözü yorur, hamı da görə bilməyə bilər.
 - **Kəsiklər dəftəri:** sərbəst rejimdə sildiyin və ya dəyişdirdiyin 80 simvoldan uzun parçalar səssizcə saxlanır. Menyu → Kəsiklər dəftəri-ndə birinə klikləyəndə mübadilə buferinə köçürülür.
 
 Oxu alətlərindən Oxucu Gözü açıq gəlir; skelet, səsli oxu, əks-səda xəritəsi və kəsiklər dəftəri Parametrlər → Xüsusiyyətlər bölməsindən açılır.
@@ -167,6 +168,7 @@ Mac versiyasındakı cihazdakı Apple modeli Windows-da yoxdur; düzəliş və i
 - **fn O** · skelet
 - **fn R** · Oxucu Gözü
 - **fn B** · səsli oxu (**Boşluq** fasilə verir)
+- **fn 3** · dərin oxu (çəp baxış)
 - **fn M** · musiqi
 
 **İrəli rejim və qeydlər**

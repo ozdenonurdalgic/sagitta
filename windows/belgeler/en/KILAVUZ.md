@@ -97,6 +97,7 @@ Instead of going back to fix something, you leave a note:
 - **The editor's question:** in Reader's Eye, **fn I** brings three lines from a calm editor instead of inspiration: the sentence where the piece really begins, the place where interest drops, and “What is this piece's one-sentence claim?”. It quotes only your own sentences and never suggests new ones.
 - **Echo map:** in Reader's Eye, word roots repeated close to each other are underlined with a faint lavender line.
 - **fn B · Read aloud:** reads your piece with a Windows voice installed on this computer; the sentence being read softly lights up and fades. Only on-device voices are used; the text goes nowhere. It starts from the cursor's paragraph (from the beginning in Forward mode or if you're at the end). **Space** pauses, fn B or Esc stops. If there's no voice for your writing language: Windows Settings → Time & language → Speech → Add voices.
+- **fn 3 · Deep reading:** the last paragraphs of your piece appear as two copies side by side. Cross your eyes gently until the two dots above become three, and the text gains depth: the current sentence (the last one in Forward mode, the cursor's sentence in free mode) is in front, its paragraph a little behind, older paragraphs further and further back; ⟦notes⟧ float in their own layer in front of the text. If Claude corrects a word meanwhile, that word steps forward for a moment and settles back. It starts flat and deepens slowly once your eyes have settled. ↑ ↓ and the scroll wheel scroll; any other key takes you back to writing, and the key you pressed is typed. While you write the text always stays flat; this is a separate reading moment. With “Deep reading on its own” on in Features, it opens by itself after half a minute untouched (instead of the Depth backdrop's gaze moment). Staring long tires the eyes, and not everyone can see it.
 - **Cuttings notebook:** in free mode, passages longer than 80 characters that you delete or replace are quietly saved. In the menu → Cuttings Notebook, click one to copy it to the clipboard.
 
 Of the reading tools, Reader's Eye comes turned on; the skeleton, read aloud, echo map and cuttings notebook are turned on in Settings → Features.
@@ -167,6 +168,7 @@ The Mac version's on-device Apple model isn't available on Windows; correction a
 - **fn O** · skeleton
 - **fn R** · Reader's Eye
 - **fn B** · read aloud (**Space** pauses)
+- **fn 3** · deep reading (cross-eyed)
 - **fn M** · music
 
 **Forward mode and notes**

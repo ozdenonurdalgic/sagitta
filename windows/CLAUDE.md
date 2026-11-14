@@ -51,6 +51,7 @@ Rust side: `cd src-tauri && cargo test` (the real Claude test is `#[ignore]`d: `
 | `src/ses.ts`                 | `KeySound.swift`, `Zil.swift`         | key sounds (Web Audio), line-end bell and carriage     |
 | `src/zemin-cizim.ts`, `zemin.ts` | `Zemin*.swift`, `Otostereogram.swift`, `MolaKarti.swift` | backdrops (canvas), Depth gaze moment, Break: Depth card |
 | `src/muzik/*`                | `Muzik*.swift`                        | Tidal interpreter, generator, mood, synth (Web Audio), own-code file |
+| `src/derin-mantik.ts`, `derin.ts` | `DerinOkumaMantik.swift`, `DerinOkuma.swift` | Deep reading (fn 3): text as a cross-eyed pair, depth by meaning |
 | `src/ui/disaaktar.ts`        | `Export.swift`                        | export .txt/.md/PDF (print dialog), print              |
 | `belgeler/`                  | `../Resources/Docs`                   | Windows-specific guide/privacy/license (tr, en/, az/)  |
 

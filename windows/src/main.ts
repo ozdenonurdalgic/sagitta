@@ -109,6 +109,9 @@ async function ac() {
       case "muzik":
         ed.status.show(muzikAcKapa(), 3);
         break;
+      case "derinOkuma":
+        ed.derin.acKapa();
+        break;
       case "disaAktar":
       case "yazdir": {
         const s = ed.current;
@@ -166,6 +169,7 @@ async function ac() {
       ...(acik("iskelet") ? [{ baslik: L("İskelet"), ipucu: on + "O", tik: () => calistir("iskelet") }] : []),
       ...(acik("sesliOkuma") ? [{ baslik: L("Sesli Oku"), ipucu: on + "B", tik: () => calistir("sesliOku") }] : []),
       ...(acik("kesikler") ? [{ baslik: L("Kesikler Defteri"), tik: () => calistir("kesikler") }] : []),
+      { baslik: L("Derin Okuma (şaşı bakış)"), ipucu: on + "3", isaretli: () => ed.derin.acik, tik: () => calistir("derinOkuma") },
       ...(acik("temmet") ? [{ baslik: L("Yazıyı Bitir (Temmet)"), tik: () => void ed.rituel.finishPiece() }] : []),
       { ayrac: true, baslik: "" },
       { baslik: L("Müzik Çal"), ipucu: on + "M", isaretli: () => Muzik.acik, tik: () => calistir("muzik") },

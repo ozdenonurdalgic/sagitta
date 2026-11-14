@@ -6,13 +6,13 @@ export type Ozellik =
   // Düzeltme hattı
   | "dokunma" | "hizliNot" | "turEsigi" | "ilhamOnbellek"
   // Okuma ve gözden geçirme
-  | "iskelet" | "okurGozu" | "sesliOkuma" | "yanki" | "kesikler"
+  | "iskelet" | "okurGozu" | "sesliOkuma" | "yanki" | "kesikler" | "derinOkuma"
   // Ritüel ve atmosfer
   | "yarinSatiri" | "esik" | "temmet" | "sayoZili" | "yaprak" | "vakitIsigi" | "murekkepIzi";
 
 export const ozellikGruplari = (): [string, Ozellik[]][] => [
   [L("Düzeltme"), ["dokunma", "hizliNot", "turEsigi", "ilhamOnbellek"]],
-  [L("Okuma"), ["iskelet", "okurGozu", "sesliOkuma", "yanki", "kesikler"]],
+  [L("Okuma"), ["iskelet", "okurGozu", "sesliOkuma", "yanki", "kesikler", "derinOkuma"]],
   [L("Ritüel ve atmosfer"), ["yarinSatiri", "esik", "temmet", "sayoZili", "yaprak", "vakitIsigi", "murekkepIzi"]],
 ];
 export const ozellikler: Ozellik[] = ozellikGruplari().flatMap(([, o]) => o);
@@ -28,6 +28,7 @@ export function ozellikBasligi(o: Ozellik): string {
     case "sesliOkuma": return L("Sesli okuma  fn B");
     case "yanki": return L("Yankı haritası (Okur Gözü'nde tekrarlar)");
     case "kesikler": return L("Kesikler defteri (uzun silmeler saklanır)");
+    case "derinOkuma": return L("Derin okuma kendiliğinden (yarım dakika dokunmayınca)");
     case "yarinSatiri": return L("Yarın için tek satır (kapanışta)");
     case "esik": return L("Eşik (açılış ritüeli)");
     case "temmet": return L("Temmet (bitiş satırı)");
@@ -50,6 +51,7 @@ export function ozellikBilgisi(o: Ozellik): [string, string] {
     case "sesliOkuma": return [L("Sesli okuma"), L("fn B: yazıyı Türkçe bir sesle okur; okunan cümle hafifçe belirir.")];
     case "yanki": return [L("Yankı haritası"), L("Okur Gözü'nde yakın aralıkta tekrar eden kelimelerin altı soluk çizilir.")];
     case "kesikler": return [L("Kesikler defteri"), L("Uzun silmeler kaybolmaz; Kesikler Defteri'nden geri alırsın.")];
+    case "derinOkuma": return [L("Derin okuma kendiliğinden"), L("fn 3 her zaman açar; bu açıksa yarım dakika dokunmayınca da açılır: yazı yan yana iki kopya olur, şaşı bakınca derinleşir.")];
     case "yarinSatiri": return [L("Yarın satırı"), L("Kapanırken “Yarın nereden devam edeceksin?” diye tek satır sorar.")];
     case "esik": return [L("Eşik"), L("Açılışta metinden önce bismillah ve dünkü satır belirir, sonra sessizce çekilir.")];
     case "temmet": return [L("Temmet"), L("Yazıyı Bitir, sona tarihli ve kelime sayılı sakin bir bitiş satırı ekler.")];

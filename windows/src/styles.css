@@ -1211,3 +1211,127 @@ kbd {
 .pencere:focus {
   outline: none;
 }
+
+/* MARK: Okur Gözü, iskelet, sesli okuma, yankı */
+
+/* Okur Gözü: yazarın yazı tipine karşıt bir yazı tipi, biraz dar sütun. */
+.editor-kap.okur .cm-scroller {
+  font-family: var(--okur-govde) !important;
+}
+.editor-kap.okur .cm-content {
+  max-width: 570px;
+}
+
+/* Sesli okunan ya da iskeletten seçilen cümle: adaçayı zemin belirir, sonra söner. */
+.cm-okunan {
+  animation: okunan 0.45s var(--yavas) forwards;
+  border-radius: 3px;
+}
+@keyframes okunan {
+  from {
+    background: transparent;
+  }
+  to {
+    background: color-mix(in srgb, var(--taze) 24%, transparent);
+  }
+}
+.cm-okunan-son {
+  animation: okunan-son 1.4s var(--yavas) forwards;
+  border-radius: 3px;
+}
+@keyframes okunan-son {
+  from {
+    background: color-mix(in srgb, var(--taze) 24%, transparent);
+  }
+  to {
+    background: transparent;
+  }
+}
+
+/* Yankı haritası: tekrar eden kökler soluk lavanta alt çizgi. */
+.cm-yanki {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  animation: yanki 1.2s var(--yavas) forwards;
+}
+.cm-yanki.cm-hemen {
+  animation-duration: 0.01s;
+}
+@keyframes yanki {
+  from {
+    text-decoration-color: transparent;
+  }
+  to {
+    text-decoration-color: color-mix(in srgb, var(--vurgu) 45%, transparent);
+  }
+}
+.cm-yanki-son {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  animation: yanki-son 0.9s var(--yavas) forwards;
+}
+@keyframes yanki-son {
+  from {
+    text-decoration-color: color-mix(in srgb, var(--vurgu) 45%, transparent);
+  }
+  to {
+    text-decoration-color: transparent;
+  }
+}
+
+/* İskelet ve kesikler kartı */
+.liste-kart {
+  font-style: normal;
+  padding: 16px 12px 14px;
+  z-index: 6;
+}
+.liste-baslik {
+  font-family: var(--arayuz, "Segoe UI", system-ui, sans-serif);
+  font-size: 12.5px;
+  color: var(--soluk);
+  padding: 0 14px 8px;
+}
+.liste-satirlar {
+  max-height: min(60vh, 520px);
+  min-height: 0;
+  overflow-y: auto;
+}
+.liste-satir {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--murekkep);
+  font: inherit;
+  font-family: var(--govde);
+  font-size: max(13px, calc(var(--punto) - 4px));
+  line-height: 1.35;
+  padding: 7px 14px 8px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.3s var(--yavas);
+}
+.liste-satir:hover {
+  background: var(--secim);
+}
+.liste-metin {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.liste-tarih {
+  font-family: var(--arayuz, "Segoe UI", system-ui, sans-serif);
+  font-size: 12px;
+  color: var(--soluk);
+  margin-bottom: 2px;
+}
+.liste-cubuk {
+  height: 3px;
+  margin-top: 5px;
+  border-radius: 1.5px;
+  background: color-mix(in srgb, var(--taze) 55%, transparent);
+}

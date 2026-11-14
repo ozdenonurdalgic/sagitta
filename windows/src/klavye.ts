@@ -10,6 +10,11 @@ export type Eylem =
   | "geriAl" // Z
   | "tamEkran" // T
   | "ileriMod" // D
+  | "okurGozu" // R
+  | "iskelet" // O
+  | "sesliOku" // B
+  | "muzik" // M
+  | "kesikler"
   | "yeniYazi"
   | "ayarlar"
   | "kilavuz"
@@ -27,9 +32,13 @@ export const harfler: Record<string, Eylem> = {
   KeyZ: "geriAl",
   KeyT: "tamEkran",
   KeyD: "ileriMod",
+  KeyR: "okurGozu",
+  KeyO: "iskelet",
+  KeyB: "sesliOku",
+  KeyM: "muzik",
 };
 
-export function klavyeyiKur(calistir: (e: Eylem) => void, esc: () => boolean) {
+export function klavyeyiKur(calistir: (e: Eylem) => void, esc: () => boolean, bosluk: () => boolean = () => false) {
   window.addEventListener(
     "keydown",
     (e) => {
@@ -46,6 +55,12 @@ export function klavyeyiKur(calistir: (e: Eylem) => void, esc: () => boolean) {
         return;
       }
       if (e.key === "Escape" && !e.ctrlKey && !e.altKey && !e.shiftKey && esc()) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      // Boşluk: sesli okuma sürerken duraklat / devam ettir.
+      if (e.code === "Space" && !e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey && bosluk()) {
         e.preventDefault();
         e.stopPropagation();
         return;

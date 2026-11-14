@@ -12,6 +12,9 @@ el = [
   {"a": "Selam. Nasılsın? Iyiyim!", "b": "Selam. Nasılsın? İyiyim! Peki sen..."},
   {"a": "Satır\n\nBoş satır", "b": "Satır\n\nBoş satır\n"},
   {"a": "a b c d e f g", "b": "a x c y e z g"},
+  {"a": "Işığı gördüm. Işıklar söndü.", "b": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nIşığı gördüm, ışıklar söndü. Işıltı kaldı geriye; ışığın izi.\n\nYeni paragraf ⟦not burada. Işık⟧ ve sonu..."},
+  {"a": "Kelimeler kelimeleri kovaladı.", "b": "Kelimeler kelimeleri kovaladı. Kovalamaca bitmedi; kovalayan yoruldu!\n\n“Yorgunluk” dedi, “yorgunluğu severim.”"},
+  {"a": "Ara", "b": "Satır bir.\r\nSatır iki? Evet!\u2029Üçüncü paragraf… son"},
 ]
 harf = "abcçdefgğhıijklmnoöprsştuüvyz "
 def boz(s):

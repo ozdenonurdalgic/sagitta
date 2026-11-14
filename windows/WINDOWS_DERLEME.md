@@ -64,7 +64,7 @@ npm run tauri build
 Çıktılar:
 
 - `src-tauri\target\release\bundle\nsis\Sagitta_1.1.0_x64-setup.exe` (önerilen: yönetici izni istemez, kullanıcıya kurulur)
-- `src-tauri\target\release\bundle\msi\Sagitta_1.1.0_x64_en-US.msi`
+- `src-tauri\target\release\bundle\msi\Sagitta_1.1.0_x64_tr-TR.msi`
 
 Kurulum dosyası imzalı olmadığı için Windows SmartScreen "Windows bilgisayarınızı korudu" diyebilir: **Ek bilgi →
 Yine de çalıştır**.

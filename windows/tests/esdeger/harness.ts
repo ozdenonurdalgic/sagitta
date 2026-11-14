@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import * as Diff from "../../src/diff.ts";
 import * as Notes from "../../src/notes.ts";
+import * as O from "../../src/okuma.ts";
 
 const cases = JSON.parse(readFileSync(0, "utf8")) as { a: string; b: string; edits?: [string, string][] }[];
 const ch = (c: Diff.Change) => ({ before: c.before, from: c.from, to: c.to, after: c.after, hint: c.hint });
@@ -34,6 +35,13 @@ const out = cases.map((c) => {
   }
   const x = Diff.clip({ loc: 0, len: b.length }, b, 30);
   r.clip = [x.loc, x.len];
+  r.outline = O.outline(b).map((i) => [i.range.loc, i.range.len, i.first, i.words]);
+  r.echoes = O.echoes(b + " " + a).map((e) => [e.loc, e.len]);
+  r.speech = O.speechQueue(b, 0).map(([q, t]) => [q.loc, q.len, t]);
+  r.speechMid = O.speechQueue(b, Math.floor(b.length / 2)).map(([q]) => [q.loc, q.len]);
+  r.fold = O.fold(b);
+  r.stripNotes = O.stripNotes(b);
+  r.cuts = O.parseCuts(`=== 1 Ocak 2026, 10.00 ===\n${a}\n\n=== 2 Ocak 2026, 11.30 ===\n${b}\n\n`);
   return r;
 });
 const sirala = (v: unknown): unknown =>

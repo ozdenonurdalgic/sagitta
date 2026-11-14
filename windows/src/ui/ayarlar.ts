@@ -8,7 +8,7 @@ import {
   type Ozellik,
   ozellikAyarla,
   ozellikBasligi,
-  ozellikler,
+  ozellikGruplari,
   paketAciklamasi,
   paketAcik,
   paketAyarla,
@@ -383,8 +383,10 @@ class AyarlarPenceresi {
 
   private ozellikler(): Node[] {
     return [
-      bolum(L("Özellikler")),
-      kutu(...ozellikler.map((o: Ozellik) => anahtar(ozellikBasligi(o), "", acik(o), (v) => ozellikAyarla(o, v)))),
+      ...ozellikGruplari().flatMap(([ad, liste]) => [
+        bolum(ad),
+        kutu(...liste.map((o: Ozellik) => anahtar(ozellikBasligi(o), "", acik(o), (v) => ozellikAyarla(o, v)))),
+      ]),
       bolum(L("Paketler")),
       kutu(
         ...paketler.map((p) =>
@@ -395,7 +397,6 @@ class AyarlarPenceresi {
         ),
         not(L("İstersen Sagitta'ya kişisel bir katman ekleyebilirsin. Hiçbiri zorunlu değil; sonra Ayarlar → Özellikler'den açıp kapatırsın.")),
       ),
-      not(L("Okur Gözü, müzik, zeminler ve ritüeller Windows'a sonraki sürümlerde gelecek.")),
     ];
   }
 

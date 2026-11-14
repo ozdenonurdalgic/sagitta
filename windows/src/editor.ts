@@ -6,6 +6,7 @@ import { defaultKeymap, history, historyKeymap, redo, undo } from "@codemirror/c
 import { highlightSelectionMatches, search, searchKeymap } from "@codemirror/search";
 import {
   Annotation,
+  type ChangeDesc,
   EditorSelection,
   EditorState,
   type Extension,
@@ -28,6 +29,14 @@ export interface EditorKancalari {
   geriTusu(): void;
   engellendi(): void;
   degisti(): void;
+  /** Okur Gözü açıksa açık notun [⟦ konumu, son] aralığı (not yoksa null); kapalıysa undefined. */
+  okur(): { not: [number, number] | null } | undefined;
+  okurGeri(): void;
+  okurEngellendi(): void;
+  /** Yazarın sildiği uzun parça (kesikler defteri). */
+  kesik(metin: string): void;
+  /** Her belge değişikliğinde (iç değişiklikler dahil): konum tutanlar kaysın. */
+  esle(ch: ChangeDesc): void;
 }
 
 let kanca: EditorKancalari = {
@@ -36,6 +45,11 @@ let kanca: EditorKancalari = {
   geriTusu: () => {},
   engellendi: () => {},
   degisti: () => {},
+  okur: () => undefined,
+  okurGeri: () => {},
+  okurEngellendi: () => {},
+  kesik: () => {},
+  esle: () => {},
 };
 
 export function kancalariKur(k: EditorKancalari) {
@@ -71,10 +85,41 @@ const ileriFiltresi = EditorState.transactionFilter.of((tr) => {
   return tr;
 });
 
+// MARK: - Okur Gözü: metin salt okunur; yalnızca açık notun içine yazılır.
+
+const okurFiltresi = EditorState.transactionFilter.of((tr) => {
+  const o = kanca.okur();
+  if (!o || tr.annotation(icDegisiklik)) return tr;
+  if (tr.docChanged) {
+    const not = o.not;
+    let gecerli = !!not && !tr.isUserEvent("input.paste") && !tr.isUserEvent("input.drop");
+    if (not)
+      tr.changes.iterChanges((fromA, toA, _fromB, _toB, metin) => {
+        const s = metin.toString();
+        if (fromA <= not[0] || toA > not[1] || s.includes(Notes.open) || s.includes(Notes.close)) gecerli = false;
+      });
+    if (!gecerli) {
+      setTimeout(() => kanca.okurEngellendi(), 0);
+      return [];
+    }
+    return tr;
+  }
+  if (tr.selection && o.not) {
+    const [n, e] = o.not;
+    const sel = tr.newSelection.main;
+    if (!(sel.empty && sel.from > n && sel.from <= e)) return [tr, { selection: EditorSelection.cursor(e), sequential: true }];
+  }
+  return tr;
+});
+
 const ileriTuslari = keymap.of([
   {
     key: "Backspace",
     run: (v) => {
+      if (kanca.okur() && !v.composing) {
+        kanca.okurGeri();
+        return true;
+      }
       if (!kanca.ileri() || v.composing) return false;
       kanca.geriTusu();
       return true;
@@ -132,7 +177,8 @@ const bicimYenileyici = StateField.define<number>({
 export interface Boya {
   from: number;
   to: number;
-  sinif: "cm-sonen" | "cm-beliren";
+  /** cm-sonen, cm-beliren (düzeltme); cm-okunan, cm-okunan-son (vurgu); cm-yanki, cm-yanki-son (yankı). */
+  sinif: string;
 }
 export const boyaEkle = StateEffect.define<Boya[]>({
   map: (bs, ch) => bs.map((b) => ({ ...b, from: ch.mapPos(b.from, 1), to: ch.mapPos(b.to, -1) })),
@@ -165,13 +211,24 @@ const boyaAlani = StateField.define<DecorationSet>({
 const degisimDinleyici = ViewPlugin.fromClass(
   class {
     update(u: ViewUpdate) {
-      if (u.docChanged && u.transactions.some((t) => !t.annotation(icDegisiklik))) kanca.degisti();
+      if (!u.docChanged) return;
+      for (const t of u.transactions) if (t.docChanged) kanca.esle(t.changes);
+      const kullanici = u.transactions.filter((t) => t.docChanged && !t.annotation(icDegisiklik));
+      if (kullanici.length === 0) return;
+      // Kesikler defteri: yazarın 80 karakterden uzun sildiği ya da değiştirdiği parça.
+      for (const t of kullanici) {
+        t.changes.iterChanges((fromA, toA) => {
+          if (toA - fromA >= 80) kanca.kesik(t.startState.doc.sliceString(fromA, toA));
+        });
+      }
+      kanca.degisti();
     }
   },
 );
 
 /** Bütün yazıların durumlarında aynı eklenti dizisi kullanılır (setState için şart). */
 export const eklentiler: Extension[] = [
+  okurFiltresi,
   ileriFiltresi,
   ileriTuslari,
   history(),

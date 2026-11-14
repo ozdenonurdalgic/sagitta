@@ -18,6 +18,7 @@ import { isBismillahSatiri } from "./tema.ts";
 import { Baselines, Touch } from "./touch.ts";
 import { baslik, DurumYazisi, el, IlhamKarti, KenarCubugu } from "./ui/parcalar.ts";
 import { dosyaAdi, pencere } from "./yerel.ts";
+import { Okuma } from "./okur.ts";
 
 type BatchKind = "duzeltme" | "not";
 
@@ -74,6 +75,7 @@ export class Denetci {
   private shownYol: string | null = null;
   private zamanlayici: ReturnType<typeof setInterval> | null = null;
   ayarlariAc: () => void = () => {};
+  readonly okuma = new Okuma(this);
   private ilhamOnbellek: Record<string, { baglam: string; ilham: string }> = {};
 
   get typewriter(): boolean {
@@ -96,7 +98,13 @@ export class Denetci {
         if (this.current) this.scheduleSave(this.current);
         this.card.dim();
       },
+      okur: () => this.okuma.okurDurumu(),
+      okurGeri: () => this.okuma.toggleReaderNote(),
+      okurEngellendi: () => this.okuma.blocked(),
+      kesik: (m) => this.okuma.keepCut(m),
+      esle: (ch) => this.okuma.esle(ch),
     });
+    this.okuma.kur();
     this.ileriSinifi();
     this.kenar.onSelect = (yol) => void this.switchTo(yol);
     // Bir pencere (ayarlar, sihirbaz) kapanınca yazıya dönülsün.
@@ -152,6 +160,7 @@ export class Denetci {
   async show(s: Oturum) {
     this.shownYol = s.yol;
     this.card.hide();
+    if (this.current && this.current !== s) this.okuma.leaveReadingModes();
     const swap = () => {
       if (this.current) this.current.state = this.view.state;
       this.view.setState(s.state);
@@ -242,13 +251,20 @@ export class Denetci {
     return isBismillahSatiri(ns.slice(p.loc, son(p))) ? son(p) : 0;
   }
 
+  korunanSon(ns: string) {
+    return Denetci.protectedEnd(ns);
+  }
+
   // MARK: - İleri mod (fn D)
 
   private ileriSinifi() {
     this.editorKap.classList.toggle("ileri", this.typewriter);
   }
 
-  toggleTypewriter() {
+  /** fn D. `hedef` verilirse o hâle geçer (Okur Gözü giriş/çıkışı). */
+  toggleTypewriter(hedef?: boolean) {
+    if (hedef === undefined && this.okuma.reader) this.okuma.leaveReader();
+    if (hedef !== undefined && hedef === this.typewriter) return;
     this.typewriter = !this.typewriter;
     this.ileriSinifi();
     if (this.typewriter) {
@@ -322,6 +338,11 @@ export class Denetci {
   async check(s: Oturum, o: { includeTail: boolean; manual?: boolean; notesHandled?: boolean; quickHandled?: boolean }): Promise<void> {
     if (s.busy) return;
     const { includeTail, manual = false } = o;
+    // Okur Gözü'nde açık not: periyodik tur bekler, fn S/çıkış onu yerinde kapatır.
+    if (this.okuma.reader && s === this.current && this.okuma.noteStart !== null) {
+      if (!includeTail) return;
+      this.okuma.closeReaderNote();
+    }
     // Önce notlar: açık not varsa yazar hâlâ yazıyordur (elle ya da çıkışta kapatılır).
     if (Notes.scan(this.metin(s)).open) {
       if (!includeTail) return;
@@ -615,6 +636,7 @@ export class Denetci {
   async inspire() {
     const s = this.current;
     if (!s || this.card.isThinking) return;
+    if (this.okuma.reader) return this.okuma.askEditor(s);
     await this.flushSave(s);
     Depo.commit("ilham istendi");
     const ns = this.view.state.doc.toString();
@@ -627,10 +649,9 @@ export class Denetci {
     const input = body ? `YAZI (imlecin olduğu yer ‸ ile işaretli):\n${before}‸${after}` : Claude.emptyPageInput();
     const baglam = before + "‸" + after;
 
-    const anahtar = "ilham:" + s.ad;
-    const eski = this.ilhamOnbellek[anahtar];
-    if (acik("ilhamOnbellek") && eski?.ilham && kabaFark(eski.baglam, baglam) < 200) {
-      this.card.show(eski.ilham);
+    const eski = this.onbellektenIlham(s, "ilham", baglam);
+    if (eski) {
+      this.card.show(eski);
       this.status.show(L("metin pek değişmedi, son ilham"));
       return;
     }
@@ -640,10 +661,7 @@ export class Denetci {
       Claude.logUsage("ilham", r);
       const text = r.text.trim();
       Depo.log({ yazi: s.ad, ilham: text }, "ilhamlar.jsonl");
-      if (acik("ilhamOnbellek")) {
-        this.ilhamOnbellek[anahtar] = { baglam, ilham: text };
-        void kalici.yaz("ilham_onbellek.json", JSON.stringify(this.ilhamOnbellek));
-      }
+      this.ilhamiHatirla(s, "ilham", baglam, text);
       this.card.show(text);
     } catch (e) {
       console.warn("Sagitta: ilham başarısız", e);
@@ -651,7 +669,21 @@ export class Denetci {
     }
   }
 
+  /** İlham önbelleği: metin son ilhamdan beri 200 karakterden az değiştiyse son ilham. */
+  onbellektenIlham(s: Oturum, tur: string, baglam: string): string | null {
+    const e = this.ilhamOnbellek[tur + ":" + s.ad];
+    if (!acik("ilhamOnbellek") || !e?.ilham || kabaFark(e.baglam, baglam) >= 200) return null;
+    return e.ilham;
+  }
+
+  ilhamiHatirla(s: Oturum, tur: string, baglam: string, ilham: string) {
+    if (!acik("ilhamOnbellek")) return;
+    this.ilhamOnbellek[tur + ":" + s.ad] = { baglam, ilham };
+    void kalici.yaz("ilham_onbellek.json", JSON.stringify(this.ilhamOnbellek));
+  }
+
   dismissCard(): boolean {
+    if (this.okuma.dismissReadingCard()) return true;
     if (!this.card.isShown) return false;
     this.card.hide();
     return true;

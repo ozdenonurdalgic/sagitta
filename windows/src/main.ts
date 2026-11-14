@@ -6,6 +6,7 @@ import { Depo } from "./depo.ts";
 import { Denetci } from "./denetci.ts";
 import { DilAyar, kisayolOnEki, L } from "./dil.ts";
 import { type Eylem, klavyeyiKur } from "./klavye.ts";
+import { acik } from "./ozellikler.ts";
 import { Rules } from "./rules.ts";
 import { Tema, temayiUygula, varsayilanPunto, Yazi, yaziYuzleriniKur } from "./tema.ts";
 import { Touch } from "./touch.ts";
@@ -84,6 +85,20 @@ async function ac() {
       case "ileriMod":
         ed.toggleTypewriter();
         break;
+      case "okurGozu":
+        ed.okuma.toggleReader();
+        break;
+      case "iskelet":
+        ed.okuma.toggleOutline();
+        break;
+      case "sesliOku":
+        ed.okuma.toggleSpeech();
+        break;
+      case "kesikler":
+        void ed.okuma.showCuts();
+        break;
+      case "muzik":
+        break;
       case "yeniYazi":
         void ed.newDocument();
         break;
@@ -123,6 +138,10 @@ async function ac() {
       { baslik: L("İlham ver"), ipucu: on + "I", tik: () => calistir("ilham") },
       { baslik: L("Claude'un son düzeltmesini geri al"), ipucu: on + "Z", tik: () => calistir("geriAl") },
       { baslik: L("İleri mod"), ipucu: on + "D", isaretli: () => ed.typewriter, tik: () => calistir("ileriMod") },
+      ...(acik("okurGozu") ? [{ baslik: L("Okur Gözü"), ipucu: on + "R", isaretli: () => ed.okuma.reader, tik: () => calistir("okurGozu") }] : []),
+      ...(acik("iskelet") ? [{ baslik: L("İskelet"), ipucu: on + "O", tik: () => calistir("iskelet") }] : []),
+      ...(acik("sesliOkuma") ? [{ baslik: L("Sesli Oku"), ipucu: on + "B", tik: () => calistir("sesliOku") }] : []),
+      ...(acik("kesikler") ? [{ baslik: L("Kesikler Defteri"), tik: () => calistir("kesikler") }] : []),
       { baslik: L("Tam ekran"), ipucu: "F11", tik: () => calistir("tamEkran") },
       { baslik: L("Kenar çubuğunu gizle ya da göster"), ipucu: "Ctrl+\\", tik: kenariAcKapa },
       { ayrac: true, baslik: "" },
@@ -160,7 +179,7 @@ async function ac() {
     if (ustPencereyiKapat()) return true;
     if (ed.dismissCard()) return true;
     return tur.esc();
-  });
+  }, () => !pencereAcik() && ed.okuma.pauseSpeech());
 
   await pencere.kapanisiYakala(() => ed.finishAll());
   await ed.openInitial();

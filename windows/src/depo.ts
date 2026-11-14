@@ -29,8 +29,9 @@ export const Depo = {
     kok = secili && secili.trim() ? secili : await this.varsayilanKok();
     await yerel.klasorOlustur(this.meta);
     kaliciKur({
-      oku: (ad) => yerel.oku(birlestir(this.meta, ad)),
-      yaz: (ad, metin) => yerel.yaz(birlestir(this.meta, ad), metin),
+      oku: (ad) => yerel.oku(birlestir(this.meta, ...ad.split("/"))),
+      yaz: (ad, metin) => yerel.yaz(birlestir(this.meta, ...ad.split("/")), metin),
+      ekle: (ad, metin) => yerel.ekle(birlestir(this.meta, ...ad.split("/")), metin),
     });
     if (!(await yerel.varMi(birlestir(kok, ".git")))) {
       await this.git(["init", "-q"]);

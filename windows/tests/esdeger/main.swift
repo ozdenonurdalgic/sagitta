@@ -36,6 +36,14 @@ for c in cases {
         r["notes"] = Notes.changes(edits: edits.map { ($0[0], $0[1]) }, sent: sent, in: b).map(ch)
     }
     r["clip"] = { let x = Diff.clip(NSRange(location: 0, length: (b as NSString).length), in: b as NSString, limit: 30); return [x.location, x.length] }()
+    // Okuma (ReadingLogic)
+    r["outline"] = ReadingLogic.outline(b).map { [$0.range.location, $0.range.length, $0.first, $0.words] as [Any] }
+    r["echoes"] = ReadingLogic.echoes(b + " " + a).map { [$0.location, $0.length] }
+    r["speech"] = ReadingLogic.speechQueue(b, from: 0).map { [$0.0.location, $0.0.length, $0.1] as [Any] }
+    r["speechMid"] = ReadingLogic.speechQueue(b, from: (b as NSString).length / 2).map { [$0.0.location, $0.0.length] }
+    r["fold"] = ReadingLogic.fold(b)
+    r["stripNotes"] = ReadingLogic.stripNotes(b)
+    r["cuts"] = ReadingLogic.parseCuts("=== 1 Ocak 2026, 10.00 ===\n\(a)\n\n=== 2 Ocak 2026, 11.30 ===\n\(b)\n\n").map { [$0.0, $0.1] }
     out.append(r)
 }
 let o = try! JSONSerialization.data(withJSONObject: out, options: [.sortedKeys])

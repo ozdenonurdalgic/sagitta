@@ -4,6 +4,7 @@
 export interface Kalici {
   oku(ad: string): Promise<string | null>;
   yaz(ad: string, metin: string): Promise<void>;
+  ekle(ad: string, metin: string): Promise<void>;
 }
 
 let aktif: Kalici = {
@@ -11,6 +12,7 @@ let aktif: Kalici = {
     return null;
   },
   async yaz() {},
+  async ekle() {},
 };
 
 export function kaliciKur(k: Kalici) {
@@ -20,4 +22,5 @@ export function kaliciKur(k: Kalici) {
 export const kalici = {
   oku: (ad: string) => aktif.oku(ad),
   yaz: (ad: string, metin: string) => aktif.yaz(ad, metin),
+  ekle: (ad: string, metin: string) => aktif.ekle(ad, metin),
 };

@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 S=../../../Sources/Yazi
 python3 vakalar.py >/dev/null
 mkdir -p .derleme
-swiftc -O -o .derleme/harness main.swift $S/Diff.swift $S/Notes.swift $S/QuickNotes.swift 2>&1 | grep -v warning || true
+swiftc -O -o .derleme/harness main.swift $S/Diff.swift $S/Notes.swift $S/QuickNotes.swift $S/ReadingLogic.swift 2>&1 | grep -v warning || true
 ./.derleme/harness < vakalar.json | python3 -c 'import json,sys;print(json.dumps(json.load(sys.stdin),sort_keys=True,ensure_ascii=False))' > .derleme/swift.json
 npx tsx harness.ts < vakalar.json | python3 -c 'import json,sys;print(json.dumps(json.load(sys.stdin),sort_keys=True,ensure_ascii=False))' > .derleme/ts.json
 python3 - <<'PY'
